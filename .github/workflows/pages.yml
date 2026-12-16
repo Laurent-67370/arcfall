@@ -1,9 +1,10 @@
 name: Web (GitHub Pages)
 
+# À lancer à la main (onglet Actions) une fois GitHub Pages activé dans les réglages du dépôt
+# (Settings → Pages → Source : GitHub Actions). Sur un dépôt privé, Pages demande un
+# abonnement payant ; rendre le dépôt public suffit aussi. Remettez ensuite le déclencheur
+# « push » si vous voulez une publication automatique.
 on:
-  push:
-    branches: ['main']
-    paths: ['index.html', 'game.js', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

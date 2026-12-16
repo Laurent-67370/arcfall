@@ -27,9 +27,13 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           ./gradlew --no-daemon assembleDebug assembleRelease
+      # L'artefact est un bonus : s'il dépasse le quota de stockage du compte,
+      # la publication dans la release continue quand même.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: arcfall-apk
+          retention-days: 3
           path: |
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/apk/release/*.apk
