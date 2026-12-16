@@ -9,10 +9,10 @@ Tout est généré par le code : aucun fichier image ni son. Le jeu tient dans `
 
 ## Jouer
 
-Ouvrez `arcfall/index.html` dans un navigateur, ou servez le dépôt :
+Ouvrez `index.html` dans un navigateur, ou servez le dépôt :
 
 ```bash
-python3 -m http.server 8000   # puis http://localhost:8000/arcfall/
+python3 -m http.server 8000   # puis http://localhost:8000/
 ```
 
 | Action | Clavier / souris | Manette |
@@ -31,8 +31,8 @@ Sur écran tactile, un stick virtuel et des boutons s'affichent.
 
 ## Android
 
-Le dossier `arcfall/android/` contient l'application Android (Kotlin). Le jeu y est embarqué
-tel quel : c'est le même `index.html` + `game.js`, copié dans l'APK à la compilation et servi
+Le dossier `android/` contient l'application Android (Kotlin). Le jeu y est embarqué
+tel quel : ce sont les mêmes `index.html` + `game.js`, copié dans l'APK à la compilation et servi
 en local, donc il tourne entièrement **hors ligne**.
 
 - plein écran immersif en paysage, écran maintenu allumé ;
@@ -44,13 +44,13 @@ en local, donc il tourne entièrement **hors ligne**.
 - pause avec le bouton Retour et quand on quitte l'application ; record sauvegardé.
 
 **Installer l'APK** : le workflow GitHub Actions `Arcfall APK` compile l'application à chaque
-push qui touche `arcfall/`. Sur la branche principale, il publie `arcfall.apk` dans la release
+push qui touche le jeu ou `android/`. Sur la branche `main`, il publie `arcfall.apk` dans la release
 **arcfall-apk** du dépôt : téléchargez-le sur le téléphone, ouvrez-le et autorisez
 l'installation depuis cette source. Sur les autres branches, l'APK est dans l'onglet
 *Actions* → exécution → artefact `arcfall-apk`.
 
-En local : `cd arcfall/android && ./gradlew assembleDebug` (Android SDK requis), ou ouvrez
-`arcfall/android/` dans Android Studio. L'APK « release » est signé avec la clé de debug pour
+En local : `cd android && ./gradlew assembleDebug` (Android SDK requis), ou ouvrez
+`android/` dans Android Studio. L'APK « release » est signé avec la clé de debug pour
 s'installer directement ; remplacez-la par votre propre clé avant une publication sur un store.
 
 ## Contenu
@@ -90,3 +90,8 @@ et `god()`.
 - D'autres secteurs (glace, usine, cité engloutie) et un écran de sélection.
 - Un éditeur de niveau qui exporte la liste des `rect()`.
 - Des réglages (difficulté, touches, volume) et des tableaux de scores en ligne.
+
+## Historique
+
+Le jeu est né dans le dépôt Emberwake (dossier `arcfall/`) ; son historique y a été repris
+tel quel. Le workflow `Web (GitHub Pages)` publie aussi la version navigateur.
