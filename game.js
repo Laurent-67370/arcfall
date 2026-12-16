@@ -669,36 +669,61 @@ function updatePlayer(dt) {
   }
   AU.arc(p.arc);
 
-  // déplacement
-  const maxSp = p.rolled ? 205 : 140;
+  // déplacement : accélération vive, freinage net, demi-tour instantané
+  const maxSp = p.rolled ? 210 : 150;
   let target = inp.x * maxSp;
   if (p.crouch || (p.arc && p.onGround)) target = 0;
-  const acc = p.onGround ? 1500 : 950;
+  let acc;
+  const turning = target !== 0 && Math.sign(target) !== Math.sign(p.vx) && Math.abs(p.vx) > 20;
+  if (p.onGround) acc = target === 0 ? 2800 : turning ? 4500 : 2600;
+  else acc = target === 0 ? 700 : turning ? 2600 : 1900;
   p.vx = approach(p.vx, target, acc * dt);
   if (inp.free) { if (Math.abs(inp.aimX) > 0.15) p.face = Math.sign(inp.aimX); }
   else if (inp.x !== 0 && !p.arc) p.face = inp.x;
 
-  // saut
-  p.coyote = p.onGround ? 0.1 : p.coyote - dt;
-  p.jbuf = pressed.jump ? 0.13 : p.jbuf - dt;
+  // saut : coyote time, saut mémorisé, hauteur variable, flottement au sommet, chute plus franche
+  p.coyote = p.onGround ? 0.12 : p.coyote - dt;
+  p.jbuf = pressed.jump ? 0.14 : p.jbuf - dt;
   if (p.jbuf > 0 && p.coyote > 0) {
     const under = tget(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h + 1) / T));
     if ((inp.down || p.crouch) && under === ONEWAY) { p.drop = 0.25; p.y += 2; if (p.crouch && setHeight(p, 22)) p.crouch = false; }
     else {
       if (p.crouch && setHeight(p, 22)) p.crouch = false;
-      p.vy = p.rolled ? -380 : -475; AU.sfx.jump();
+      p.vy = p.rolled ? -380 : -480; p.jumping = true; p.jumpT = 0; AU.sfx.jump();
       for (let i = 0; i < 5; i++) part(p.x + 6, p.y + p.h, R(-60, 60), R(-30, 0), 0.3, '#9f8fbf', 2);
     }
     p.coyote = 0; p.jbuf = 0;
   }
-  if (!inp.jump && p.vy < 0) p.vy += GRAV * 1.6 * dt;
-  p.vy = Math.min(p.vy + GRAV * dt, 620);
+  if (p.jumping && !inp.jump && p.vy < -100) { p.vy *= 0.45; p.jumping = false; } // relâcher = saut court, tout de suite
+  let gm = 1;
+  if (!p.onGround && inp.jump && Math.abs(p.vy) < 70) gm = 0.55;   // flottement au sommet
+  else if (p.vy > 0) gm = 1.2;                                     // retombée plus nette
+  p.vy = Math.min(p.vy + GRAV * gm * dt, 640);
+  // correction de coin : la tête qui frôle un rebord glisse sur le côté au lieu de bloquer
+  if (p.vy < 0) {
+    const ny = p.y + p.vy * dt;
+    if (!rectFree(p.x, ny, p.w, p.h)) for (const dx of [1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) {
+      if (rectFree(p.x + dx, ny, p.w, p.h) && rectFree(p.x + dx, p.y, p.w, p.h)) { p.x += dx; break; }
+    }
+  }
   const wasGround = p.onGround, vyBefore = p.vy;
-  moveBody(p, dt);
-  if (p.onGround && !wasGround && vyBefore > 300) { p.landT = 0.12; for (let i = 0; i < 6; i++) part(p.x + 6, p.y + p.h, R(-80, 80), R(-40, 0), 0.3, '#9f8fbf', 2); }
+  const res = moveBody(p, dt);
+  // aide au rebord : un saut un peu court qui touche l'arête d'une plateforme se hisse dessus
+  if (res.hx && !p.onGround && p.vy > -120 && inp.x !== 0 && !p.rolled) {
+    const dir = Math.sign(inp.x);
+    for (let k = 1; k <= 7; k++) if (rectFree(p.x + dir * 2, p.y - k, p.w, p.h)) { p.y -= k; p.x += dir * 2; p.vy = Math.min(p.vy, 0); break; }
+  }
+  if (p.onGround) p.jumping = false;
+  if (p.onGround && !wasGround) {
+    p.landT = vyBefore > 300 ? 0.14 : 0.07;
+    if (vyBefore > 300) for (let i = 0; i < 6; i++) part(p.x + 6, p.y + p.h, R(-80, 80), R(-40, 0), 0.3, '#9f8fbf', 2);
+  }
   p.x = clamp(p.x, 0, LW * T - p.w);
   if (p.y > LH * T) { killPlayer(); return; }
   p.anim += Math.abs(p.vx) * dt * 0.09;
+  p.t = (p.t || 0) + dt;
+  if (p.onGround && Math.abs(p.vx) > 100 && Math.random() < 0.15) part(p.x + 6 - p.face * 4, p.y + p.h, -p.face * R(10, 40), R(-30, -5), 0.3, '#7a6a9a', 1.5);
+  updateScarf(p, dt);
   if (p.rolled) p.mineSpin += p.vx * dt * 0.15;
 
   // pics
@@ -1034,10 +1059,11 @@ function updateArc(dt) {
 function snapCam() { cam.x = clamp(P.x + 6 - W / 2, 0, LW * T - W); cam.y = clamp(P.y + 10 - H * 0.55, 0, LH * T - H); }
 function updateCam(dt) {
   if (bossLocked) { cam.x += (230 * T - cam.x) * 4 * dt; cam.y += (38 * T + 26 - H - cam.y) * 4 * dt; return; }
-  const look = P.face * 40 + (inp.free ? inp.aimX * 30 : 0);
+  cam.look = (cam.look || 0) + ((P.face * 40 + (inp.free ? inp.aimX * 30 : 0) + P.vx * 0.15) - (cam.look || 0)) * Math.min(1, 3 * dt);
+  const look = cam.look;
   const tx = clamp(P.x + 6 - W / 2 + look, 0, LW * T - W);
   const ty = clamp(P.y + 10 - H * 0.55 + (inp.down && P.onGround && !P.rolled ? 40 : 0) + (inp.up && !inp.free ? -30 : 0), 0, LH * T - H);
-  cam.x += (tx - cam.x) * Math.min(1, 5 * dt);
+  cam.x += (tx - cam.x) * Math.min(1, 8 * dt);
   cam.y += (ty - cam.y) * Math.min(1, 4 * dt);
 }
 
@@ -1102,52 +1128,134 @@ function drawBackground(cx, cy) {
   }
   g.globalAlpha = 1;
 }
+// ---------------------------------------------------------------- héros (pixel art original)
+const HERO_PAL = { k: '#141022', d: '#3a4258', m: '#8a97b8', l: '#d9e3f0', w: '#ffffff', o: '#ff8a3d', y: '#ffd36b', c: '#4ff0ff', b: '#1a6a8a', g: '#5f6b8c' };
+// buste et casque, de profil vers la droite (12 × 14) ; la visière est à l'avant
+const HERO_TORSO = [
+  '...kkkkkk...',
+  '..kllllwwk..',
+  '.klllllllwk.',
+  '.kmllkkkkkkk',
+  '.kmlkcccwcck',
+  '.kmmkbbccbck',
+  '..kmmkkkkkk.',
+  '...kgddgk...',
+  '.kmmllllmmk.',
+  'kmlllyolllmk',
+  'kmmlloollmdk',
+  '.kmmllllmdk.',
+  '.kdoooooodk.',
+  '.kdgdddgddk.',
+];
+function spriteFrom(rows, flip) {
+  const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
+  const x = c.getContext('2d');
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = HERO_PAL[ch]; x.fillRect(flip ? r.length - 1 - i : i, j, 1, 1); } }));
+  return c;
+}
+const TORSO_R = spriteFrom(HERO_TORSO, false), TORSO_L = spriteFrom(HERO_TORSO, true);
+function pxLine(x0, y0, x1, y1, w, col) {
+  g.fillStyle = col;
+  const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+  const o = Math.floor(w / 2);
+  for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n) - o, Math.round(y0 + (y1 - y0) * i / n) - o, w, w);
+}
+// jambe à deux segments : le genou est placé par cinématique inverse et plie vers l'avant
+function legJoints(hx, hy, fx, fy, face) {
+  const L = 5, dx = fx - hx, dy = fy - hy;
+  const d = Math.min(Math.hypot(dx, dy), 2 * L - 0.1);
+  const a = Math.atan2(dy, dx), off = Math.acos(d / (2 * L));
+  const ka = face > 0 ? a - off : a + off;
+  return [hx + Math.cos(ka) * L, hy + Math.sin(ka) * L, hx + Math.cos(a) * d, hy + Math.sin(a) * d];
+}
+function updateScarf(p, dt) {
+  const n = 7, seg = 2.4;
+  const ax = p.x + 6 - p.face * 2, ay = p.y + (p.crouch ? 3 : 6);
+  if (!p.scarf || Math.hypot(p.scarf[0].x - ax, p.scarf[0].y - ay) > 40) p.scarf = Array.from({ length: n }, (_, i) => ({ x: ax - p.face * i * seg, y: ay, px: ax - p.face * i * seg, py: ay }));
+  const sc = p.scarf, t = p.t || 0;
+  sc[0].x = ax; sc[0].y = ay;
+  for (let i = 1; i < n; i++) {
+    const q = sc[i], vx = (q.x - q.px) * 0.9, vy = (q.y - q.py) * 0.9;
+    q.px = q.x; q.py = q.y;
+    q.x += vx - p.face * 18 * dt - p.vx * 0.02 * dt * 10; q.y += vy + 120 * dt * dt * 10 + Math.sin(t * 9 + i) * 0.12;
+  }
+  for (let k = 0; k < 3; k++) for (let i = 1; i < n; i++) {
+    const a = sc[i - 1], b = sc[i], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
+    b.x = a.x + dx / l * seg; b.y = a.y + dy / l * seg;
+  }
+}
 function drawPlayer(cx, cy) {
   const p = P; if (p.dead) return;
-  if (p.inv > 0 && Math.floor(p.inv * 20) % 2 === 0) return;
-  const x = Math.round(p.x - cx), y = Math.round(p.y - cy), f = p.face;
+  if (p.inv > 0 && p.inv < 50 && Math.floor(p.inv * 20) % 2 === 0) return;
   if (p.rolled) {
-    const ccx = x + 6, ccy = y + 6;
-    g.fillStyle = '#2a2f45'; g.beginPath(); g.arc(ccx, ccy, 6.5, 0, 7); g.fill();
-    for (let i = 0; i < 4; i++) { const a = p.mineSpin + i * Math.PI / 2; g.fillStyle = i % 2 ? '#d9e3f0' : '#8a97b8'; g.beginPath(); g.moveTo(ccx, ccy); g.arc(ccx, ccy, 6, a, a + Math.PI / 2.6); g.fill(); }
-    g.fillStyle = '#ff8a3d'; g.fillRect(ccx - 2, ccy - 2, 4, 4); g.fillStyle = '#fff2b0'; g.fillRect(ccx - 1, ccy - 1, 2, 2);
-    glowAt(p.x + 6, p.y + 6, 26, 'rgba(255,138,61,0.9)');
+    const ccx = Math.round(p.x + 6 - cx), ccy = Math.round(p.y + 6 - cy);
+    g.fillStyle = HERO_PAL.k; g.beginPath(); g.arc(ccx, ccy, 7, 0, 7); g.fill();
+    for (let i = 0; i < 6; i++) { const a = p.mineSpin + i * Math.PI / 3; g.fillStyle = i % 2 ? HERO_PAL.l : HERO_PAL.g; g.beginPath(); g.moveTo(ccx, ccy); g.arc(ccx, ccy, 6, a, a + Math.PI / 3.4); g.fill(); }
+    g.fillStyle = HERO_PAL.d; g.fillRect(ccx - 3, ccy - 3, 6, 6);
+    g.fillStyle = HERO_PAL.o; g.fillRect(ccx - 2, ccy - 2, 4, 4); g.fillStyle = HERO_PAL.y; g.fillRect(ccx - 1, ccy - 1, 2, 2);
+    glowAt(p.x + 6, p.y + 6, 28, 'rgba(255,138,61,0.9)');
     return;
   }
-  const run = p.onGround && Math.abs(p.vx) > 10;
-  const ph = Math.sin(p.anim * 2.2);
-  const legH = p.crouch ? 3 : 7;
-  const bodyY = y + (p.crouch ? 0 : 0);
-  const sq = p.landT > 0 ? 1 : 0;
-  // jambes
-  g.fillStyle = '#3a4258';
-  if (!p.onGround) { g.fillRect(x + 2, y + p.h - legH - 1, 3, legH - 1); g.fillRect(x + 7, y + p.h - legH, 3, legH - 2); }
-  else if (run) { g.fillRect(x + 3 + Math.round(ph * 2), y + p.h - legH, 3, legH); g.fillRect(x + 6 - Math.round(ph * 2), y + p.h - legH, 3, legH); }
-  else { g.fillRect(x + 2, y + p.h - legH, 3, legH); g.fillRect(x + 7, y + p.h - legH, 3, legH); }
-  g.fillStyle = '#d9e3f0'; // bottes
-  const bootY = y + p.h - 2;
-  if (run) { g.fillRect(x + 2 + Math.round(ph * 2), bootY, 4, 2); g.fillRect(x + 5 - Math.round(ph * 2), bootY, 4, 2); }
-  else { g.fillRect(x + 1, bootY, 4, 2); g.fillRect(x + 7, bootY, 4, 2); }
-  // sac dorsal
-  const ty = bodyY + 7 + sq;
-  g.fillStyle = '#ff8a3d'; g.fillRect(f > 0 ? x : x + 9, ty + 1, 3, 6);
-  // torse
-  g.fillStyle = '#8a97b8'; g.fillRect(x + 2, ty, 8, p.crouch ? 6 : 8);
-  g.fillStyle = '#d9e3f0'; g.fillRect(x + 3, ty, 6, 3);
-  g.fillStyle = '#ff8a3d'; g.fillRect(x + 3, ty + 4, 6, 1);
-  // casque
-  const hy = bodyY + sq + (p.crouch ? -0 : 0);
-  g.fillStyle = '#d9e3f0'; g.fillRect(x + 2, hy, 8, 7);
-  g.fillStyle = '#8a97b8'; g.fillRect(x + 2, hy + 5, 8, 2);
-  g.fillStyle = '#4ff0ff'; g.fillRect(f > 0 ? x + 6 : x + 2, hy + 2, 4, 2);
-  g.fillStyle = '#ff8a3d'; g.fillRect(f > 0 ? x + 2 : x + 9, hy, 1, 3);
-  glowAt(p.x + (f > 0 ? 9 : 4), p.y + 3, 14, 'rgba(79,240,255,0.9)', 0.7);
-  // canon (suit la visée)
+  const f = p.face;
+  const fx = Math.round(p.x + 6 - cx), fy = Math.round(p.y + p.h - cy); // pieds, centre
+  const X = x => fx + (f > 0 ? x : -x);
+  const run = p.onGround && Math.abs(p.vx) > 15;
+  const ph = p.anim * 2.2;
+  let hipY = p.crouch ? -5 : -9;
+  if (run) hipY += Math.abs(Math.cos(ph)) > 0.75 ? 1 : 0;
+  else if (p.onGround && !p.crouch) hipY += Math.sin((p.t || 0) * 2.5) > 0.6 ? 1 : 0; // respiration
+  if (p.landT > 0) hipY += p.landT > 0.07 ? 2 : 1;
+  // position des pieds (repère local : +x = vers l'avant)
+  let feet;
+  if (p.crouch) feet = [[4, 0], [-3, 0]];
+  else if (!p.onGround) feet = p.vy < 0 ? [[4, -5], [-3, -1]] : [[3, -2], [-2, 0]];
+  else if (run) feet = [0, Math.PI].map(o => { const q = ph + o; return [Math.sin(q) * 4.5 + (o ? -1 : 1), -Math.max(0, Math.cos(q)) * 3]; });
+  else feet = [[3, 0], [-3, 0]];
+  const hips = [[1, hipY], [-1, hipY]];
+  // écharpe (derrière)
+  if (p.scarf) {
+    const sc = p.scarf;
+    for (let i = 1; i < sc.length; i++) pxLine(Math.round(sc[i - 1].x - cx), Math.round(sc[i - 1].y - cy), Math.round(sc[i].x - cx), Math.round(sc[i].y - cy), 2, i > sc.length - 3 ? HERO_PAL.y : HERO_PAL.o);
+  }
+  const drawLeg = (i, cThigh, cShin) => {
+    const [hx, hy] = hips[i]; const [tx, ty] = feet[i];
+    const [kx, ky, ex, ey] = legJoints(hx, hy, tx, ty, 1);
+    pxLine(X(hx), fy + hy, X(kx), fy + ky, 4, HERO_PAL.k); pxLine(X(kx), fy + ky, X(ex), fy + ey, 4, HERO_PAL.k);
+    pxLine(X(hx), fy + hy, X(kx), fy + ky, 2, cThigh); pxLine(X(kx), fy + ky, X(ex), fy + ey, 2, cShin);
+    g.fillStyle = HERO_PAL.g; g.fillRect(Math.round(X(kx)) - 1, Math.round(fy + ky) - 1, 2, 2);
+    // botte
+    const bx = Math.round(X(ex + 1)), by = Math.round(fy + ey);
+    g.fillStyle = HERO_PAL.k; g.fillRect(bx - 3, by - 3, 7, 4);
+    g.fillStyle = cShin === HERO_PAL.m ? HERO_PAL.l : HERO_PAL.m; g.fillRect(bx - 2, by - 2, 5, 2);
+    g.fillStyle = HERO_PAL.o; g.fillRect(f > 0 ? bx + 1 : bx - 2, by - 2, 2, 1);
+  };
+  drawLeg(1, '#262b3a', HERO_PAL.d);                       // jambe arrière, dans l'ombre
+  // propulseur dorsal
+  const by0 = fy + hipY - 12;
+  g.fillStyle = HERO_PAL.k; g.fillRect(Math.min(X(-8), X(-4)), by0, 5, 9);
+  g.fillStyle = HERO_PAL.g; g.fillRect(Math.min(X(-7), X(-5)), by0 + 1, 3, 7);
+  g.fillStyle = HERO_PAL.o; g.fillRect(Math.min(X(-7), X(-5)), by0 + 6, 3, 1);
+  if (!p.onGround && p.vy < 60) {
+    const fl = 2 + Math.floor(Math.random() * 3);
+    g.fillStyle = HERO_PAL.y; g.fillRect(Math.min(X(-7), X(-5)), by0 + 9, 3, fl); g.fillStyle = '#fff2b0'; g.fillRect(Math.min(X(-6), X(-6)), by0 + 9, 1, fl - 1);
+    glowAt(p.x + 6 - f * 6, p.y + p.h + hipY - 2, 18, 'rgba(255,180,61,1)', 0.8);
+  }
+  // buste + casque
+  const topY = fy + hipY - 13;
+  g.drawImage(f > 0 ? TORSO_R : TORSO_L, f > 0 ? fx - 6 : fx - 5, topY);
+  glowAt(p.x + 6 + f * 3, p.y + p.h + hipY - 8, 10, 'rgba(79,240,255,1)', 0.5);   // visière
+  glowAt(p.x + 6 + f * 0.5, p.y + p.h + hipY - 3, 8, 'rgba(255,180,61,1)', 0.35);  // cœur
+  drawLeg(0, HERO_PAL.d, HERO_PAL.m);                       // jambe avant
+  // bras-canon, orienté selon la visée
   const ang = p.arc ? p.arcAng : Math.atan2(p.aimY, p.aimX);
-  const sx = x + 6, sy = ty + 2;
-  g.strokeStyle = '#2a2f45'; g.lineWidth = 4; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(ang) * 9, sy + Math.sin(ang) * 9); g.stroke();
-  g.strokeStyle = '#d9e3f0'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(ang) * 8, sy + Math.sin(ang) * 8); g.stroke();
-  g.fillStyle = WEAPONS[p.weapon].col; g.fillRect(Math.round(sx + Math.cos(ang) * 9) - 1, Math.round(sy + Math.sin(ang) * 9) - 1, 2, 2);
+  const ax = Math.cos(ang), ay = Math.sin(ang);
+  const sx = fx, sy = topY + 9;
+  pxLine(sx, sy, sx + ax * 10, sy + ay * 10, 4, HERO_PAL.k);
+  pxLine(sx, sy, sx + ax * 9, sy + ay * 9, 2, HERO_PAL.l);
+  pxLine(sx + ax * 4, sy + ay * 4, sx + ax * 6, sy + ay * 6, 2, HERO_PAL.g);
+  g.fillStyle = HERO_PAL.o; g.fillRect(Math.round(sx + ax * 2) - 1, Math.round(sy + ay * 2) - 1, 2, 2);
+  g.fillStyle = WEAPONS[p.weapon].col; g.fillRect(Math.round(sx + ax * 10) - 1, Math.round(sy + ay * 10) - 1, 2, 2);
+  glowAt(p.x + 6 + ax * 10, p.y + p.h + hipY - 4 + ay * 10, 8, WEAPONS[p.weapon].col, 0.35);
 }
 function drawArc(cx, cy) {
   if (!P.arc || P.dead) return;
@@ -1476,7 +1584,7 @@ requestAnimationFrame(frame);
 
 // accès pour les tests automatisés
 window.__arcfall = {
-  get state() { return state; }, get P() { return P; }, get boss() { return boss; }, get score() { return score; },
+  get state() { return state; }, get P() { return P; }, get cam() { return cam; }, get boss() { return boss; }, get score() { return score; },
   start() { newGame(); state = 'play'; },
   warp(tx, ty) { P.x = tx * T; P.y = ty * T - P.h; snapCam(); },
   god() { P.maxhp = P.hp = 99999; P.inv = 1e9; },

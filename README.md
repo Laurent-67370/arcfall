@@ -68,6 +68,14 @@ s'installer directement ; remplacez-la par votre propre clé avant une publicati
   avec ondes de choc.
 - **73 éclats** à ramasser (50 = une vie), **3 zones secrètes** (mur friable, plateformes
   cachées, tunnel gyro), capsules de soin, nova et vie.
+- **Héros animé** en pixel art original : jambes articulées (cinématique inverse) avec un vrai
+  cycle de course, respiration à l'arrêt, poses de saut et de chute, écrasement à l'atterrissage,
+  canon qui suit la visée, propulseur dorsal qui s'allume en l'air et écharpe de braise animée
+  par une petite simulation physique.
+- **Déplacements nerveux** : vitesse atteinte en 1/16 s, freinage et demi-tour quasi
+  instantanés, saut court dès qu'on relâche, léger flottement au sommet, chute plus franche,
+  correction de coin (la tête glisse sur un rebord au lieu de bloquer) et aide au rebord
+  (un saut un peu court se hisse sur la plateforme).
 - **Confort moderne** : barre de vie plutôt que mort en un coup, balises de sauvegarde qui
   soignent, « coyote time » et saut mémorisé, hauteur de saut variable, continues illimités,
   record sauvegardé, score de fin avec bonus de temps et de secrets.
