@@ -133,8 +133,9 @@ class MainActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK) {
-            if (event.action == KeyEvent.ACTION_UP) js("window.__nativePause && window.__nativePause()")
-            return true // Retour met en pause ; on quitte avec le geste Accueil
+            // Retour : pause en jeu, reprise depuis la pause, retour au menu, et quitte depuis l'écran titre
+            if (event.action == KeyEvent.ACTION_UP) js("window.__nativeBack ? window.__nativeBack() : (window.__nativePause && window.__nativePause())")
+            return true
         }
         val b = if (isGamepad(event)) buttonFor(event.keyCode) else null
         if (b != null) {
@@ -192,5 +193,10 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun platform(): String = "android"
+
+        @JavascriptInterface
+        fun quit() {
+            runOnUiThread { finishAndRemoveTask() }
+        }
     }
 }

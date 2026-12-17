@@ -1,4 +1,4 @@
-# Arcfall — le Gardien des Terres de Braise
+# Arcfall
 
 Un run-and-gun d'exploration original, dans l'esprit des grands jeux d'action Amiga du début des
 années 90 (grands niveaux ouverts à fouiller, tir dans toutes les directions, arc électrique,
@@ -25,9 +25,21 @@ python3 -m http.server 8000   # puis http://localhost:8000/
 | Gyro (boule) — puis Tirer pour poser des mines | Maj / L | B |
 | Nova (détruit tout à l'écran) | V / N | Y |
 | Changer d'arme | Q / Tab | RB |
-| Pause · son · plein écran | Entrée · M · F | Start |
+| Pause · son · plein écran | Entrée / Échap · M · F | Start |
+| Menus : choisir · régler · valider · retour | ↑↓ · ←→ · Entrée / Espace · Échap | Croix · A · B |
 
-Sur écran tactile, un stick virtuel et des boutons s'affichent.
+Sur écran tactile, un stick virtuel et des boutons s'affichent ; dans les menus, on touche
+directement l'option (ou les flèches ◀ ▶ pour régler).
+
+### Menus
+
+- **Écran titre** : *Jouer* (choix du secteur parmi ceux déjà atteints), *Difficulté*
+  (Facile, Normal, Difficile), *Commandes*, *Quitter*.
+- **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Menu principal*,
+  *Quitter le jeu*.
+- **Quitter** ferme l'application sur Android. Dans un navigateur, une page ne peut pas
+  toujours fermer son onglet : le jeu affiche alors un écran d'au revoir.
+- La progression (secteurs débloqués, difficulté) et le record sont sauvegardés.
 
 ## Android
 
@@ -37,11 +49,13 @@ en local, donc il tourne entièrement **hors ligne**.
 
 - plein écran immersif en paysage, écran maintenu allumé ;
 - commandes tactiles : stick virtuel sur la moitié gauche, boutons SAUT, TIR, ARC, GYRO,
-  NOVA, ARME et pause ; toucher l'écran valide les menus ;
+  NOVA, ARME et pause ; on touche directement les options des menus ;
 - manettes Bluetooth : A saut, X/RT tir, LB/LT arc, B gyro, Y nova, RB/Select arme,
   Start pause, **stick droit pour viser à 360°** ;
 - vibrations (coup reçu, écrasement du boss, nova, mort) ;
-- pause avec le bouton Retour et quand on quitte l'application ; record sauvegardé.
+- bouton **Retour** : met en pause, reprend depuis la pause, revient au menu, et quitte
+  le jeu depuis l'écran titre ; *Quitter le jeu* dans les menus ferme l'application ;
+- pause automatique quand on quitte l'application ; progression et record sauvegardés.
 
 **Installer l'APK** : le workflow GitHub Actions `Arcfall APK` compile l'application à chaque
 push qui touche le jeu ou `android/`. Sur la branche `main`, il publie `arcfall.apk` dans la release
@@ -55,19 +69,31 @@ s'installer directement ; remplacez-la par votre propre clé avant une publicati
 
 ## Contenu
 
-- **Un grand secteur** en cinq zones : terres de braise, ascension, crête et caverne, champ
-  d'aiguilles, arène. Plusieurs chemins (la crête ou la caverne) et caméra qui suit en x et en y.
+- **Quatre secteurs**, chacun avec son décor, sa musique, ses pièges et son boss :
+
+  | Secteur | Particularités | Boss |
+  |---|---|---|
+  | 1. Les Terres de Braise | cinq zones, chemins multiples (crête ou caverne), 3 secrets | Gardien Hexacœur |
+  | 2. Les Cavernes de Givre | sol gelé qui glisse, stalactites qui tombent | Sentinelle Cryo (pluie d'éclats de glace) |
+  | 3. La Forge Abyssale | fosses de lave, bombardiers, portes à détruire au tir | Colosse de la Forge (tirs en éventail) |
+  | 4. La Citadelle du Nexus | tout à la fois, ennemis plus résistants | Cœur du Nexus (toutes les attaques) |
+
+  Le score, les vies et les armes passent d'un secteur à l'autre. Chaque secteur terminé est
+  débloqué dans le menu ; en commençant directement à un secteur avancé, on reçoit un
+  équipement adapté. Les ennemis gagnent 25 % de résistance par secteur.
 - **3 armes améliorables** (niveaux 1 à 3) : Éventail (tir dispersé), Lance (laser perçant),
   Ricochet (boules rebondissantes). Les capsules d'arme changent de type toutes les 1,4 s :
   on choisit en les attrapant au bon moment.
 - **Arc électrique** continu qui se balaie autour du héros et grignote aussi les murs friables.
 - **Gyro** : boule plus rapide qui passe dans les tunnels d'une tuile, pose des mines,
   et encaisse moitié moins de dégâts. Jauge d'énergie qui se recharge.
-- **4 types d'ennemis** (rampant, drone, tourelle, sauteur) et un boss en deux phases,
-  le **Gardien Hexacœur** : salves visées, anneaux de projectiles, drones, écrasement au sol
-  avec ondes de choc.
-- **73 éclats** à ramasser (50 = une vie), **3 zones secrètes** (mur friable, plateformes
-  cachées, tunnel gyro), capsules de soin, nova et vie.
+- **6 types d'ennemis** (rampant, drone, tourelle, sauteur, stalactite, bombardier) et
+  **4 boss en deux phases** : salves visées, anneaux de projectiles, drones, écrasement au sol
+  avec ondes de choc, pluie de glace, éventails de tirs.
+- **Éclats** à ramasser dans chaque secteur (50 = une vie), **salles secrètes** (murs
+  friables, plateformes cachées, tunnel gyro), capsules de soin, nova et vie.
+- **3 niveaux de difficulté** : Facile (5 vies, dégâts réduits), Normal, Difficile
+  (2 vies, dégâts augmentés).
 - **Héros animé** en pixel art original : jambes articulées (cinématique inverse) avec un vrai
   cycle de course, respiration à l'arrêt, poses de saut et de chute, écrasement à l'atterrissage,
   canon qui suit la visée, propulseur dorsal qui s'allume en l'air et écharpe de braise animée
@@ -78,26 +104,33 @@ s'installer directement ; remplacez-la par votre propre clé avant une publicati
   (un saut un peu court se hisse sur la plateforme).
 - **Confort moderne** : barre de vie plutôt que mort en un coup, balises de sauvegarde qui
   soignent, « coyote time » et saut mémorisé, hauteur de saut variable, continues illimités,
-  record sauvegardé, score de fin avec bonus de temps et de secrets.
+  progression et record sauvegardés, bilan de fin de secteur avec bonus de temps et de secrets.
 - **Rendu** : 400×225 pixels mis à l'échelle, halo lumineux additif, parallaxe sur trois plans,
   particules, tremblements d'écran, arrêt sur image aux impacts, HUD net en haute résolution.
-- **Musique** : trois morceaux originaux (niveau, boss, victoire) joués par un petit
-  séquenceur Web Audio, et des bruitages synthétisés.
+- **Musique** : morceaux originaux (un thème et un thème de boss par secteur, victoire)
+  joués par un petit séquenceur Web Audio, et des bruitages synthétisés.
 
 ## Comment c'est fait
 
 `game.js` est organisé en sections : audio et musique, entrées (clavier, souris, manette,
-tactile), niveau (construit par des appels `rect()` lisibles, puis pré-rendu une fois en
-tuiles), physique, joueur, ennemis, boss, projectiles, caméra, rendu et HUD.
+tactile), niveaux, thèmes et secteurs (`LEVELS`), parties et menus, physique, joueur,
+ennemis, boss, projectiles, caméra, rendu et HUD.
 
-Pour les tests automatisés, `window.__arcfall` expose `start()`, `warp(x, y)` (en tuiles)
-et `god()`.
+- Le secteur 1 est construit à la main par des appels `rect()` lisibles.
+- Les secteurs 2 à 4 sont assemblés avec un petit **kit de sections** (`kit()` : `flat`,
+  `pit`, `bridge`, `climb`, `vault`, `wall`, `up`, `down`, `end`) dont chaque pièce reste
+  franchissable d'un saut (marches de 3 tuiles, fosses de 5 au plus). Ajouter un secteur,
+  c'est écrire une fonction de construction et une entrée dans `LEVELS` (thème, musique, boss).
+- Le kit note aussi un chemin de référence (`ROUTE`) que les tests automatisés suivent.
+
+Pour les tests automatisés, `window.__arcfall` expose `start(secteur)`, `warp(x, y)` (en
+tuiles), `god()`, `route`, `menu` et `tile(x, y)`.
 
 ## Pistes pour la suite
 
-- D'autres secteurs (glace, usine, cité engloutie) et un écran de sélection.
-- Un éditeur de niveau qui exporte la liste des `rect()`.
-- Des réglages (difficulté, touches, volume) et des tableaux de scores en ligne.
+- D'autres secteurs (cité engloutie, niveau en vaisseau à défilement).
+- Un éditeur de niveau qui exporte la liste des sections du kit.
+- D'autres réglages (touches, volume) et des tableaux de scores en ligne.
 
 ## Historique
 
