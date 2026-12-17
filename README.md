@@ -7,9 +7,17 @@ mode boule, smart bomb), avec un confort de jeu actuel.
 Tout est généré par le code : aucun fichier image ni son. Le jeu tient dans `index.html` et
 `game.js`, sans dépendance ni étape de compilation.
 
+**Jouer tout de suite**
+
+- dans le navigateur : <https://laurent-67370.github.io/arcfall/> ;
+- sur Android : [télécharger arcfall.apk](https://github.com/Laurent-67370/arcfall/releases/download/arcfall-apk/arcfall.apk)
+  (voir [Android](#android) pour l'installation).
+
+![Écran titre et les quatre secteurs : Terres de Braise, Cavernes de Givre, Forge Abyssale, Citadelle du Nexus](docs/apercu.jpg)
+
 ## Jouer
 
-Ouvrez `index.html` dans un navigateur, ou servez le dépôt :
+En local, ouvrez `index.html` dans un navigateur, ou servez le dépôt :
 
 ```bash
 python3 -m http.server 8000   # puis http://localhost:8000/
@@ -132,7 +140,22 @@ tuiles), `god()`, `route`, `menu` et `tile(x, y)`.
 - Un éditeur de niveau qui exporte la liste des sections du kit.
 - D'autres réglages (touches, volume) et des tableaux de scores en ligne.
 
+## Publication
+
+- `Web (GitHub Pages)` publie la version navigateur à chaque modification de `index.html`
+  ou `game.js` sur `main`.
+- `Arcfall APK` recompile l'application et remplace `arcfall.apk` dans la release
+  **arcfall-apk** à chaque modification du jeu ou de `android/` sur `main`.
+
+L'image de ce README (`docs/apercu.jpg`) est une simple capture d'écran : elle ne fait pas
+partie du jeu.
+
 ## Historique
 
-Le jeu est né dans le dépôt Emberwake (dossier `arcfall/`) ; son historique y a été repris
-tel quel. Le workflow `Web (GitHub Pages)` publie aussi la version navigateur.
+- **Version initiale** : un secteur (les Terres de Braise) et son boss, version web puis
+  application Android. Le jeu est né dans le dépôt Emberwake (dossier `arcfall/`) ; son
+  historique y a été repris tel quel.
+- **Nouveau héros** : personnage redessiné (jambes articulées, écharpe animée, propulseur)
+  et déplacements plus nerveux.
+- **Quatre secteurs** : Cavernes de Givre, Forge Abyssale et Citadelle du Nexus, avec leurs
+  boss ; menus titre et pause, difficulté, progression sauvegardée et fonction Quitter.
