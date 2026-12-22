@@ -82,9 +82,9 @@ s'installer directement ; remplacez-la par votre propre clé avant une publicati
   | Secteur | Particularités | Boss |
   |---|---|---|
   | 1. Les Terres de Braise | cinq zones, chemins multiples (crête ou caverne), 3 secrets | Gardien Hexacœur |
-  | 2. Les Cavernes de Givre | sol gelé qui glisse, stalactites qui tombent | Sentinelle Cryo (pluie d'éclats de glace) |
-  | 3. La Forge Abyssale | fosses de lave, bombardiers, portes à détruire au tir | Colosse de la Forge (tirs en éventail) |
-  | 4. La Citadelle du Nexus | tout à la fois, ennemis plus résistants | Cœur du Nexus (toutes les attaques) |
+  | 2. Les Cavernes de Givre | sol gelé qui glisse, stalactites qui tombent | Sentinelle Cryo (serpent de glace) |
+  | 3. La Forge Abyssale | fosses de lave, bombardiers, portes à détruire au tir | Colosse de la Forge (haut-fourneau marcheur) |
+  | 4. La Citadelle du Nexus | tout à la fois, ennemis plus résistants | Cœur du Nexus (œil géant et ses nœuds) |
 
   Le score, les vies et les armes passent d'un secteur à l'autre. Chaque secteur terminé est
   débloqué dans le menu ; en commençant directement à un secteur avancé, on reçoit un
@@ -150,15 +150,19 @@ tuiles), `god()`, `route`, `menu` et `tile(x, y)`.
 L'image de ce README (`docs/apercu.jpg`) est une simple capture d'écran : elle ne fait pas
 partie du jeu.
 
-## Secteur 1 en 2,5D
+## Décors, lumière et boss en 2,5D
 
-![Le secteur 1 refait](docs/secteur1.jpg)
+![Le secteur 1](docs/secteur1.jpg)
 
-Le secteur 1 sert de modèle pour la refonte visuelle ; les secteurs 2 à 4 gardent pour l'instant leur ancien décor.
+![Les secteurs 2 à 4 et leurs boss](docs/secteurs2-4.jpg)
 
-- **Décors** : pierre, ruines et métal, végétation, cascades, six plans de profondeur et un premier plan flou.
-- **Lumière** : lampes, cristaux, tirs et explosions éclairent le décor, avec ombres portées et sol mouillé réfléchissant. Elle s'allège toute seule sur un appareil lent.
-- **Gardien Hexacœur** : boss géant articulé. Ses deux poings sont destructibles, et le noyau est surtout vulnérable quand les volets s'ouvrent.
+- **Décors** : chaque secteur a ses matières, ses accessoires et ses plans de profondeur : jungle en ruine, montagnes sous une aurore, usines et volcans, mégapole néon.
+- **Lumière** : lampes, cristaux, lave, tirs et explosions éclairent le décor, avec ombres portées et reflets sur l'eau et la glace. Elle s'allège toute seule sur un appareil lent.
+- **Boss géants**, chacun avec ses parties destructibles. Leur point faible subit tous les dégâts quand il s'ouvre, et leurs grosses attaques sont annoncées :
+  - **Gardien Hexacœur** : deux poings articulés, balayage et rayon ;
+  - **Sentinelle Cryo** : un serpent de glace qui plonge sous le sol et jaillit sous vos pieds, quatre cristaux dorsaux ;
+  - **Colosse de la Forge** : un haut-fourneau qui marche, saute, crache des flammes et vous aspire, deux cheminées-mortiers ;
+  - **Cœur du Nexus** : un œil qui se téléporte, croix de rayons et colonnes d'énergie, quatre nœuds en orbite.
 - **Pour tous les secteurs** : ennemis redessinés, musiques plus longues, mini-carte, options (volumes, lumière, boutons tactiles déplaçables) et aide progressive : jusqu'à 40 % de dégâts en moins après plusieurs échecs.
 
 ## Historique
@@ -170,3 +174,7 @@ Le secteur 1 sert de modèle pour la refonte visuelle ; les secteurs 2 à 4 gard
   et déplacements plus nerveux.
 - **Quatre secteurs** : Cavernes de Givre, Forge Abyssale et Citadelle du Nexus, avec leurs
   boss ; menus titre et pause, difficulté, progression sauvegardée et fonction Quitter.
+- **Refonte en 2,5D** : décors détaillés, lumière dynamique et boss géants articulés, d'abord
+  dans le secteur 1, puis dans les quatre ; options, mini-carte et aide progressive.
+  Les balises de sauvegarde, qui disparaissaient au lancement, fonctionnent, et la partie en
+  cours est enregistrée à chaque balise.
