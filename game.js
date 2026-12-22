@@ -532,12 +532,12 @@ function kit(x0 = 0) {
     },
     loft(n, content) { // corniche à 7 tuiles : il faut le double saut
       rect(cx, gy, n, LH - gy, ROCK); rect(cx + 3, gy - 7, n - 6, 1, ONEWAY); shardRow(cx + 4, gy - 9, n - 8);
-      E('pod', cx + (n >> 1), gy - 10, { content }); SECRETS.push({ x: cx + 3, y: gy - 10, w: n - 6, h: 3, found: false });
+      E('pod', cx + (n >> 1), gy - 10, { content }); SECRETS.push({ x: cx + 3, y: gy - 10, w: n - 6, h: 3, found: false, need: 'jump' });
       wp(cx + n - 2, gy); cx += n; return K;
     },
     field(n, content) { // abri derrière un champ de force : seul le dash le traverse
       rect(cx, gy, n, LH - gy, ROCK); rect(cx, gy - 3, n, 1, ROCK); bgrect(cx, gy - 2, n, 2); for (const x of [cx, cx + n - 1]) rect(x, gy - 2, 1, 2, GATE);
-      SECRETS.push({ x: cx + 2, y: gy - 2, w: n - 4, h: 2, found: false }); shardRow(cx + 2, gy - 1, n - 4); E('pod', cx + (n >> 1), gy - 1, { content });
+      SECRETS.push({ x: cx + 2, y: gy - 2, w: n - 4, h: 2, found: false, need: 'dash' }); shardRow(cx + 2, gy - 1, n - 4); E('pod', cx + (n >> 1), gy - 1, { content });
       wp(cx + (n >> 1), gy - 3); cx += n; return K;
     },
     end() {
@@ -1197,7 +1197,7 @@ if (!save.btn || typeof save.btn !== 'object') save.btn = {};
 const UPS = [
   { k: 'hp', name: 'BLINDAGE', cost: [30, 60, 100], d: '+20 points de vie par niveau' },
   { k: 'jump', name: 'DOUBLE SAUT', cost: [80], d: 'Appuyez encore sur Saut en l\'air' },
-  { k: 'dash', name: 'DASH', cost: [60], d: 'Ruée éclair qui traverse ennemis et tirs', key: 1 },
+  { k: 'dash', name: 'DASH', cost: [60], d: 'Ruée éclair : traverse ennemis, tirs et champs de force', key: 1 },
   { k: 'arc', name: 'ARC LONG', cost: [40, 80], d: 'L\'arc électrique porte plus loin' },
   { k: 'mag', name: 'AIMANT', cost: [40], d: 'Attire les éclats proches' },
   { k: 'kit', name: 'SOUTE', cost: [50], d: 'Une vie et une nova de plus en début de partie' },
@@ -2998,6 +2998,19 @@ const TUTO = [ // de la tuile x0 à x1 du secteur 1 ; ok() valide l'étape
   { x0: 184, x1: 226, k: 'V : bombe Nova, elle nettoie tout l\'écran', t: 'NOVA : elle nettoie tout l\'écran', ok: () => novaFx > 0 },
 ];
 let tip = null, tipA = 0;
+// près d'un passage réservé à une amélioration : dit laquelle, ou comment s'en servir si on l'a déjà
+function gateTip() {
+  const x = (P.x + 6) / T, y = (P.y + P.h) / T;
+  for (const k of ['dash', 'jump']) for (const q of SECRETS) { // le champ de force passe avant la corniche voisine
+    if (q.need !== k || q.found) continue; const dash = q.need === 'dash', bas = q.y + q.h + (dash ? 0 : 7); // rangée du sol
+    if (x < q.x - (dash ? 6 : 3) || x > q.x + q.w + (dash ? 6 : 3) || y > bas + 0.5 || y < bas - (dash ? 1.9 : 5)) continue;
+    const buy = `(atelier, ${UPS.find(u => u.k === q.need).cost[0]} ◆)`;
+    const s = dash ? (up('dash') ? null : `Champ de force : il faut le DASH ${buy}`) : (up('jump') ? null : `Corniche : il faut le DOUBLE SAUT ${buy}`);
+    if (s) return { k: s, t: s };
+    return dash ? { k: 'E face au rideau : le dash traverse le champ de force', t: 'Stick vers le rideau + DASH : traverser le champ de force' } : { k: 'Espace, puis encore Espace en l\'air : atteindre la corniche', t: 'SAUT, puis encore SAUT en l\'air : atteindre la corniche' };
+  }
+  return null;
+}
 function updateTuto(dt) {
   let cur = null;
   if (save.tuto && sector === 0 && !bossLocked && !P.dead) TUTO.forEach((q, i) => {
@@ -3005,6 +3018,7 @@ function updateTuto(dt) {
     if (q.ok()) { if (x >= q.x0 - 1 || i > 1) { save.tut |= 1 << i; writeSave(); } return; }
     if (!cur && x >= q.x0 && x <= q.x1 && (!q.y || P.y > q.y * T) && (!q.when || q.when())) cur = q;
   });
+  if (!cur && save.tuto && !bossLocked && !P.dead) cur = gateTip();
   if (cur) tip = cur; tipA = clamp(tipA + (cur ? 4 : -4) * dt, 0, 1); if (!tipA) tip = null;
 }
 function drawTuto() {
@@ -3036,7 +3050,7 @@ const optItem = (label, k, n) => { const f = d => setOpt(k, (save[k] + d + n) % 
 function optDef() {
   const it = optItem, vol = (label, k) => { const f = d => setOpt(k, clamp(save[k] + d, 0, 10)); return { label: `${label} ${gauge(save[k])}`, act: () => setOpt(k, (save[k] + 1) % 11), adj: f }; };
   const items = [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx'), it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3), it(`TIR AUTOMATIQUE : ${onoff(save.auto)}`, 'auto', 2), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2),
-    { label: `CONSEILS DU DÉBUT : ${onoff(save.tuto)}`, act: () => tutoAdj(), adj: () => tutoAdj() }];
+    { label: `CONSEILS : ${onoff(save.tuto)}`, act: () => tutoAdj(), adj: () => tutoAdj() }];
   if (touch.on) items.push({ label: 'BOUTONS TACTILES…', act: () => { state = 'btns'; } });
   items.push({ label: 'RETOUR', act: closeHelp }); return { y: 62, items };
 }
@@ -3172,7 +3186,7 @@ window.__arcfall = {
   start(n = 0) { startGame(n); },
   get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
   get menu() { const m = menuDef(); return m && { y: m.y, sel: menuSel, items: m.items.map(i => i.label) }; },
-  get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get aimT() { return aimT; }, get deaths() { return deaths; }, get pbul() { return pbul; },
+  get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? (touch.on ? tip.t : tip.k) : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },
   tile: (x, y) => tget(x, y),
   warp(tx, ty) { P.x = tx * T; P.y = ty * T - P.h; snapCam(); },
   god() { P.maxhp = P.hp = 99999; P.inv = 1e9; },
