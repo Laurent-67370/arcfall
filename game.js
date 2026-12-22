@@ -3230,7 +3230,8 @@ function drawTouch() {
     out.globalAlpha = touch.btn[b.id] || (dragB && dragB.id === b.id) ? 0.7 : BA[save.ba];
     out.fillStyle = '#1a1129'; out.beginPath(); out.arc(x, y, r, 0, 7); out.fill();
     out.strokeStyle = '#4ff0ff'; out.stroke();
-    out.globalAlpha = 0.8; out.fillStyle = '#fff'; out.font = `bold ${Math.round(r * 0.45)}px sans-serif`; out.textAlign = 'center'; out.textBaseline = 'middle'; out.fillText(b.label, x, y);
+    out.globalAlpha = 0.8; out.fillStyle = '#fff'; out.font = `bold ${Math.round(r * 0.45)}px sans-serif`; out.textAlign = 'center'; out.textBaseline = 'middle'; const auto = b.id === 'fire' && save.auto; out.fillText(b.label, x, auto ? y - r * 0.18 : y);
+    if (auto) { out.fillStyle = '#ffd36b'; out.font = `bold ${Math.round(r * 0.34)}px sans-serif`; out.fillText('AUTO', x, y + r * 0.34); } // tir automatique activé dans les options
   }
   const st = touch.stick;
   if (st) {
