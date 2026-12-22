@@ -148,7 +148,7 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
   ensuite.
 - **Des chemins secondaires** : passerelles à plusieurs étages, galeries souterraines (Bas + Saut
   sur la trappe), corniches accessibles en **double saut** et abris derrière un champ de force que
-  seul le **dash** traverse.
+  seul le **dash** traverse. Un conseil indique sur place l'amélioration qui manque.
 - **Trois ennemis tactiques** : le *Porte-bouclier* (à contourner, à user ou à toucher à l'arc), le
   *Tireur d'élite* (trait de visée rouge, puis tir rapide) et le *Kamikaze* (clignote, fonce et
   explose, y compris sur ses voisins).
