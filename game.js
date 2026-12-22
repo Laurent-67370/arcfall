@@ -11,12 +11,14 @@ const buf = document.createElement('canvas'); buf.width = W; buf.height = H;
 const g = buf.getContext('2d');
 const glow = document.createElement('canvas'); glow.width = W / 2; glow.height = Math.ceil(H / 2);
 const gg = glow.getContext('2d');
-let S = 1, OX = 0, OY = 0, DPR = 1, vignette = null;
+let S = 1, OX = 0, OY = 0, DPR = 1, vignette = null, viewW = 0, viewH = 0;
 
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  cvs.width = Math.floor(innerWidth * DPR);
-  cvs.height = Math.floor(innerHeight * DPR);
+  viewW = innerWidth; viewH = innerHeight; // surface réellement visible : la même pour l'affichage et pour le tactile
+  cvs.style.width = viewW + 'px'; cvs.style.height = viewH + 'px';
+  cvs.width = Math.floor(viewW * DPR);
+  cvs.height = Math.floor(viewH * DPR);
   S = Math.min(cvs.width / W, cvs.height / H);
   if (S >= 2 && !(window.ArcfallNative || matchMedia('(pointer: coarse)').matches)) S = Math.floor(S); // échelle entière au bureau, plein écran sur mobile
   OX = Math.floor((cvs.width - W * S) / 2);
@@ -30,6 +32,9 @@ function resize() {
   v.fillStyle = grd; v.fillRect(0, 0, cvs.width, cvs.height);
 }
 addEventListener('resize', resize); resize();
+// position d'un doigt ou de la souris en pixels du canvas, quelle que soit la façon dont le navigateur l'affiche
+function evPos(t) { const q = cvs.getBoundingClientRect(); return { x: (t.clientX - q.left) * cvs.width / q.width, y: (t.clientY - q.top) * cvs.height / q.height }; }
+const toGame = t => { const q = evPos(t); return { x: (q.x - OX) / S, y: (q.y - OY) / S }; };
 
 // ---------------------------------------------------------------- utils
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -216,10 +221,10 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (stat
 function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
 
 const mouse = { x: 0, y: 0, active: false, l: false, r: false, t: 0 };
-cvs.addEventListener('mousemove', e => { mouse.x = (e.clientX * DPR - OX) / S; mouse.y = (e.clientY * DPR - OY) / S; mouse.active = true; mouse.t = 4; mouse.moved = true; });
+cvs.addEventListener('mousemove', e => { Object.assign(mouse, toGame(e)); mouse.active = true; mouse.t = 4; mouse.moved = true; });
 cvs.addEventListener('mousedown', e => {
   AU.unlock(); if (e.button === 0) mouse.l = true; if (e.button === 2) mouse.r = true; mouse.active = true; mouse.t = 4;
-  mouse.x = (e.clientX * DPR - OX) / S; mouse.y = (e.clientY * DPR - OY) / S;
+  Object.assign(mouse, toGame(e));
   if (e.button === 0) mouse.click = { x: mouse.x, y: mouse.y };
 });
 addEventListener('mouseup', e => { if (e.button === 0) mouse.l = false; if (e.button === 2) mouse.r = false; });
@@ -258,17 +263,31 @@ function btnAt(px, py) {
   for (const b of tbtns()) { const q = btnPos(b), d = Math.hypot(px - q.x, py - q.y) / btnR(b); if (d < bd) { bd = d; hit = b.id; } }
   return hit;
 }
+// navigateur mobile : plein écran et paysage, comme dans l'application (les navigateurs l'exigent après un appui relâché)
+const PHONE = !NATIVE && matchMedia('(pointer: coarse)').matches;
+let wantFull = false, sideways = false; // « jouer quand même » en portrait
+const upright = () => PHONE && !sideways && viewH > viewW;
+function goFull() {
+  const d = document, el = d.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!PHONE || !f || d.fullscreenElement || d.webkitFullscreenElement) return;
+  try { Promise.resolve(f.call(el, { navigationUI: 'hide' })).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) { /* refusé par le navigateur */ }
+}
+document.addEventListener('fullscreenchange', () => { if (PHONE && !document.fullscreenElement) window.__nativePause(); });
+for (const n of ['gesturestart', 'dblclick']) document.addEventListener(n, e => e.preventDefault(), { passive: false }); // pas de zoom
 function handleTouches(e) {
   e.preventDefault(); AU.unlock(); touch.on = true;
+  if (e.type === 'touchstart') wantFull = state !== 'play' && state !== 'bye'; // un appui dans un menu, pas en pleine action
+  if (e.type === 'touchend' && wantFull && !e.touches.length) { wantFull = false; if (state !== 'bye') goFull(); }
+  if (upright()) { if (e.type === 'touchend') sideways = true; touch.stick = null; touch.btn = {}; return; }
   if (e.type === 'touchstart') {
     touch.tap = true;
     const t = e.changedTouches[0];
-    if (t) touch.click = { x: (t.clientX * DPR - OX) / S, y: (t.clientY * DPR - OY) / S };
+    if (t) touch.click = toGame(t);
   }
   if (state === 'btns') { editTouch(e); if (dragB) touch.click = null; return; }
   const btn = {}; let stillStick = false;
   for (const t of e.touches) {
-    const px = t.clientX * DPR, py = t.clientY * DPR;
+    const { x: px, y: py } = evPos(t);
     if (state !== 'play') continue; // dans les menus, on touche directement les options
     if (touch.stick && t.identifier === touch.stick.id) { touch.stick.x = px; touch.stick.y = py; stillStick = true; continue; }
     const b = btnAt(px, py);
@@ -1341,7 +1360,7 @@ function goTitle() {
 }
 function quitGame() {
   if (NATIVE && NATIVE.quit) { try { NATIVE.quit(); return; } catch (e) { /* ancienne application sans « quit » */ } }
-  state = 'bye'; stateT = 0; AU.arc(false); Music.play(null);
+  state = 'bye'; stateT = 0; AU.arc(false); Music.play(null); if (PHONE && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   try { window.close(); } catch (e) { /* l'onglet ne peut pas se fermer tout seul */ }
 }
 function sectorClear() {
@@ -3160,8 +3179,8 @@ const btnPos = b => { const q = save.btn[b.id]; return q ? { x: q[0] * cvs.width
 const btnR = b => b.r * BS[save.bs] * Math.min(cvs.width, cvs.height);
 let dragB = null;
 function editTouch(e) {
-  if (e.type === 'touchstart') { const t = e.changedTouches[0], id = btnAt(t.clientX * DPR, t.clientY * DPR); dragB = id ? { id, t: t.identifier } : null; }
-  for (const t of e.touches) if (dragB && t.identifier === dragB.t) save.btn[dragB.id] = [clamp(t.clientX * DPR / cvs.width, 0.03, 0.97), clamp(t.clientY * DPR / cvs.height, 0.05, 0.95)];
+  if (e.type === 'touchstart') { const t = e.changedTouches[0], q = evPos(t), id = btnAt(q.x, q.y); dragB = id ? { id, t: t.identifier } : null; }
+  for (const t of e.touches) if (dragB && t.identifier === dragB.t) { const q = evPos(t); save.btn[dragB.id] = [clamp(q.x / cvs.width, 0.03, 0.97), clamp(q.y / cvs.height, 0.05, 0.95)]; }
   if (e.type === 'touchend' && dragB) { dragB = null; writeSave(); }
 }
 function drawBtnEdit() {
@@ -3195,6 +3214,13 @@ function controlsHelp(y0) {
   ];
   L.forEach(([a, b], i) => { txt(a, W / 2 - 8, y0 + i * 11, 6, '#ffd36b', 'right'); txt(b, W / 2 + 8, y0 + i * 11, 6, '#d9e3f0', 'left'); });
   txt('Manette : A saut · X/RT tir · LB/LT arc · B gyro · Y nova · RB arme · stick droit = visée 360°', W / 2, y0 + L.length * 11 + 4, 5, '#9fb0d0', 'center');
+}
+function drawRotate() { // téléphone tenu en portrait dans un navigateur
+  const w = cvs.width, h = cvs.height, m = w * 0.16, a = Math.min(1, Math.max(0, Math.sin(clock * 1.6) * 1.4 + 0.5)) * Math.PI / 2;
+  out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = 1; out.fillStyle = '#05030c'; out.fillRect(0, 0, w, h);
+  out.save(); out.translate(w / 2, h * 0.4); out.rotate(-a); out.lineWidth = m * 0.08; out.strokeStyle = '#4ff0ff'; out.strokeRect(-m * 0.5, -m * 0.95, m, m * 1.9); out.fillStyle = '#ff8a3d'; out.fillRect(-m * 0.15, m * 0.72, m * 0.3, m * 0.08); out.restore();
+  out.textAlign = 'center'; out.textBaseline = 'middle'; const l = (s, y, k, c) => { out.font = `bold ${Math.round(w * k)}px "Trebuchet MS", "Segoe UI", sans-serif`; out.fillStyle = c; out.fillText(s, w / 2, y); };
+  l('Tournez votre téléphone', h * 0.6, 0.06, '#ffffff'); l('Arcfall se joue en paysage.', h * 0.65, 0.04, '#d9e3f0'); l('Touchez l\'écran pour continuer', h * 0.72, 0.036, '#9fb0d0');
 }
 function drawTouch() {
   const m = Math.min(cvs.width, cvs.height);
@@ -3273,7 +3299,9 @@ function frame(now) {
   if (state === 'play' && save.q === 0 && !lowQ && !document.hidden) { slowT = Math.max(0, slowT + (now - last > 24 ? 1 : -0.5)); if (slowT > 150) lowQ = true; } // appareil lent : on allège la lumière
   acc += Math.min(0.1, (now - last) / 1000); clock += Math.min(0.1, (now - last) / 1000); last = now;
   while (acc >= STEP) { readInput(); update(STEP); acc -= STEP; }
-  render();
+  if (innerWidth !== viewW || innerHeight !== viewH) resize(); // barre d'adresse apparue ou repliée, rotation
+  if (upright() && state === 'play') window.__nativePause();
+  render(); if (upright()) drawRotate();
   requestAnimationFrame(frame);
 }
 applyOpts(); Music.play('title');
@@ -3290,7 +3318,7 @@ window.__arcfall = {
   tile: (x, y) => tget(x, y),
   warp(tx, ty) { P.x = tx * T; P.y = ty * T - P.h; snapCam(); },
   god() { P.maxhp = P.hp = 99999; P.inv = 1e9; },
-  keys, get lowQ() { return lowQ; }, get fails() { return fails; }, set hp(v) { P.hp = v; P.inv = 0; }, hurt(d) { P.inv = 0; hurtPlayer(d, P.x); },
+  keys, get lowQ() { return lowQ; }, get touch() { return { btn: { ...touch.btn }, stick: touch.stick && { ...touch.stick } }; }, get upright() { return upright(); }, get fails() { return fails; }, set hp(v) { P.hp = v; P.inv = 0; }, hurt(d) { P.inv = 0; hurtPlayer(d, P.x); },
   perf(n = 60) { const t = performance.now(); for (let i = 0; i < n; i++) render(); out.getImageData(0, 0, 1, 1); return (performance.now() - t) / n; },
 };
 })();

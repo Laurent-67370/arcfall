@@ -39,7 +39,8 @@ python3 -m http.server 8000   # puis http://localhost:8000/
 | Menus : choisir · régler · valider · retour | ↑↓ · ←→ · Entrée / Espace · Échap | Croix · A · B |
 
 Sur écran tactile, un stick virtuel et des boutons s'affichent ; dans les menus, on touche
-directement l'option (ou les flèches ◀ ▶ pour régler).
+directement l'option (ou les flèches ◀ ▶ pour régler). Dans un navigateur mobile, le premier appui passe
+en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 
 ### Menus
 
