@@ -11,16 +11,27 @@ android {
         applicationId = "com.arcfall.game"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "1.0"
+    }
+
+    // Clé fixe fournie par le secret GitHub ARCFALL_KEYSTORE (voir README) : c'est elle qui
+    // permet d'installer une mise à jour sans perdre la progression.
+    val fixedKey = System.getenv("ARCFALL_KEYSTORE_FILE")?.takeIf { it.isNotEmpty() }
+    signingConfigs {
+        if (fixedKey != null) create("fixed") {
+            storeFile = file(fixedKey)
+            storePassword = "arcfall"
+            keyAlias = "arcfall"
+            keyPassword = "arcfall"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the debug key so the release APK installs out of the box.
-            // Replace with your own keystore before publishing on a store.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sans la clé fixe (poste local, fork), on se rabat sur la clé de debug.
+            signingConfig = signingConfigs.getByName(if (fixedKey != null) "fixed" else "debug")
         }
     }
     compileOptions {

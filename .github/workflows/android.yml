@@ -20,6 +20,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # La clé de signature est fournie par le secret ARCFALL_KEYSTORE (keystore en base64).
+      - name: Load the signing key
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.ARCFALL_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/arcfall.p12"
+            keytool -list -keystore "$RUNNER_TEMP/arcfall.p12" -storepass arcfall -alias arcfall > /dev/null
+            echo "ARCFALL_KEYSTORE_FILE=$RUNNER_TEMP/arcfall.p12" >> "$GITHUB_ENV"
+            echo "fixed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secret ARCFALL_KEYSTORE absent : APK signé avec une clé temporaire, non publié."
+          fi
       - name: Build APKs
         working-directory: android
         run: |
@@ -38,7 +52,7 @@ jobs:
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/apk/release/*.apk
       - name: Publish the APK as a direct download (release "arcfall-apk")
-        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && steps.key.outputs.fixed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

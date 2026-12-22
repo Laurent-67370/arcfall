@@ -1186,7 +1186,7 @@ function menuDef() {
   switch (state) {
     case 'title': return { y: hasRun() ? 92 : 100, items: [
       ...(hasRun() ? [{ label: `CONTINUER — SECTEUR ${save.run.sec + 1}${save.run.ck >= 0 ? `, BALISE ${save.run.ck + 1}` : ''}`, act: loadRun }] : []),
-      { label: `${hasRun() ? 'NOUVELLE PARTIE' : 'JOUER'} — SECTEUR ${selSector + 1} : ${LEVELS[selSector].name}`, act: () => startGame(selSector), adj: save.unlocked > 0 ? sectorAdj : null },
+      { label: `${hasRun() ? 'NOUVEAU' : 'JOUER'} — SECTEUR ${selSector + 1} : ${LEVELS[selSector].name}`, act: () => startGame(selSector), adj: save.unlocked > 0 ? sectorAdj : null },
       { label: `DIFFICULTÉ : ${DIFFS[save.diff].name}`, act: () => diffAdj(1), adj: diffAdj },
       { label: 'COMMANDES', act: () => openHelp('title') },
       { label: 'OPTIONS', act: () => openOpts('title') },
@@ -1221,6 +1221,11 @@ function menuHit(m, x, y) {
   const i = Math.floor((y - m.y + 7) / 14);
   return i >= 0 && i < m.items.length ? i : -1;
 }
+const DOT_Y = 77, dotX = i => W / 2 + (i - (LEVELS.length - 1) / 2) * 26;
+function dotHit(x, y) { // losange touché sur l'écran titre
+  if (state !== 'title' || y < DOT_Y - 9 || y > DOT_Y + 7) return -1;
+  return LEVELS.findIndex((l, i) => Math.abs(x - dotX(i)) <= 13);
+}
 function updateMenu() {
   if (menuOf !== state) { menuOf = state; menuSel = 0; }
   const click = touch.click || mouse.click; touch.click = mouse.click = null;
@@ -1235,6 +1240,8 @@ function updateMenu() {
   if ((pressed.left || pressed.right) && it.adj) { it.adj(pressed.right ? 1 : -1); AU.sfx.tink(); }
   if (mouse.moved && !touch.on) { mouse.moved = false; const i = menuHit(m, mouse.x, mouse.y); if (i >= 0) menuSel = i; }
   if (click) {
+    const d = dotHit(click.x, click.y);
+    if (d >= 0) { if (d <= save.unlocked) { sectorAdj(d - selSector); menuSel = hasRun() ? 1 : 0; AU.sfx.pickup(); } else AU.sfx.tink(); return; }
     const i = menuHit(m, click.x, click.y); if (i < 0) return;
     menuSel = i; const item = m.items[i];
     AU.sfx.pickup();
@@ -2674,9 +2681,11 @@ function renderTitle() {
     txt('Vous pouvez fermer cet onglet.', W / 2, 112, 7, '#d9e3f0', 'center');
     drawMenu(); return;
   }
-  txt(`— ${LEVELS.length} secteurs à libérer —`, W / 2, 66, 7, '#ffd36b', 'center');
-  const dots = LEVELS.map((l, i) => i <= save.unlocked ? '◆' : '◇').join(' ');
-  txt(dots, W / 2, 80, 7, '#7ff6ff', 'center');
+  txt(`— ${LEVELS.length} secteurs à libérer —`, W / 2, 63, 7, '#ffd36b', 'center');
+  LEVELS.forEach((l, i) => { // un losange par secteur ; celui qui est choisi est doré
+    const x = dotX(i), open = i <= save.unlocked, sel = i === selSector;
+    txt(open ? '◆' : '◇', x, DOT_Y, sel ? 13 : 11, sel ? '#ffd36b' : open ? '#7ff6ff' : '#5f6b8c', 'center', sel ? '#ff8a3d' : undefined);
+  });
   drawMenu();
   txt(touch.on ? 'Touchez une option · ◀ ▶ pour changer' : '↑↓ choisir · ←→ changer · Entrée / Espace valider', W / 2, H - 22, 5, '#9fb0d0', 'center');
   if (best) txt(`Record : ${best}`, W / 2, H - 10, 6, '#9fb0d0', 'center');
