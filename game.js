@@ -940,12 +940,12 @@ function bgEmbers() {
   const fr = mkc(1200, 120), fc = fr.getContext('2d'); fc.filter = 'blur(2.2px)'; fc.fillStyle = '#07040f'; for (let i = 0; i < 26; i++) { const x = i * 46 + hash(i, 6) * 26, h = 20 + hash(i, 8) * 46; for (let k = -4; k <= 4; k++) { fc.beginPath(); fc.moveTo(x + k * 2, 124); fc.quadraticCurveTo(x + k * 5, 120 - h, x + k * 11, 126 - h * (1 - Math.abs(k) * 0.09)); fc.lineTo(x + k * 2 + 5, 124); fc.fill(); } }
   return { sky: skyC, planet: pl, L, front: fr, fogA: tint(fogTex(), '#c86a86'), fogB: tint(fogTex(), '#5a8ad0') };
 }
-function tileX(ctx, c, off, y) { const w = c.width; let x = -(((off % w) + w) % w); for (; x < W; x += w) ctx.drawImage(c, Math.round(x), Math.round(y)); }
-function drawBackgroundHD(cx, cy) {
-  const B = hdBackgrounds(); g.drawImage(B.sky, 0, 0); g.drawImage(B.planet, Math.round(210 - cx * 0.012), Math.round(-6 + (400 - cy) * 0.015));
+function tileX(ctx, c, off, y, q = Math.round) { const w = c.width; let x = -(((off % w) + w) % w); for (; x < W; x += w) ctx.drawImage(c, q(x), q(y)); }
+function drawBackgroundHD(cx, cy, g, q) { // q : arrondi des positions (pixel du jeu, ou pixel de l'écran sur l'accueil)
+  const B = hdBackgrounds(); g.drawImage(B.sky, 0, 0); g.drawImage(B.planet, q(210 - cx * 0.012), q(-6 + (400 - cy) * 0.015));
   B.L.forEach((l, i) => {
-    tileX(g, l.c, cx * l.f + (l.drift || 0) * clock, l.y - 30 + (400 - cy) * l.fy);
-    if (i === 1 || i === 3) { g.globalAlpha = 0.5; tileX(g, B.fogA, cx * (l.f + 0.04) + clock * (6 + i * 3), 112 + i * 12 + (400 - cy) * l.fy); g.globalAlpha = 1; }
+    tileX(g, l.c, cx * l.f + (l.drift || 0) * clock, l.y - 30 + (400 - cy) * l.fy, q);
+    if (i === 1 || i === 3) { g.globalAlpha = 0.5; tileX(g, B.fogA, cx * (l.f + 0.04) + clock * (6 + i * 3), 112 + i * 12 + (400 - cy) * l.fy, q); g.globalAlpha = 1; }
   });
 }
 
@@ -2615,16 +2615,16 @@ function glowAt(x, y, r, col, a = 1) {
   if (r >= 9 && dyn.length < 400) dyn.push({ x, y, r: Math.min(150, r * 2.6 + 14), col, a: a * 0.75 }); // éclaire aussi le décor
   gg.globalAlpha = a; gg.fillStyle = grd; gg.fillRect(gx - gr, gy - gr, gr * 2, gr * 2); gg.globalAlpha = 1;
 }
-function drawBackground(cx, cy) {
-  drawBackgroundHD(cx, cy);
+function drawBackground(cx, cy, ctx = g, q = Math.round) {
+  drawBackgroundHD(cx, cy, ctx, q); const px = q === Math.round ? Math.trunc : q;
   // braises flottantes
   for (let i = 0; i < TH.n; i++) {
     const sx = (hash(i, 1) * 900 - cx * (0.4 + hash(i, 2) * 0.4) + clock * (8 + hash(i, 4) * 14)) % 440;
     const sy = (hash(i, 3) * 400 - cy * 0.5 + (TH.fall ? 1 : -1) * clock * (10 + hash(i, 5) * 20)) % 260;
     const x = (sx + 440) % 440 - 20, y = (sy + 260) % 260 - 20;
-    g.fillStyle = TH.fx[i % 3 ? 0 : 1]; g.globalAlpha = 0.5 + 0.5 * Math.sin(clock * 3 + i); g.fillRect(x | 0, y | 0, TH.fall && i % 4 === 0 ? 2 : 1, TH.fall && i % 4 === 0 ? 2 : 1);
+    ctx.fillStyle = TH.fx[i % 3 ? 0 : 1]; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(clock * 3 + i); ctx.fillRect(px(x), px(y), TH.fall && i % 4 === 0 ? 2 : 1, TH.fall && i % 4 === 0 ? 2 : 1);
   }
-  g.globalAlpha = 1;
+  ctx.globalAlpha = 1;
 }
 // ---------------------------------------------------------------- héros (pixel art original)
 const HERO_PAL = { k: '#141022', d: '#3a4258', m: '#8a97b8', l: '#d9e3f0', w: '#ffffff', o: '#ff8a3d', y: '#ffd36b', c: '#4ff0ff', b: '#1a6a8a', g: '#5f6b8c' };
@@ -3102,11 +3102,11 @@ function drawTouch() {
 function renderTitle() {
   // décor animé
   cam = cam || { x: 0, y: 0 };
-  const cx = (stateT * 20) % 3000;
-  drawBackground(cx, 200);
   out.setTransform(1, 0, 0, 1, 0, 0);
   out.fillStyle = '#05030c'; out.fillRect(0, 0, cvs.width, cvs.height);
-  out.imageSmoothingEnabled = false; out.drawImage(buf, OX, OY, W * S, H * S);
+  // dessiné directement à la résolution de l'écran : à cette vitesse, avancer d'un pixel du jeu à la fois se verrait
+  out.save(); out.beginPath(); out.rect(OX, OY, W * S, H * S); out.clip(); out.setTransform(S, 0, 0, S, OX, OY); out.imageSmoothingEnabled = false;
+  drawBackground(clock * 20, 200, out, v => Math.round(v * S) / S); out.restore();
   out.drawImage(vignette, 0, 0);
   out.fillStyle = 'rgba(5,3,12,0.5)'; out.fillRect(OX, OY, W * S, H * S);
   if (isSub()) return renderSub();
