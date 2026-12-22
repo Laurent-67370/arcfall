@@ -80,7 +80,7 @@ et fin de secteur) les échange contre des améliorations permanentes :
 | Aimant | 40 | attire les éclats proches |
 | Soute | 50 | une vie et une nova de plus en début de partie |
 
-Chaque secteur propose **quatre médailles** : *Temps* (4:00, 3:30, 4:00 et 4:30), *Éclats* (autant
+Chaque secteur propose **quatre médailles** : *Temps* (6:30, 6:00, 6:30 et 7:00), *Éclats* (autant
 que le secteur en contient), *Secrets* et *Sans mourir*. Une nouvelle médaille rapporte 15 éclats, et
 elles débloquent des couleurs d'armure : Givre (3), Forge (6), Nexus (10) et Or (14).
 
@@ -143,7 +143,16 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
   Le score, les vies et les armes passent d'un secteur à l'autre. Chaque secteur terminé est
   débloqué dans le menu ; en commençant directement à un secteur avancé, on reçoit un
   équipement adapté. Les ennemis gagnent 25 % de résistance par secteur.
-- **3 armes améliorables** (niveaux 1 à 3) : Éventail (tir dispersé), Lance (laser perçant),
+- **Un mini-boss à mi-parcours** de chaque secteur (Bélier blindé, Spectre de Givre, Marteleur,
+  Chasseur du Nexus), dans une salle qui se referme ; la seconde moitié du secteur s'ouvre
+  ensuite.
+- **Des chemins secondaires** : passerelles à plusieurs étages, galeries souterraines (Bas + Saut
+  sur la trappe), corniches accessibles en **double saut** et abris derrière un champ de force que
+  seul le **dash** traverse.
+- **Trois ennemis tactiques** : le *Porte-bouclier* (à contourner, à user ou à toucher à l'arc), le
+  *Tireur d'élite* (trait de visée rouge, puis tir rapide) et le *Kamikaze* (clignote, fonce et
+  explose, y compris sur ses voisins).
+- **4 armes améliorables** (niveaux 1 à 3) : Traqueur (missiles guidés), Éventail (tir dispersé), Lance (laser perçant),
   Ricochet (boules rebondissantes). Les capsules d'arme changent de type toutes les 1,4 s :
   on choisit en les attrapant au bon moment.
 - **Arc électrique** continu qui se balaie autour du héros et grignote aussi les murs friables.
@@ -193,8 +202,8 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
 tactile), niveaux, thèmes et secteurs (`LEVELS`), parties et menus, physique, joueur,
 ennemis, boss, projectiles, caméra, rendu et HUD.
 
-- Le secteur 1 est construit à la main par des appels `rect()` lisibles.
-- Les secteurs 2 à 4 sont assemblés avec un petit **kit de sections** (`kit()` : `flat`,
+- La première moitié du secteur 1 est construite à la main par des appels `rect()` lisibles.
+- La seconde moitié et les secteurs 2 à 4 sont assemblés avec un petit **kit de sections** (`kit()` : `flat`,
   `pit`, `bridge`, `climb`, `vault`, `wall`, `up`, `down`, `end`) dont chaque pièce reste
   franchissable d'un saut (marches de 3 tuiles, fosses de 5 au plus). Ajouter un secteur,
   c'est écrire une fonction de construction et une entrée dans `LEVELS` (thème, musique, boss).
@@ -241,3 +250,5 @@ partie du jeu.
   choisir le secteur, puis (1.22) numéro de version affiché et mise à jour signalée sur Android.
 - **Atelier et médailles** : améliorations permanentes (dont double saut et dash), quatre défis par
   secteur, couleurs d'armure, visée assistée et tir automatique.
+- **Secteurs agrandis** : environ 75 % plus longs, avec un mini-boss, des chemins secondaires,
+  trois nouveaux ennemis et une quatrième arme, le Traqueur.
