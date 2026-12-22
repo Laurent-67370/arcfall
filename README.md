@@ -150,6 +150,17 @@ tuiles), `god()`, `route`, `menu` et `tile(x, y)`.
 L'image de ce README (`docs/apercu.jpg`) est une simple capture d'écran : elle ne fait pas
 partie du jeu.
 
+## Secteur 1 en 2,5D
+
+![Le secteur 1 refait](docs/secteur1.jpg)
+
+Le secteur 1 sert de modèle pour la refonte visuelle ; les secteurs 2 à 4 gardent pour l'instant leur ancien décor.
+
+- **Décors** : pierre, ruines et métal, végétation, cascades, six plans de profondeur et un premier plan flou.
+- **Lumière** : lampes, cristaux, tirs et explosions éclairent le décor, avec ombres portées et sol mouillé réfléchissant. Elle s'allège toute seule sur un appareil lent.
+- **Gardien Hexacœur** : boss géant articulé. Ses deux poings sont destructibles, et le noyau est surtout vulnérable quand les volets s'ouvrent.
+- **Pour tous les secteurs** : ennemis redessinés, musiques plus longues, mini-carte, options (volumes, lumière, boutons tactiles déplaçables) et aide progressive : jusqu'à 40 % de dégâts en moins après plusieurs échecs.
+
 ## Historique
 
 - **Version initiale** : un secteur (les Terres de Braise) et son boss, version web puis
