@@ -249,11 +249,13 @@ const TBTN = [
   { id: 'roll', label: 'GYRO', rx: 0.90, ry: 0.56, r: 0.05 },
   { id: 'nova', label: 'NOVA', rx: 0.62, ry: 0.86, r: 0.045 },
   { id: 'swap', label: 'ARME', rx: 0.62, ry: 0.66, r: 0.04 },
+  { id: 'dash', label: 'DASH', rx: 0.77, ry: 0.43, r: 0.05 }, // seulement une fois acheté à l'atelier
   { id: 'pause', label: 'II', rx: 0.95, ry: 0.08, r: 0.035 },
 ];
+const tbtns = () => save.up.dash ? TBTN : TBTN.filter(b => b.id !== 'dash');
 function btnAt(px, py) {
   let hit = null, bd = 1.35; // le bouton le plus proche l'emporte
-  for (const b of TBTN) { const q = btnPos(b), d = Math.hypot(px - q.x, py - q.y) / btnR(b); if (d < bd) { bd = d; hit = b.id; } }
+  for (const b of tbtns()) { const q = btnPos(b), d = Math.hypot(px - q.x, py - q.y) / btnR(b); if (d < bd) { bd = d; hit = b.id; } }
   return hit;
 }
 function handleTouches(e) {
@@ -281,7 +283,7 @@ cvs.addEventListener('touchmove', handleTouches, { passive: false });
 cvs.addEventListener('touchend', handleTouches, { passive: false });
 cvs.addEventListener('touchcancel', handleTouches, { passive: false });
 
-const inp = { x: 0, up: false, down: false, jump: false, fire: false, arc: false, roll: false, nova: false, pause: false, swap: false, aimX: 1, aimY: 0, free: false };
+const inp = { x: 0, up: false, down: false, dash: false, jump: false, fire: false, arc: false, roll: false, nova: false, pause: false, swap: false, aimX: 1, aimY: 0, free: false };
 const prev = {};
 const pressed = {};
 function readInput() {
@@ -292,6 +294,7 @@ function readInput() {
   let roll = k('ShiftLeft') || k('ShiftRight') || k('KeyL'), nova = k('KeyV') || k('KeyN');
   let pause = k('Enter') || k('Escape') || k('KeyP'), swap = k('KeyQ') || k('Tab');
   let enter = k('Enter'), esc = k('Escape') || k('Backspace');
+  let dash = k('KeyE') || k('KeyB');
   let sx = 0, sy = 0;
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   for (const p of pads) {
@@ -302,7 +305,7 @@ function readInput() {
     if (ay < -0.5) up = true; if (ay > 0.5) down = true;
     if (bt(14)) x = -1; if (bt(15)) x = 1; if (bt(12)) up = true; if (bt(13)) down = true;
     if (bt(0)) jump = true; if (bt(2) || bt(7)) fire = true; if (bt(1)) roll = true; if (bt(3)) nova = true;
-    if (bt(4) || bt(6)) arc = true; if (bt(5)) swap = true; if (bt(9)) pause = enter = true;
+    if (bt(4) || bt(6)) arc = true; if (bt(5)) swap = true; if (bt(9)) pause = enter = true; if (bt(10) || bt(11)) dash = true;
     const rx = p.axes[2] || 0, ry = p.axes[3] || 0;
     if (rx * rx + ry * ry > 0.25) { sx = rx; sy = ry; fire = fire || !arc; }
     if (p.buttons.some(b => b.pressed)) AU.unlock();
@@ -315,17 +318,17 @@ function readInput() {
       if (dx > 0.5) x = 1; if (dx < -0.5) x = -1; if (dy < -0.6) up = true; if (dy > 0.6) down = true;
     }
     const b = Object.assign({}, touch.latch, touch.btn); touch.latch = {};
-    if (b.jump) jump = true; if (b.fire) fire = true; if (b.arc) arc = true; if (b.roll) roll = true; if (b.nova) nova = true; if (b.pause) pause = true; if (b.swap) swap = true;
+    if (b.jump) jump = true; if (b.fire) fire = true; if (b.arc) arc = true; if (b.roll) roll = true; if (b.nova) nova = true; if (b.pause) pause = true; if (b.swap) swap = true; if (b.dash) dash = true;
     touch.tap = false;
   }
   const nb = native.btn;
   if (nb.left) x = -1; if (nb.right) x = 1; if (nb.up) up = true; if (nb.down) down = true;
   if (nb.jump) jump = true; if (nb.fire) fire = true; if (nb.arc) arc = true; if (nb.roll) roll = true;
-  if (nb.nova) nova = true; if (nb.swap) swap = true; if (nb.start) pause = enter = true;
+  if (nb.nova) nova = true; if (nb.swap) swap = true; if (nb.start) pause = enter = true; if (nb.dash) dash = true;
   if (native.aimX * native.aimX + native.aimY * native.aimY > 0.25) { sx = native.aimX; sy = native.aimY; fire = fire || !arc; }
   for (const c in keyHit) delete keyHit[c];
-  Object.assign(inp, { x, up, down, jump, fire, arc, roll, nova, pause, swap, enter, esc, left: x < 0, right: x > 0 });
-  for (const n of ['jump', 'roll', 'nova', 'pause', 'swap', 'fire', 'up', 'down', 'left', 'right', 'enter', 'esc']) { pressed[n] = inp[n] && !prev[n]; prev[n] = inp[n]; }
+  Object.assign(inp, { x, up, down, dash, jump, fire, arc, roll, nova, pause, swap, enter, esc, left: x < 0, right: x > 0 });
+  for (const n of ['jump', 'dash', 'roll', 'nova', 'pause', 'swap', 'fire', 'up', 'down', 'left', 'right', 'enter', 'esc']) { pressed[n] = inp[n] && !prev[n]; prev[n] = inp[n]; }
   // visée
   inp.free = false;
   if (sx || sy) { const l = Math.hypot(sx, sy); inp.aimX = sx / l; inp.aimY = sy / l; inp.free = true; }
@@ -1074,11 +1077,37 @@ const DIFFS = [
   { name: 'NORMAL', dmg: 1, lives: 3 },
   { name: 'DIFFICILE', dmg: 1.4, lives: 2 },
 ];
-const save = { unlocked: 0, diff: 1, mus: 7, sfx: 8, q: 0, assist: 1, map: 1, tuto: 1, tut: 0, bs: 1, ba: 1, btn: {}, run: null };
+const save = { unlocked: 0, diff: 1, mus: 7, sfx: 8, q: 0, assist: 1, map: 1, tuto: 1, tut: 0, bs: 1, ba: 1, btn: {}, run: null,
+  bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0 }; // atelier, médailles, armure, visée assistée, tir automatique
 try { Object.assign(save, JSON.parse(localStorage.getItem('arcfall.save') || '{}')); } catch (e) { /* sauvegarde illisible : on repart de zéro */ }
 save.unlocked = clamp(save.unlocked | 0, 0, LEVELS.length - 1); save.diff = clamp(save.diff | 0, 0, DIFFS.length - 1);
-for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2]]) save[k] = clamp(save[k] | 0, 0, n);
+for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1]]) save[k] = clamp(save[k] | 0, 0, n);
 if (!save.btn || typeof save.btn !== 'object') save.btn = {};
+// --- progression permanente : éclats en banque, améliorations de l'atelier, médailles, armures
+const UPS = [
+  { k: 'hp', name: 'BLINDAGE', cost: [30, 60, 100], d: '+20 points de vie par niveau' },
+  { k: 'jump', name: 'DOUBLE SAUT', cost: [80], d: 'Appuyez encore sur Saut en l\'air' },
+  { k: 'dash', name: 'DASH', cost: [60], d: 'Ruée éclair qui traverse ennemis et tirs', key: 1 },
+  { k: 'arc', name: 'ARC LONG', cost: [40, 80], d: 'L\'arc électrique porte plus loin' },
+  { k: 'mag', name: 'AIMANT', cost: [40], d: 'Attire les éclats proches' },
+  { k: 'kit', name: 'SOUTE', cost: [50], d: 'Une vie et une nova de plus en début de partie' },
+];
+const SKINS = [ // couleurs d'armure : nombre de médailles nécessaires et teintes remplacées
+  { name: 'BRAISE', need: 0, pal: {} },
+  { name: 'GIVRE', need: 3, pal: { d: '#23486e', m: '#5fa8d8', l: '#d8f4ff', g: '#3f78a8', o: '#4f8dff', y: '#bfe8ff' } },
+  { name: 'FORGE', need: 6, pal: { d: '#4a1c18', m: '#a8443a', l: '#ffb08a', g: '#7a2e2a', o: '#ffb43d', y: '#fff2b0' } },
+  { name: 'NEXUS', need: 10, pal: { d: '#33205e', m: '#7a55c8', l: '#e2ccff', g: '#54399a', o: '#ff4fd8', y: '#ffb0f0', c: '#a6ff4f', b: '#3a7a1a' } },
+  { name: 'OR', need: 14, pal: { d: '#6a4712', m: '#c8942e', l: '#fff0b0', g: '#94691c', o: '#ffffff', y: '#fff6d8' } },
+];
+const MEDALS = [{ n: 'TEMPS' }, { n: 'ÉCLATS', i: '◆' }, { n: 'SECRETS', i: '✦' }, { n: 'SANS MOURIR' }], PAR = [240, 210, 240, 270], MEDAL_PAY = 15;
+if (!save.up || typeof save.up !== 'object') save.up = {};
+for (const u of UPS) save.up[u.k] = clamp(save.up[u.k] | 0, 0, u.cost.length);
+save.med = LEVELS.map((l, i) => (Array.isArray(save.med) ? save.med[i] | 0 : 0) & 15);
+save.bank = save.bank < 0 || !(save.bank >= 0) ? save.unlocked * 30 : save.bank | 0; // ancienne sauvegarde : prime pour les secteurs déjà libérés
+const up = k => save.up[k], bits = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3 & 1), medals = () => save.med.reduce((a, v) => a + bits(v), 0);
+save.skin = clamp(save.skin | 0, 0, SKINS.length - 1); if (SKINS[save.skin].need > medals()) save.skin = 0;
+let deaths = 0, runLive = false; // morts dans le secteur ; la partie enregistrée est-elle celle qu'on joue ?
+const maxHp = () => 100 + 20 * up('hp');
 selSector = save.unlocked;
 function writeSave() { try { localStorage.setItem('arcfall.save', JSON.stringify(save)); } catch (e) { /* stockage indisponible */ } }
 
@@ -1093,8 +1122,9 @@ const WLIST = ['spread', 'laser', 'bounce'];
 function startGame(sec) {
   score = 0; runTime = 0;
   P = makePlayer(0, 0);
-  P.lives = DIFFS[save.diff].lives;
+  P.lives = DIFFS[save.diff].lives + up('kit'); runLive = false;
   if (sec > 0) { P.wl.spread = Math.min(3, 1 + sec); if (sec >= 2) P.wl.laser = 1; if (sec >= 3) P.wl.bounce = 1; P.novas = Math.min(5, 2 + sec); }
+  P.novas = Math.min(5, P.novas + up('kit'));
   startSector(sec);
   state = 'play';
 }
@@ -1114,8 +1144,8 @@ function startSector(sec) {
     if (s.type === 'shard') shardsTotal++;
   }
   for (const [ck, c] of CHECKS.entries()) ents.push({ type: 'check', ck, alive: true, hitT: 0, x: c.tx * T + 2, y: (c.ty + 1) * T - 28, w: 12, h: 28, on: false, t: 0 });
-  checkpoint = { x: 3 * T, y: 38 * T - 22 };
-  Object.assign(P, { x: checkpoint.x, y: checkpoint.y, vx: 0, vy: 0, hp: P.maxhp, dead: false, inv: 2, rolled: false, crouch: false, w: 12, h: 22, rollE: 100, arc: false, face: 1, bonus: 0, record: false });
+  checkpoint = { x: 3 * T, y: 38 * T - 22 }; deaths = 0; P.maxhp = maxHp();
+  Object.assign(P, { x: checkpoint.x, y: checkpoint.y, vx: 0, vy: 0, hp: P.maxhp, dead: false, inv: 2, rolled: false, crouch: false, w: 12, h: 22, rollE: 100, arc: false, face: 1, bonus: 0, record: false, airJ: 0, dashT: 0, dashCd: 0, airDash: 0 });
   sectorSnap = { score, lives: P.lives, wl: { ...P.wl }, weapon: P.weapon, novas: P.novas };
   cam = { x: 0, y: P.y - H / 2 };
   snapCam();
@@ -1126,7 +1156,8 @@ function startSector(sec) {
 const equip = () => ({ lives: P.lives, wl: { ...P.wl }, weapon: P.weapon, novas: P.novas });
 function saveRun(ck) {
   const once = id => ['shard', 'pod'].includes(SPAWNS[id].type), left = new Set(ents.map(e => e.id));
-  save.run = { sec: sector, ck, score, ...equip(), time, runTime, shards, snap: sectorSnap, on: ents.filter(e => e.type === 'check' && e.on).map(e => e.ck),
+  runLive = true;
+  save.run = { sec: sector, ck, score, ...equip(), deaths, time, runTime, shards, snap: sectorSnap, on: ents.filter(e => e.type === 'check' && e.on).map(e => e.ck),
     gone: SPAWNS.map((_, i) => i).filter(i => once(i) && !left.has(i)), found: SECRETS.map((q, i) => q.found ? i : -1).filter(i => i >= 0) };
   writeSave();
 }
@@ -1134,19 +1165,19 @@ const hasRun = () => { const r = save.run; return !!r && LEVELS[r.sec] !== undef
 function loadRun() {
   const r = save.run; score = r.score; runTime = r.runTime || 0;
   P = makePlayer(0, 0); Object.assign(P, { lives: Math.max(r.lives, DIFFS[save.diff].lives), wl: { ...r.wl }, weapon: r.weapon, novas: r.novas });
-  startSector(r.sec); state = 'play';
+  startSector(r.sec); state = 'play'; runLive = true;
   if (!(r.ck >= 0)) return;
   const gone = new Set(r.gone), c = ents.find(e => e.type === 'check' && e.ck === r.ck); if (!c) return;
   ents = ents.filter(e => !gone.has(e.id)); for (const e of ents) if (e.type === 'check') e.on = r.on.includes(e.ck);
   for (const i of r.found) if (SECRETS[i]) { SECRETS[i].found = true; secretsFound++; }
-  time = r.time; shards = r.shards; sectorSnap = r.snap || sectorSnap;
+  time = r.time; shards = r.shards; deaths = r.deaths | 0; sectorSnap = r.snap || sectorSnap;
   checkpoint = { x: c.x, y: c.y + c.h - 22 }; P.x = checkpoint.x; P.y = checkpoint.y; snapCam();
 }
 function restartSector() {
   const s = sectorSnap; score = s.score;
   P = makePlayer(0, 0);
   Object.assign(P, { lives: s.lives, wl: { ...s.wl }, weapon: s.weapon, novas: s.novas });
-  startSector(sector); state = 'play';
+  startSector(sector); state = 'play'; runLive = false;
 }
 function nextSector() { startSector(sector + 1); state = 'play'; saveRun(-1); }
 function continueRun() {
@@ -1156,8 +1187,28 @@ function continueRun() {
 function resume() { state = 'play'; }
 function openHelp(from) { helpFrom = from; state = 'help'; }
 function openOpts(from) { helpFrom = from; state = 'opt'; }
-function closeHelp() { const k = (state === 'opt' ? 3 : 2) + (helpFrom === 'title' && hasRun() ? 1 : 0); state = helpFrom; menuOf = state; menuSel = k; }
-const isSub = () => state === 'help' || state === 'opt' || state === 'btns';
+function openShop(from) { helpFrom = from; state = 'shop'; }
+function closeHelp() { // retour à l'écran d'où l'on vient, sur la ligne qui a ouvert celui-ci
+  const from = state; state = from === 'medals' ? 'shop' : helpFrom; menuOf = state;
+  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES' }[from];
+  menuSel = m ? Math.max(0, m.items.findIndex(i => i.label.startsWith(k))) : 0;
+}
+const isSub = () => ['help', 'opt', 'btns', 'shop', 'medals'].includes(state);
+const upCost = u => u.cost[up(u.k)], canBuy = () => UPS.some(u => upCost(u) <= save.bank);
+function buyUp(u) {
+  const c = upCost(u); if (c === undefined || c > save.bank) { AU.sfx.hurt(); return; }
+  save.bank -= c; save.up[u.k]++; writeSave(); AU.sfx.power(); if (P) P.maxhp = maxHp();
+}
+function skinAdj(d) { // parcourt les armures débloquées
+  do save.skin = (save.skin + d + SKINS.length) % SKINS.length; while (SKINS[save.skin].need > medals());
+  applySkin(); writeSave();
+}
+function shopDef() {
+  return { y: 56, items: [...UPS.map(u => { const n = up(u.k), c = upCost(u); return { u, two: true, gold: c <= save.bank, act: () => buyUp(u), label: `${u.name} ${'■'.repeat(n)}${'□'.repeat(u.cost.length - n)}  ${c === undefined ? 'ACQUIS' : `◆ ${c}`}` }; }),
+    { label: `ARMURE : ${SKINS[save.skin].name}`, act: () => skinAdj(1), adj: skinAdj, d: (k => k ? `Prochaine couleur : ${k.name}, à ${k.need} médailles` : 'Toutes les couleurs sont débloquées')(SKINS.find(k => k.need > medals())) },
+    { label: `MÉDAILLES ${medals()} / ${LEVELS.length * 4}`, act: () => { state = 'medals'; }, d: `Quatre défis par secteur · chaque nouvelle médaille rapporte ◆ ${MEDAL_PAY}` },
+    { label: 'RETOUR', act: closeHelp }] };
+}
 // version affichée sur l'écran titre ; l'application Android signale aussi une version plus récente
 const VERSION = (document.querySelector('meta[name=version]') || {}).content || 'dev';
 const buildOf = v => +((/\b1\.(\d+)/.exec(v || '') || [])[1] || 0);
@@ -1187,8 +1238,12 @@ function sectorClear() {
   const bonus = Math.max(0, Math.floor((600 - time) * 20)) + secretsFound * 3000 + (last ? Math.max(0, P.lives) * 2000 : 0);
   score += bonus; P.bonus = bonus; P.record = false; runTime += time;
   if (!last && save.unlocked < sector + 1) { save.unlocked = sector + 1; writeSave(); }
+  const got = (time <= PAR[sector] ? 1 : 0) | (shards >= shardsTotal ? 2 : 0) | (secretsFound >= SECRETS.length ? 4 : 0) | (deaths ? 0 : 8);
+  P.got = got; P.fresh = got & ~save.med[sector]; P.pay = bits(P.fresh) * MEDAL_PAY; P.skinNew = '';
+  const had = medals(); save.med[sector] |= got; save.bank += P.pay;
+  for (const k of SKINS) if (k.need > had && k.need <= medals()) P.skinNew = k.name;
   if (score > best) { best = score; localStorage.setItem('arcfall.best', best); P.record = true; }
-  save.run = last ? null : { sec: sector + 1, ck: -1, score, ...equip(), runTime }; writeSave();
+  save.run = last ? null : { sec: sector + 1, ck: -1, score, ...equip(), runTime }; runLive = false; writeSave();
   state = 'win'; stateT = 0; Music.play('win');
 }
 
@@ -1198,10 +1253,11 @@ function diffAdj(d) { save.diff = (save.diff + d + DIFFS.length) % DIFFS.length;
 function sectorAdj(d) { const n = clamp(selSector + d, 0, save.unlocked); if (n !== selSector) { selSector = n; applyTheme(LEVELS[n].theme); } }
 function menuDef() {
   switch (state) {
-    case 'title': return { y: hasRun() ? 92 : 100, items: [
+    case 'title': return { y: 92, items: [
       ...(hasRun() ? [{ label: `CONTINUER — SECTEUR ${save.run.sec + 1}${save.run.ck >= 0 ? `, BALISE ${save.run.ck + 1}` : ''}`, act: loadRun }] : []),
       { label: `${hasRun() ? 'NOUVEAU' : 'JOUER'} — SECTEUR ${selSector + 1} : ${LEVELS[selSector].name}`, act: () => startGame(selSector), adj: save.unlocked > 0 ? sectorAdj : null },
       { label: `DIFFICULTÉ : ${DIFFS[save.diff].name}`, act: () => diffAdj(1), adj: diffAdj },
+      { label: `ATELIER ET MÉDAILLES — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('title') },
       { label: 'COMMANDES', act: () => openHelp('title') },
       { label: 'OPTIONS', act: () => openOpts('title') },
       { label: 'QUITTER', act: quitGame },
@@ -1222,10 +1278,14 @@ function menuDef() {
     ] };
     case 'win': return stateT < 2.5 ? null : { y: 178, items: sector < LEVELS.length - 1 ? [
       { label: `SECTEUR ${sector + 2} : ${LEVELS[sector + 1].name}`, act: nextSector },
+      { label: `ATELIER — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('win') },
       { label: 'MENU PRINCIPAL', act: goTitle },
-    ] : [{ label: 'RETOUR AU TITRE', act: goTitle }] };
+    ] : [{ label: `ATELIER — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('win') }, { label: 'RETOUR AU TITRE', act: goTitle }] };
     case 'opt': return optDef();
-    case 'btns': return { y: 62, items: [{ label: 'TERMINÉ', act: () => { state = 'opt'; } }, { label: 'POSITIONS PAR DÉFAUT', act: () => { save.btn = {}; writeSave(); } }] };
+    case 'shop': return shopDef();
+    case 'medals': return { y: 200, items: [{ label: 'RETOUR', act: closeHelp }] };
+    case 'btns': return { y: 62, items: [{ label: 'TERMINÉ', act: () => { state = 'opt'; } }, { label: 'POSITIONS PAR DÉFAUT', act: () => { save.btn = {}; writeSave(); } },
+      optItem(`TAILLE : ${['PETITE', 'NORMALE', 'GRANDE', 'TRÈS GRANDE'][save.bs]}`, 'bs', 4), optItem(`VISIBILITÉ : ${['DISCRETS', 'NORMAUX', 'BIEN VISIBLES'][save.ba]}`, 'ba', 3)] };
     case 'help': return { y: 206, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'bye': return { y: 150, items: [{ label: 'RETOUR AU JEU', act: goTitle }] };
   }
@@ -1258,7 +1318,8 @@ function updateMenu() {
     const d = dotHit(click.x, click.y);
     if (d >= 0) { if (d <= save.unlocked) { sectorAdj(d - selSector); menuSel = hasRun() ? 1 : 0; AU.sfx.pickup(); } else AU.sfx.tink(); return; }
     const i = menuHit(m, click.x, click.y); if (i < 0) return;
-    menuSel = i; const item = m.items[i];
+    const item = m.items[i], again = menuSel === i; menuSel = i;
+    if (item.two && !again) { AU.sfx.tink(); return; } // atelier : un premier appui montre la description, le second achète
     AU.sfx.pickup();
     if (item.adj && Math.abs(click.x - W / 2) > 55) item.adj(click.x > W / 2 ? 1 : -1); else item.act();
     return;
@@ -1381,7 +1442,8 @@ function killPlayer() {
 }
 function respawn() {
   const p = P;
-  p.lives--; fails++;
+  p.lives--; fails++; deaths++;
+  if (runLive && save.run && save.run.sec === sector) { save.run.deaths = deaths; writeSave(); } // quitter ne fait pas oublier une mort
   if (p.lives < 0) { state = 'over'; stateT = 0; Music.play(null); return; }
   Object.assign(p, { x: checkpoint.x, y: checkpoint.y, vx: 0, vy: 0, hp: p.maxhp, dead: false, inv: 2.5, rolled: false, w: 12, h: 22, rollE: 100, arc: false });
   ebul.length = 0;
@@ -1393,12 +1455,43 @@ function respawn() {
   if (save.assist && fails >= 2) { p.novas = Math.max(p.novas, 1); popup(p.x + 6, p.y - 8, 'AIDE : DÉGÂTS RÉDUITS', '#7dff8a'); }
   if (!bossLocked) snapCam();
 }
+// juste au-dessus du sol : l'appui est gardé pour rebondir au lieu de dépenser le double saut
+function nearGround(p) {
+  const y = Math.floor((p.y + p.h + 10) / T);
+  for (let x = Math.floor(p.x / T); x <= Math.floor((p.x + p.w - 0.01) / T); x++) { const t = tget(x, y); if (isSolid(t) || t === ONEWAY) return true; }
+  return false;
+}
+// visée assistée : la direction choisie glisse vers la cible visible la plus proche de l'axe
+let aimT = null; // cible suivie
+const CONE = [0.16, 0.42, 0.9];
+function assistAim(p) {
+  aimT = null; inp.turn = false; if ((!save.aim && !save.auto) || p.rolled || (inp.free && !save.auto)) return;
+  const cx = p.x + p.w / 2, cy = p.y + (p.crouch ? 6 : 9), a0 = Math.atan2(inp.aimY, inp.aimX);
+  const idle = save.aim === 2 && !inp.free && !inp.x && !inp.up && !inp.down, cone = idle ? Math.PI : inp.free ? 0.2 : CONE[save.aim];
+  let bs = Infinity, bx = 0, by = 0;
+  const look = (x, y, w, h, key, extra) => {
+    const tx = x + w / 2, ty = y + h / 2, d = Math.hypot(tx - cx, ty - cy);
+    if (d > 230 || d < 4 || tx < cam.x - 8 || tx > cam.x + W + 8 || ty < cam.y - 8 || ty > cam.y + H + 8) return;
+    let da = Math.abs(Math.atan2(ty - cy, tx - cx) - a0); if (da > Math.PI) da = 2 * Math.PI - da;
+    if (da > cone + Math.atan2(Math.min(w, h) / 2, d)) return;
+    const s = da * (idle ? 0.15 : 1) + d / 500 + extra - (key === p.aimKey ? 0.12 : 0); if (s >= bs) return; // la cible déjà suivie est préférée
+    for (let q = 12; q < d - Math.max(w, h) / 2; q += 8) if (solidPt(cx + (tx - cx) * q / d, cy + (ty - cy) * q / d)) return;
+    bs = s; bx = tx; by = ty; aimT = { x: tx, y: ty, r: Math.max(w, h) / 2 + 4, key };
+  };
+  for (const e of ents) if (e.alive && ((isEnemy(e) && e.type !== 'wave') || e.type === 'pod')) look(e.x, e.y, e.w, e.h, e, e.type === 'pod' ? 0.25 : 0);
+  if (boss && boss.state !== 'intro' && boss.state !== 'dying') for (const q of bossTargets()) look(q.box.x, q.box.y, q.box.w, q.box.h, q.key, 0);
+  p.aimKey = aimT && aimT.key; if (!aimT) return;
+  if (save.auto && !inp.arc) inp.fire = true;
+  if (save.aim && !inp.free) { const l = Math.hypot(bx - cx, by - cy); inp.aimX = (bx - cx) / l; inp.aimY = (by - cy) / l; inp.turn = idle; }
+  else aimT = null;
+}
 function aimAngleFor(p) { return Math.atan2(inp.aimY, inp.aimX); }
 
 function updatePlayer(dt) {
   const p = P;
   if (p.dead) { p.deadT -= dt; if (p.deadT <= 0) respawn(); return; }
-  p.inv = Math.max(0, p.inv - dt); p.fireCd -= dt; p.drop -= dt; p.landT -= dt;
+  p.inv = Math.max(0, p.inv - dt); p.fireCd -= dt; p.drop -= dt; p.landT -= dt; p.dashCd -= dt;
+  assistAim(p);
 
   // gyro (boule)
   if (pressed.roll) {
@@ -1422,7 +1515,7 @@ function updatePlayer(dt) {
     let d = ta - p.arcAng; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
     const sp = (inp.free ? 14 : 4.5) * dt;
     p.arcAng += clamp(d, -sp, sp);
-    p.arcLen = Math.min(150, p.arcLen + 900 * dt);
+    p.arcLen = Math.min(150 + 35 * up('arc'), p.arcLen + 900 * dt);
   }
   AU.arc(p.arc);
 
@@ -1437,7 +1530,16 @@ function updatePlayer(dt) {
   // la glace glisse : on accélère et on freine beaucoup moins vite
   if (p.onGround && tget(Math.floor((p.x + p.w / 2) / T), Math.floor((p.y + p.h + 1) / T)) === ICE) acc *= target === 0 ? 0.1 : 0.32;
   p.vx = approach(p.vx, target, acc * dt);
-  if (inp.free) { if (Math.abs(inp.aimX) > 0.15) p.face = Math.sign(inp.aimX); }
+  // dash : ruée horizontale, une seule fois en l'air
+  if (p.onGround) { p.airDash = 0; p.airJ = up('jump'); }
+  if (pressed.dash && up('dash') && p.dashCd <= 0 && !p.rolled && (p.onGround || !p.airDash)) {
+    if (!p.crouch || setHeight(p, 22)) { p.crouch = false; p.dashDir = inp.x || p.face; p.dashT = 0.17; p.dashCd = 0.6; p.inv = Math.max(p.inv, 0.22); if (!p.onGround) p.airDash = 1; AU.sfx.roll(); }
+  }
+  if (p.dashT > 0) {
+    p.dashT -= dt; p.vx = p.dashDir * (p.dashT > 0 ? 430 : 170); p.face = p.dashDir;
+    for (let i = 0; i < 2; i++) part(p.x + 6 - p.dashDir * 6, p.y + R(3, p.h - 2), -p.dashDir * R(20, 90), R(-10, 10), 0.25, i ? '#4ff0ff' : HERO_PAL.o, 2.5, true);
+  }
+  if (inp.free || inp.turn) { if (Math.abs(inp.aimX) > 0.15) p.face = Math.sign(inp.aimX); }
   else if (inp.x !== 0 && !p.arc) p.face = inp.x;
 
   // saut : coyote time, saut mémorisé, hauteur variable, flottement au sommet, chute plus franche
@@ -1452,12 +1554,15 @@ function updatePlayer(dt) {
       for (let i = 0; i < 5; i++) part(p.x + 6, p.y + p.h, R(-60, 60), R(-30, 0), 0.3, '#9f8fbf', 2);
     }
     p.coyote = 0; p.jbuf = 0;
+  } else if (pressed.jump && p.airJ > 0 && !p.onGround && !p.rolled && !(p.vy > 0 && nearGround(p))) { // double saut
+    p.airJ--; p.vy = -430; p.jumping = true; p.jbuf = 0; p.dashT = 0; AU.sfx.jump();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; part(p.x + 6 + Math.cos(a) * 7, p.y + p.h, Math.cos(a) * 70, 30 + Math.sin(a) * 25, 0.35, i % 2 ? '#4ff0ff' : '#ffffff', 2, true); }
   }
   if (p.jumping && !inp.jump && p.vy < -100) { p.vy *= 0.45; p.jumping = false; } // relâcher = saut court, tout de suite
   let gm = 1;
   if (!p.onGround && inp.jump && Math.abs(p.vy) < 70) gm = 0.55;   // flottement au sommet
   else if (p.vy > 0) gm = 1.2;                                     // retombée plus nette
-  p.vy = Math.min(p.vy + GRAV * gm * dt, 640);
+  p.vy = p.dashT > 0 ? 0 : Math.min(p.vy + GRAV * gm * dt, 640);
   // correction de coin : la tête qui frôle un rebord glisse sur le côté au lieu de bloquer
   if (p.vy < 0) {
     const ny = p.y + p.vy * dt;
@@ -1632,14 +1737,15 @@ function updateEnt(e, dt) {
     case 'pod': { e.y = e.by + Math.sin(e.t * 2) * 3; break; }
     case 'shard': {
       e.y = e.by + Math.sin(e.t * 3 + e.x) * 2;
-      if (Math.hypot(px - ex, py - ey) < 18) { e.alive = false; collectShard(ex, ey); }
+      if (up('mag') && dist < 90 && !P.dead) { e.pull = Math.min(1, (e.pull || 0) + dt * 2); e.x += (px - ex) * 9 * e.pull * dt; e.by += (py - ey) * 9 * e.pull * dt; }
+      if (dist < 18) { e.alive = false; collectShard(ex, ey); }
       break;
     }
     case 'pickup': {
       e.t += dt; e.life -= dt; if (e.life <= 0) e.alive = false;
       e.vy = Math.min(e.vy + 700 * dt, 300); e.vx *= 0.97; moveBody(e, dt);
       if (e.kind === 'weapon') e.cyc = Math.floor(e.t / 1.4) % 3;
-      if (e.kind === 'shard') { if (dist < 50) { e.x += (px - ex) * 6 * dt; e.y += (py - ey) * 6 * dt; } if (dist < 14) { e.alive = false; collectShard(ex, ey); } }
+      if (e.kind === 'shard') { if (dist < (up('mag') ? 110 : 50)) { e.x += (px - ex) * 6 * dt; e.y += (py - ey) * 6 * dt; } if (dist < 14) { e.alive = false; collectShard(ex, ey); } }
       else if (overlap(e, P) && !P.dead) { e.alive = false; applyPickup(e); }
       break;
     }
@@ -1658,7 +1764,7 @@ function updateEnt(e, dt) {
   }
 }
 function collectShard(x, y) {
-  shards++; score += 50; AU.sfx.shard();
+  shards++; score += 50; save.bank++; writeSave(); AU.sfx.shard();
   for (let i = 0; i < 6; i++) part(x, y, R(-60, 60), R(-60, 60), 0.3, '#7ff6ff', 2, true);
   if (shards % 50 === 0) { P.lives++; popup(P.x + 6, P.y - 10, '+1 VIE !', '#ff8a3d'); AU.sfx.power(); }
 }
@@ -2209,7 +2315,7 @@ function update(dt) {
     s.found = true; secretsFound++; score += 1000; AU.sfx.power(); showBanner('ZONE SECRÈTE !', 2, `${secretsFound} / ${SECRETS.length}`);
   }
   // déclenchement du boss
-  if (!bossLocked && P.x > (ARENA + 2) * T && !P.dead) {
+  if (!bossLocked && P.x > (ARENA + 2) * T && P.y > 24 * T && !P.dead) { // pas depuis le toit, accessible en double saut
     const gx = ARENA - 1;
     bossLocked = true; rect(gx, 25, 1, 13, METAL); for (let y = 24; y < 39; y++) tileHD(gx, y), tileHD(gx - 1, y), tileHD(gx + 1, y);
     addShake(6); AU.sfx.slam(); spawnBoss();
@@ -2274,7 +2380,9 @@ function spriteFrom(rows, flip) {
   rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') { x.fillStyle = HERO_PAL[ch]; x.fillRect(flip ? r.length - 1 - i : i, j, 1, 1); } }));
   return c;
 }
-const TORSO_R = spriteFrom(HERO_TORSO, false), TORSO_L = spriteFrom(HERO_TORSO, true);
+let TORSO_R, TORSO_L; const PAL0 = { ...HERO_PAL };
+function applySkin() { Object.assign(HERO_PAL, PAL0, SKINS[save.skin].pal); TORSO_R = spriteFrom(HERO_TORSO, false); TORSO_L = spriteFrom(HERO_TORSO, true); }
+applySkin();
 function pxLine(x0, y0, x1, y1, w, col) {
   g.fillStyle = col;
   const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
@@ -2526,8 +2634,10 @@ function renderHUD(cx, cy) {
   const p = P;
   // PV
   txt('PV', 8, 10, 6, '#9fb0d0');
-  bar(20, 7, 70, 6, p.hp / p.maxhp, p.hp < 30 ? '#ff3d6a' : '#4ff0ff');
-  txt(`× ${Math.max(0, p.lives)}`, 96, 10, 7, '#ff8a3d');
+  const hw = 70 + 6 * up('hp'); bar(20, 7, hw, 6, p.hp / p.maxhp, p.hp < 30 ? '#ff3d6a' : '#4ff0ff');
+  txt(`× ${Math.max(0, p.lives)}`, 26 + hw, 10, 7, '#ff8a3d');
+  if (state === 'play') drawReticle(cx, cy);
+  if (up('dash')) { txt('DASH', 72, 19, 5, '#9fb0d0'); bar(89, 17, 16, 3, 1 - p.dashCd / 0.6, '#4ff0ff'); }
   // gyro
   txt('GYRO', 8, 19, 5, '#9fb0d0'); bar(26, 17, 40, 3, p.rollE / 100, p.rolled ? '#ff8a3d' : '#8a97b8');
   // score
@@ -2562,11 +2672,43 @@ function renderHUD(cx, cy) {
   if (state === 'play') { drawMap(); drawTuto(); }
   if (touch.on && state === 'play') drawTouch();
 }
+function drawReticle(cx, cy) { // coins autour de la cible de la visée assistée
+  if (!aimT || P.dead) return; const x = OX + (aimT.x - cx) * S, y = OY + (aimT.y - cy) * S, q = Math.min(22, aimT.r) * S, k = q * 0.4;
+  out.strokeStyle = 'rgba(255,211,107,0.75)'; out.lineWidth = Math.max(1, S * 0.6); out.beginPath();
+  for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { out.moveTo(x + u * q, y + v * (q - k)); out.lineTo(x + u * q, y + v * q); out.lineTo(x + u * (q - k), y + v * q); }
+  out.stroke();
+}
+function medalIcon(i, on, x, y, size = 11) { // chrono et cœur sont dessinés : en texte, Android les remplace par des émojis
+  const col = on ? '#ffd36b' : '#4a5474', gl = on ? '#ff8a3d' : null; if (i === 1 || i === 2) return txt(MEDALS[i].i, x, y, size, col, 'center', gl);
+  const k = size * 0.4 * S, X = OX + x * S, Y = OY + y * S; out.save(); if (gl) { out.shadowColor = gl; out.shadowBlur = 8 * S; }
+  out.fillStyle = out.strokeStyle = col; out.lineWidth = k * 0.28; out.beginPath();
+  if (i === 0) { out.arc(X, Y + k * 0.1, k * 0.8, 0, 7); out.moveTo(X, Y - k * 0.4); out.lineTo(X, Y + k * 0.1); out.lineTo(X + k * 0.35, Y + k * 0.1); out.moveTo(X - k * 0.3, Y - k * 1.05); out.lineTo(X + k * 0.3, Y - k * 1.05); out.stroke(); }
+  else { out.moveTo(X, Y + k * 0.95); out.bezierCurveTo(X - k * 1.7, Y - k * 0.2, X - k * 0.75, Y - k * 1.3, X, Y - k * 0.4); out.bezierCurveTo(X + k * 0.75, Y - k * 1.3, X + k * 1.7, Y - k * 0.2, X, Y + k * 0.95); out.fill(); }
+  out.restore();
+}
+function drawShop() {
+  txt(`◆ ${save.bank}`, W / 2, 41, 9, '#7ff6ff', 'center', '#4ff0ff');
+  const it = shopDef().items[clamp(menuSel, 0, UPS.length + 2)], c = it.u && upCost(it.u); let d = it.u ? it.u.d : it.d || '';
+  if (it.u && it.u.key) d += touch.on ? ' · bouton DASH' : ' · touche E';
+  txt(d, W / 2, 188, 6.5, '#d9e3f0', 'center');
+  if (it.u) txt(c === undefined ? 'Niveau maximum' : c > save.bank ? `Il manque ${c - save.bank} éclats` : touch.on ? 'Touchez encore pour acheter' : 'Entrée ou Espace pour acheter', W / 2, 201, 6, c <= save.bank ? '#ffd36b' : '#9fb0d0', 'center');
+  drawHeroPreview();
+}
+function drawHeroPreview() { // aperçu de l'armure
+  const k = 4 * S, x = OX + 62 * S - 6 * k, y = OY + 105 * S; out.imageSmoothingEnabled = false; out.drawImage(TORSO_R, x, y, 12 * k, HERO_TORSO.length * k);
+}
+function drawMedals() {
+  const X = i => 190 + i * 52; MEDALS.forEach((m, i) => txt(m.n, X(i), 56, 5.5, '#9fb0d0', 'center'));
+  LEVELS.forEach((l, s) => { const y = 78 + s * 26; txt(`${s + 1}. ${l.name}`, 24, y - 3, 6.5, s <= save.unlocked ? '#ffffff' : '#5f6b8c'); txt(`moins de ${fmtTime(PAR[s])}`, 24, y + 7, 5, '#9fb0d0'); MEDALS.forEach((m, i) => medalIcon(i, save.med[s] >> i & 1, X(i), y, 13)); });
+  txt('Temps : finir assez vite · Éclats : autant que le secteur en contient · Secrets : toutes les zones cachées', W / 2, 182, 5, '#d9e3f0', 'center');
+}
 function renderSub() { // commandes, options, placement des boutons
   out.fillStyle = 'rgba(5,3,12,0.8)'; out.fillRect(OX, OY, W * S, H * S);
   if (state === 'btns') return drawBtnEdit();
-  txt(state === 'opt' ? 'OPTIONS' : 'COMMANDES', W / 2, 30, 14, '#fff', 'center', '#4ff0ff');
+  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES' }[state], W / 2, state === 'shop' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
   if (state === 'help') controlsHelp(62);
+  if (state === 'shop') drawShop();
+  if (state === 'medals') drawMedals();
   drawMenu();
 }
 // ---------------------------------------------------------------- tutoriel, mini-carte, options
@@ -2615,11 +2757,12 @@ function drawMap() {
 const QN = ['AUTO', 'HAUTE', 'ÉCO'], BS = [0.8, 1, 1.2, 1.4], BA = [0.12, 0.25, 0.5], onoff = v => v ? 'OUI' : 'NON', gauge = v => '■'.repeat(v) + '□'.repeat(10 - v);
 function setOpt(k, v) { save[k] = v; writeSave(); applyOpts(); }
 function applyOpts() { AU.setVol(save.mus / 10, save.sfx / 10); lowQ = save.q === 2; slowT = 0; }
+const optItem = (label, k, n) => { const f = d => setOpt(k, (save[k] + d + n) % n); return { label, act: () => f(1), adj: f }; };
 function optDef() {
-  const cyc = (k, n) => d => setOpt(k, (save[k] + d + n) % n), it = (label, k, n) => ({ label, act: () => cyc(k, n)(1), adj: cyc(k, n) }), vol = (label, k) => { const f = d => setOpt(k, clamp(save[k] + d, 0, 10)); return { label: `${label} ${gauge(save[k])}`, act: () => setOpt(k, (save[k] + 1) % 11), adj: f }; };
-  const items = [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx'), it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2),
+  const it = optItem, vol = (label, k) => { const f = d => setOpt(k, clamp(save[k] + d, 0, 10)); return { label: `${label} ${gauge(save[k])}`, act: () => setOpt(k, (save[k] + 1) % 11), adj: f }; };
+  const items = [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx'), it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3), it(`TIR AUTOMATIQUE : ${onoff(save.auto)}`, 'auto', 2), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2),
     { label: `CONSEILS DU DÉBUT : ${onoff(save.tuto)}`, act: () => tutoAdj(), adj: () => tutoAdj() }];
-  if (touch.on) items.push(it(`TAILLE DES BOUTONS : ${['PETITE', 'NORMALE', 'GRANDE', 'TRÈS GRANDE'][save.bs]}`, 'bs', 4), it(`BOUTONS : ${['DISCRETS', 'NORMAUX', 'BIEN VISIBLES'][save.ba]}`, 'ba', 3), { label: 'DÉPLACER LES BOUTONS', act: () => { state = 'btns'; } });
+  if (touch.on) items.push({ label: 'BOUTONS TACTILES…', act: () => { state = 'btns'; } });
   items.push({ label: 'RETOUR', act: closeHelp }); return { y: 62, items };
 }
 function tutoAdj() { save.tut = 0; setOpt('tuto', save.tuto ? 0 : 1); }
@@ -2643,6 +2786,7 @@ function controlsHelp(y0) {
       ['SAUT', 'sauter (stick bas + SAUT : traverser)'],
       ['TIR · ARC', 'tirer · arc électrique (maintenir)'],
       ['GYRO', 'boule, puis TIR pour poser des mines'],
+      ['DASH · double saut', up('dash') || up('jump') ? 'bouton DASH · SAUT encore en l\'air' : 'à débloquer dans l\'atelier'],
       ['NOVA · ARME', 'smart bomb · changer d\'arme'],
       ['Manette Bluetooth', 'A saut · X/RT tir · LB arc · B gyro · Y nova · stick droit = visée'],
     ];
@@ -2655,6 +2799,7 @@ function controlsHelp(y0) {
     ['Tirer', 'X / J / clic gauche'],
     ['Arc électrique (maintenir)', 'C / K / clic droit'],
     ['Gyro (boule) · mines', 'Maj / L  puis Tirer'],
+    ['Dash · double saut (atelier)', 'E / B · Saut en l\'air'],
     ['Nova (smart bomb)', 'V / N'],
     ['Changer d\'arme', 'Q / Tab'],
     ['Pause · Son · Plein écran', 'Entrée · M · F'],
@@ -2665,7 +2810,7 @@ function controlsHelp(y0) {
 function drawTouch() {
   const m = Math.min(cvs.width, cvs.height);
   out.lineWidth = 2;
-  for (const b of TBTN) {
+  for (const b of tbtns()) {
     const { x, y } = btnPos(b), r = btnR(b);
     out.globalAlpha = touch.btn[b.id] || (dragB && dragB.id === b.id) ? 0.7 : BA[save.ba];
     out.fillStyle = '#1a1129'; out.beginPath(); out.arc(x, y, r, 0, 7); out.fill();
@@ -2720,9 +2865,13 @@ function renderWin() {
     ['Temps', last ? `${fmtTime(time)} (total ${fmtTime(runTime)})` : fmtTime(time)], ['Éclats', `${Math.min(shards, shardsTotal)} / ${shardsTotal}`], ['Secrets', `${secretsFound} / ${SECRETS.length}`],
     ['Bonus', `${P.bonus || 0}`], ['Score', `${score}`],
   ];
-  lines.forEach(([a, b], i) => { txt(a, W / 2 - 6, 70 + i * 14, 8, '#ffd36b', 'right'); txt(b, W / 2 + 6, 70 + i * 14, 8, '#fff', 'left'); });
-  if (P.record) txt('NOUVEAU RECORD !', W / 2, 150, 9, '#4ff0ff', 'center', '#4ff0ff');
-  if (last) txt('Merci d\'avoir joué !', W / 2, 162, 7, '#ffd36b', 'center');
+  lines.forEach(([a, b], i) => { txt(a, W / 2 - 6, 60 + i * 12, 7.5, '#ffd36b', 'right'); txt(b, W / 2 + 6, 60 + i * 12, 7.5, '#fff', 'left'); });
+  MEDALS.forEach((m, i) => { // médailles du secteur : dorées si obtenues, « nouvelle » si c'est la première fois
+    const x = W / 2 + (i - 1.5) * 56, own = save.med[sector] >> i & 1, fresh = P.fresh >> i & 1; medalIcon(i, own, x, 127, 14);
+    txt(m.n, x, 139, 5, own ? '#ffd36b' : '#5f6b8c', 'center'); if (fresh) txt('NOUVELLE', x, 146, 4.5, '#4ff0ff', 'center');
+  });
+  const news = [P.pay ? `+ ◆ ${P.pay}` : '', P.skinNew ? `ARMURE ${P.skinNew} DÉBLOQUÉE` : '', P.record ? 'NOUVEAU RECORD !' : '', last ? 'Merci d\'avoir joué !' : ''].filter(Boolean).join('  ·  ');
+  if (news) txt(news, W / 2, 160, 7, '#4ff0ff', 'center', '#4ff0ff');
   drawMenu();
 }
 
@@ -2748,7 +2897,7 @@ window.__arcfall = {
   start(n = 0) { startGame(n); },
   get sector() { return sector; }, get route() { return ROUTE.slice(); }, get arena() { return ARENA; }, get LW() { return LW; },
   get menu() { const m = menuDef(); return m && { y: m.y, sel: menuSel, items: m.items.map(i => i.label) }; },
-  get save() { return { ...save }; },
+  get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get aimT() { return aimT; }, get deaths() { return deaths; }, get pbul() { return pbul; },
   tile: (x, y) => tget(x, y),
   warp(tx, ty) { P.x = tx * T; P.y = ty * T - P.h; snapCam(); },
   god() { P.maxhp = P.hp = 99999; P.inv = 1e9; },

@@ -31,6 +31,8 @@ python3 -m http.server 8000   # puis http://localhost:8000/
 | Tirer | X / J / clic gauche | X / RT |
 | Arc électrique (maintenir, se balaie avec la visée) | C / K / clic droit | LB / LT |
 | Gyro (boule) — puis Tirer pour poser des mines | Maj / L | B |
+| Double saut (à débloquer) | Saut, en l'air | A |
+| Dash (à débloquer) | E / B | L3 / R3 (clic d'un stick) |
 | Nova (détruit tout à l'écran) | V / N | Y |
 | Changer d'arme | Q / Tab | RB |
 | Pause · son · plein écran | Entrée / Échap · M · F | Start |
@@ -42,12 +44,14 @@ directement l'option (ou les flèches ◀ ▶ pour régler).
 ### Menus
 
 - **Écran titre** : *Continuer* (s'il y a une partie enregistrée), *Jouer* ou *Nouveau*,
-  *Difficulté* (Facile, Normal, Difficile), *Commandes*, *Options*, *Quitter*. Les quatre
+  *Difficulté* (Facile, Normal, Difficile), *Atelier et médailles*, *Commandes*, *Options*,
+  *Quitter*. Les quatre
   losanges représentent les secteurs : toucher un losange plein (secteur débloqué) le
   sélectionne. Battre un boss débloque le secteur suivant.
 - **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Options*,
   *Menu principal*, *Quitter le jeu*.
-- **Options** : volume de la musique et des effets, qualité de la lumière et des reflets, aide
+- **Options** : volume de la musique et des effets, qualité de la lumière et des reflets, visée
+  assistée (non, légère, forte), tir automatique, aide
   après plusieurs échecs, mini-carte, conseils, taille, visibilité et position des boutons tactiles.
 - **Quitter** ferme l'application sur Android. Dans un navigateur, une page ne peut pas
   toujours fermer son onglet : le jeu affiche alors un écran d'au revoir.
@@ -62,6 +66,29 @@ directement l'option (ou les flèches ◀ ▶ pour régler).
   l'ancienne. Les secteurs débloqués, les réglages et le record sont conservés à part.
 - La sauvegarde reste sur l'appareil : celles du navigateur et de l'application sont séparées.
 
+## Atelier et médailles
+
+Chaque éclat ramassé est mis en banque, même si la partie est perdue. L'**atelier** (écran titre
+et fin de secteur) les échange contre des améliorations permanentes :
+
+| Amélioration | Niveaux (coût en éclats) | Effet |
+|---|---|---|
+| Blindage | 30, 60, 100 | +20 points de vie par niveau |
+| Double saut | 80 | un second saut en l'air |
+| Dash | 60 | ruée horizontale qui traverse ennemis et tirs |
+| Arc long | 40, 80 | arc électrique plus long |
+| Aimant | 40 | attire les éclats proches |
+| Soute | 50 | une vie et une nova de plus en début de partie |
+
+Chaque secteur propose **quatre médailles** : *Temps* (4:00, 3:30, 4:00 et 4:30), *Éclats* (autant
+que le secteur en contient), *Secrets* et *Sans mourir*. Une nouvelle médaille rapporte 15 éclats, et
+elles débloquent des couleurs d'armure : Givre (3), Forge (6), Nexus (10) et Or (14).
+
+**Visée assistée** : la direction choisie glisse vers la cible visible la plus proche de l'axe,
+marquée par un cadre doré. Elle est légère par défaut sur écran tactile, désactivée ailleurs, et
+n'agit ni à la souris ni au stick droit. Le **tir automatique** (en option) tire dès qu'une cible est
+dans l'axe.
+
 ## Android
 
 Le dossier `android/` contient l'application Android (Kotlin). Le jeu y est embarqué
@@ -70,7 +97,7 @@ en local, donc il tourne **hors ligne** (Internet ne sert qu'à signaler une mis
 
 - plein écran immersif en paysage, écran maintenu allumé ;
 - commandes tactiles : stick virtuel sur la moitié gauche, boutons SAUT, TIR, ARC, GYRO,
-  NOVA, ARME et pause ; on touche directement les options des menus ;
+  NOVA, ARME, DASH (une fois débloqué) et pause ; on touche directement les options des menus ;
 - manettes Bluetooth : A saut, X/RT tir, LB/LT arc, B gyro, Y nova, RB/Select arme,
   Start pause, **stick droit pour viser à 360°** ;
 - vibrations (coup reçu, écrasement du boss, nova, mort) ;
@@ -212,3 +239,5 @@ partie du jeu.
   et non plus à la balise située hors de l'arène fermée.
 - **Mises à jour sans désinstaller** : clé de signature fixe pour l'APK, losanges tactiles pour
   choisir le secteur, puis (1.22) numéro de version affiché et mise à jour signalée sur Android.
+- **Atelier et médailles** : améliorations permanentes (dont double saut et dash), quatre défis par
+  secteur, couleurs d'armure, visée assistée et tir automatique.
