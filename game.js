@@ -2630,20 +2630,20 @@ function drawBackground(cx, cy, ctx = g, q = Math.round) {
 const HERO_PAL = { k: '#141022', d: '#3a4258', m: '#8a97b8', l: '#d9e3f0', w: '#ffffff', o: '#ff8a3d', y: '#ffd36b', c: '#4ff0ff', b: '#1a6a8a', g: '#5f6b8c' };
 // buste et casque, de profil vers la droite (12 × 14) ; la visière est à l'avant
 const HERO_TORSO = [
-  '...kkkkkk...',
-  '..kllllwwk..',
-  '.klllllllwk.',
-  '.kmllkkkkkkk',
-  '.kmlkcccwcck',
-  '.kmmkbbccbck',
-  '..kmmkkkkkk.',
-  '...kgddgk...',
-  '.kmmllllmmk.',
-  'kmlllyolllmk',
-  'kmmlloollmdk',
-  '.kmmllllmdk.',
-  '.kdoooooodk.',
-  '.kdgdddgddk.',
+  '...kooyokk..',
+  '..kllllwwlk.',
+  '.kmlllllwwlk',
+  '.kmlkkkkkkkk',
+  'kogkbcccwcck',
+  'kogkbbcccwck',
+  '.kmmkkkkkkk.',
+  '..kdmlllmk..',
+  '.koooyyoook.',
+  'kmlloooollmk',
+  'kmllkyykwlmk',
+  'kdmlkoyklmdk',
+  '.kdmlllllmk.',
+  '.kdkoyyokdk.',
 ];
 function spriteFrom(rows, flip) {
   const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
@@ -2745,15 +2745,16 @@ function drawPlayer(cx, cy) {
   g.drawImage(f > 0 ? TORSO_R : TORSO_L, f > 0 ? fx - 6 : fx - 5, topY);
   glowAt(p.x + 6 + f * 3, p.y + p.h + hipY - 8, 10, 'rgba(79,240,255,1)', 0.5);   // visière
   glowAt(p.x + 6 + f * 0.5, p.y + p.h + hipY - 3, 8, 'rgba(255,180,61,1)', 0.35);  // cœur
-  drawLeg(0, HERO_PAL.d, HERO_PAL.m);                       // jambe avant
+  drawLeg(0, HERO_PAL.g, HERO_PAL.m);                       // jambe avant
+  g.fillStyle = HERO_PAL.g; g.fillRect(X(-5), topY - 2, 1, 5); g.fillStyle = HERO_PAL.c; g.fillRect(X(-5), topY - 3, 1, 1); // antenne
   // bras-canon, orienté selon la visée
   const ang = p.arc ? p.arcAng : Math.atan2(p.aimY, p.aimX);
   const ax = Math.cos(ang), ay = Math.sin(ang);
   const sx = fx, sy = topY + 9;
-  pxLine(sx, sy, sx + ax * 10, sy + ay * 10, 4, HERO_PAL.k);
-  pxLine(sx, sy, sx + ax * 9, sy + ay * 9, 2, HERO_PAL.l);
-  pxLine(sx + ax * 4, sy + ay * 4, sx + ax * 6, sy + ay * 6, 2, HERO_PAL.g);
-  g.fillStyle = HERO_PAL.o; g.fillRect(Math.round(sx + ax * 2) - 1, Math.round(sy + ay * 2) - 1, 2, 2);
+  pxLine(sx, sy, sx + ax * 10, sy + ay * 10, 4, HERO_PAL.k); pxLine(sx + ax * 5, sy + ay * 5, sx + ax * 8, sy + ay * 8, 5, HERO_PAL.k);
+  pxLine(sx, sy, sx + ax * 9, sy + ay * 9, 2, HERO_PAL.m);
+  pxLine(sx + ax * 5, sy + ay * 5, sx + ax * 8, sy + ay * 8, 3, HERO_PAL.l); pxLine(sx + ax * 5, sy + ay * 5 + 1, sx + ax * 8, sy + ay * 8 + 1, 1, HERO_PAL.m);
+  g.fillStyle = HERO_PAL.k; g.fillRect(sx - 3, sy - 2, 6, 4); g.fillRect(sx - 2, sy - 3, 4, 6); g.fillStyle = HERO_PAL.m; g.fillRect(sx - 2, sy - 2, 4, 4); g.fillStyle = HERO_PAL.l; g.fillRect(sx - 1, sy - 2, 2, 1); g.fillRect(X(0) - (f > 0 ? 0 : 1), sy - 2, 2, 2); g.fillStyle = HERO_PAL.o; g.fillRect(sx - 1, sy, 2, 1); // épaulière
   g.fillStyle = WEAPONS[p.weapon].col; g.fillRect(Math.round(sx + ax * 10) - 1, Math.round(sy + ay * 10) - 1, 2, 2);
   glowAt(p.x + 6 + ax * 10, p.y + p.h + hipY - 4 + ay * 10, 8, WEAPONS[p.weapon].col, 0.35);
 }
@@ -2969,8 +2970,107 @@ function drawShop() {
   if (it.u) txt(c === undefined ? 'Niveau maximum' : c > save.bank ? `Il manque ${c - save.bank} éclats` : touch.on ? 'Touchez encore pour acheter' : 'Entrée ou Espace pour acheter', W / 2, 201, 6, c <= save.bank ? '#ffd36b' : '#9fb0d0', 'center');
   drawHeroPreview();
 }
+// -------------------------------------------------------- portrait du héros
+// Chaque pièce d'armure est un volume simple (capsule, ellipse, plaque) éclairé pixel par pixel,
+// puis réduit à quelques teintes tramées : un grand sprite « prérendu », recalculé pour chaque couleur d'armure.
+const PW = 160, PH = 236, DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const hex3 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function heroSculpt(build) {
+  const c = mkc(PW, PH), x = c.getContext('2d'), im = x.createImageData(PW, PH), D = im.data, Q = HERO_PAL;
+  const ink = hex3(Q.k), ramp = a => a.map(hex3), dk = (h, t) => mix3(hex3(h), [10, 8, 22], t), L = [0.42, -0.62, 0.66];
+  const M = {
+    armor: [dk(Q.d, 0.45), mix3(hex3(Q.d), hex3(Q.g), 0.6), hex3(Q.m), mix3(hex3(Q.m), hex3(Q.l), 0.5), hex3(Q.l), mix3(hex3(Q.l), hex3(Q.w), 0.5), hex3(Q.w)],
+    shade: [dk(Q.d, 0.75), dk(Q.d, 0.4), hex3(Q.d), hex3(Q.g), hex3(Q.m), mix3(hex3(Q.m), hex3(Q.l), 0.4)],
+    suit: ramp(['#0b0a16', '#141626', '#1f2438', '#2e3650', '#46526e']),
+    hot: [dk(Q.o, 0.72), dk(Q.o, 0.4), hex3(Q.o), mix3(hex3(Q.o), hex3(Q.y), 0.6), hex3(Q.y), [255, 255, 240]],
+    visor: [dk(Q.b, 0.8), dk(Q.b, 0.45), hex3(Q.b), mix3(hex3(Q.b), hex3(Q.c), 0.55), hex3(Q.c), [240, 255, 255]],
+    glow: [hex3(Q.o), hex3(Q.y), [255, 255, 230], [255, 255, 255]], cyan: [hex3(Q.b), hex3(Q.c), hex3(Q.c), [240, 255, 255]],
+  };
+  const put = (X, Y, p) => { if (X < 0 || Y < 0 || X >= PW || Y >= PH) return; const i = (Y * PW + X) * 4; D[i] = p[0]; D[i + 1] = p[1]; D[i + 2] = p[2]; D[i + 3] = 255; };
+  // f(X, Y) rend [distance au bord (négative dedans), nx, ny]
+  const solid = (f, bb, mat, o = {}) => {
+    const R = M[mat], e = o.edge ?? 1.5, hit = [];
+    for (let Y = Math.floor(bb[1] - 3); Y <= bb[3] + 3; Y++) for (let X = Math.floor(bb[0] - 3); X <= bb[2] + 3; X++) {
+      if (X < 0 || Y < 0 || X >= PW || Y >= PH || (o.clip && !o.clip[Y * PW + X])) continue;
+      const [d, nx, ny] = f(X + 0.5, Y + 0.5); if (d > e) continue;
+      if (d > 0) { put(X, Y, ink); continue; }
+      hit[Y * PW + X] = 1;
+      const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), dif = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+      let v = 0.1 + 0.72 * dif + 0.55 * Math.pow(dif, 14) + (o.lift || 0) - Math.max(0, ny) * 0.12;
+      const q = Math.max(0, Math.min(R.length - 1.01, v * (R.length - 1) + (DITHER[(Y & 3) * 4 + (X & 3)] / 16 - 0.5) * 0.75));
+      let p = R[Math.round(q)];
+      if (nx < -0.72 && !o.flat) p = mix3(p, [70, 150, 215], 0.42); // liseré froid venu du ciel
+      put(X, Y, p);
+    }
+    return hit;
+  };
+  const cap = (x0, y0, r0, x1, y1, r1, mat, o) => { const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy || 1, m = Math.max(r0, r1);
+    return solid((X, Y) => { const t = clamp(((X - x0) * dx + (Y - y0) * dy) / l2, 0, 1), r = r0 + (r1 - r0) * t, ax = X - x0 - dx * t, ay = Y - y0 - dy * t; return [Math.hypot(ax, ay) - r, ax / r, ay / r]; }, [Math.min(x0, x1) - m, Math.min(y0, y1) - m, Math.max(x0, x1) + m, Math.max(y0, y1) + m], mat, o); };
+  const ell = (cx, cy, rx, ry, rot, mat, o) => { const C = Math.cos(rot), S2 = Math.sin(rot), m = Math.max(rx, ry);
+    return solid((X, Y) => { const a = ((X - cx) * C + (Y - cy) * S2) / rx, b = (-(X - cx) * S2 + (Y - cy) * C) / ry, k = Math.hypot(a, b); return [(k - 1) * Math.min(rx, ry), a * C - b * S2, a * S2 + b * C]; }, [cx - m, cy - m, cx + m, cy + m], mat, o); };
+  // plaque : polygone convexe à bords biseautés, légèrement bombé
+  const plate = (pts, mat, o = {}) => { const bev = o.bev ?? 5, n = pts.length, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), bb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], mx = (bb[0] + bb[2]) / 2, my = (bb[1] + bb[3]) / 2;
+    return solid((X, Y) => { let d = -1e9, ux = 0, uy = 0; for (let i = 0; i < n; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % n], l = Math.hypot(bx - ax, by - ay), nx = (by - ay) / l, ny = -(bx - ax) / l, e = (X - ax) * nx + (Y - ay) * ny; if (e > d) { d = e; ux = nx; uy = ny; } }
+      const k = Math.max(0, 1 + d / bev) * 0.8; return [d, ux * k + (X - mx) / (bb[2] - bb[0]) * 0.7 * (1 - k), uy * k + (Y - my) / (bb[3] - bb[1]) * 0.7 * (1 - k)]; }, bb, mat, o); };
+  const line = (pts, col = ink, hi) => { for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [u, v] = pts[i], n = Math.ceil(Math.max(Math.abs(u - a), Math.abs(v - b))); for (let k = 0; k <= n; k++) { const X = Math.round(a + (u - a) * k / n), Y = Math.round(b + (v - b) * k / n); if (hi) put(X, Y + 1, hi); put(X, Y, col); } } };
+  build({ cap, ell, plate, line, Q, hex3 }); x.putImageData(im, 0, 0); return c;
+}
+const heroLower = ({ cap, ell, plate, line }) => {
+  // jambe arrière
+  cap(66, 128, 12, 50, 164, 9, 'suit'); cap(52, 146, 10.5, 49, 158, 9, 'shade'); cap(49, 172, 8, 42, 206, 7.5, 'suit');
+  plate([[39, 172], [58, 172], [55, 205], [34, 207]], 'shade'); plate([[31, 205], [54, 204], [60, 217], [60, 223], [26, 223], [27, 214]], 'shade'); plate([[25, 222], [61, 222], [61, 227], [25, 227]], 'suit', { bev: 2 }); ell(50, 167, 8.5, 9, 0, 'shade'); ell(50, 167, 3.2, 3.6, 0, 'hot');
+  // jambe avant
+  cap(84, 128, 13, 100, 164, 10, 'suit'); plate([[80, 130], [98, 127], [110, 156], [93, 162]], 'armor'); line([[88, 137], [101, 134]]);
+  cap(101, 172, 8.5, 107, 206, 8, 'suit'); plate([[91, 170], [113, 170], [118, 204], [98, 207]], 'armor'); line([[97, 182], [114, 180]]); line([[99, 195], [116, 193]]);
+  plate([[98, 204], [120, 203], [133, 214], [135, 223], [95, 223], [94, 213]], 'armor'); line([[108, 206], [112, 214], [134, 216]]); plate([[93, 222], [136, 222], [136, 227], [93, 227]], 'suit', { bev: 2 }); plate([[121, 214], [132, 215], [133, 219], [121, 219]], 'hot', { bev: 2, edge: 1 });
+  ell(102, 166, 10.5, 11, 0, 'armor'); ell(103, 166, 4, 4.5, 0, 'hot');
+  // bassin
+  plate([[58, 114], [94, 114], [98, 126], [82, 141], [70, 141], [55, 126]], 'suit'); plate([[70, 122], [85, 122], [82, 141], [73, 141]], 'armor'); plate([[54, 117], [68, 119], [64, 137], [50, 131]], 'shade'); plate([[87, 119], [100, 117], [104, 131], [91, 137]], 'armor');
+};
+const heroUpper = ({ cap, ell, plate, line, Q, hex3 }) => {
+  // propulseur dorsal
+  plate([[30, 62], [46, 58], [48, 104], [34, 108], [28, 100]], 'shade'); cap(35, 104, 6, 33, 113, 7.5, 'suit'); cap(33, 114, 5, 32.6, 116, 5, 'hot'); line([[31, 74], [47, 71]]); line([[31, 88], [47, 86]]); plate([[34, 77], [42, 75], [42, 83], [34, 85]], 'hot', { bev: 2, edge: 1 });
+  // bras arrière
+  cap(46, 72, 9, 38, 96, 8, 'suit'); cap(38, 98, 7.5, 50, 116, 7, 'suit'); plate([[30, 95], [44, 91], [56, 110], [46, 121]], 'shade'); ell(53, 118, 7, 6.5, 0.4, 'suit'); ell(45, 70, 13, 12, -0.3, 'shade'); line([[35, 74], [46, 80], [56, 76]]);
+  // taille et torse
+  plate([[60, 94], [92, 94], [90, 118], [62, 118]], 'suit', { bev: 9 }); line([[62, 101], [91, 101]]); line([[63, 107], [90, 107]]);
+  plate([[56, 112], [96, 112], [97, 120], [55, 120]], 'hot', { bev: 3 }); plate([[70, 110], [84, 110], [84, 122], [70, 122]], 'armor', { bev: 3 });
+  plate([[52, 58], [100, 58], [106, 76], [96, 98], [60, 98], [48, 76]], 'armor', { bev: 9, lift: 0.08 }); line([[77, 59], [78, 70]]); line([[51, 77], [66, 82], [70, 97]]); line([[104, 77], [91, 82], [88, 97]]);
+  plate([[68, 90], [90, 90], [86, 98], [72, 98]], 'shade', { bev: 3 });
+  ell(79, 79, 9, 9, 0, 'suit'); ell(79, 79, 6.4, 6.4, 0, 'hot', { edge: 1 }); ell(79.5, 78.5, 3.4, 3.4, 0, 'glow', { edge: 0, flat: 1, lift: 0.5 });
+  // cou et casque
+  cap(75, 50, 8, 76, 60, 9, 'suit'); cap(58, 59, 5.5, 78, 64, 7, 'hot'); cap(78, 64, 7, 95, 57, 5, 'hot'); line([[60, 62], [77, 67], [92, 61]]); line([[66, 57], [80, 61]]);
+  const h = ell(76, 32, 22.5, 23.5, 0.08, 'armor'); plate([[66, 41], [97, 41], [96, 50], [84, 57], [70, 54]], 'armor', { bev: 5 });
+  line([[62, 16], [58, 30], [61, 45]], undefined, null); plate([[64, 5], [84, 6], [90, 13], [66, 12]], 'hot', { bev: 3, edge: 1, clip: h });
+  plate([[70, 25], [98, 23], [101, 34], [95, 42], [73, 42], [67, 34]], 'suit', { bev: 3, edge: 1.2 }); plate([[72, 27.5], [96.5, 26], [98.5, 34], [94, 39.5], [74.5, 39.5], [70, 34]], 'visor', { bev: 6, edge: 0, lift: 0.08 });
+  line([[75, 30], [83, 29.4]], [240, 255, 255]); line([[74, 32], [78, 31.8]], [240, 255, 255]); line([[90, 37], [94, 36]], hex3(Q.c));
+  line([[84, 47], [93, 46]]); line([[85, 50], [91, 49]]);
+  ell(59, 34, 7.5, 9, 0, 'shade'); ell(59, 34, 3.6, 4.4, 0, 'hot', { edge: 1 }); cap(55, 26, 1.8, 48, 6, 1, 'shade', { edge: 1 }); ell(48, 5, 2.2, 2.2, 0, 'cyan', { edge: 1, lift: 0.4 });
+  // bras-canon
+  cap(105, 74, 10, 112, 92, 8.5, 'suit'); cap(112, 97, 10, 128, 108, 10.5, 'armor'); cap(127, 107, 11.5, 141, 116, 10.5, 'shade'); cap(131, 110, 12.2, 133, 111.4, 12.2, 'armor'); cap(142, 117, 8.5, 149, 121.6, 8, 'suit'); ell(151, 123, 4.6, 6.6, 0.55, 'cyan', { edge: 1, lift: 0.3 });
+  plate([[113, 94], [122, 100], [119, 105], [110, 99]], 'hot', { bev: 2, edge: 1 }); line([[122, 116], [129, 100]]); ell(113, 95, 5, 5, 0, 'shade', { edge: 1 });
+  ell(105, 69, 15.5, 14, 0.35, 'armor'); line([[93, 76], [106, 81], [118, 75]]); plate([[101, 60], [112, 62], [111, 66], [100, 64]], 'hot', { bev: 2, edge: 1 });
+};
+const PORTRAITS = {}, mixHex = (a, b, t) => `rgb(${mix3(hex3(a), hex3(b), t).map(Math.round)})`;
+function drawPortrait(X, Y, u) { // X, Y : coin haut gauche à l'écran ; u : taille d'un pixel du portrait
+  const pt = PORTRAITS[save.skin] ||= [heroSculpt(heroLower), heroSculpt(heroUpper)], up = Math.round(Math.sin(clock * 2) * 0.9), px = (a, b, w, h) => out.fillRect(Math.round(X + a * u), Math.round(Y + b * u), Math.ceil(w * u), Math.ceil(h * u));
+  // ombre au sol et écharpe qui flotte
+  out.fillStyle = 'rgba(0,0,0,0.45)'; for (let i = 0; i < 5; i++) px(18 + i * 5, 224 + (i < 3 ? 2 - i : i - 2), 128 - i * 10, 3);
+  const ds = mixHex(HERO_PAL.o, '#1a0a1c', 0.55);
+  for (const [o, n, w0, a, b] of [[9, 52, 11, ds, HERO_PAL.o], [0, 60, 13, HERO_PAL.o, HERO_PAL.y]]) for (let i = 0; i < n; i++) {
+    const t = i / n, q = clock * 3.2 - i * 0.12 + o, w = Math.round(w0 * (1 - t * 0.4)), y = Math.round(51 + up + o * 1.2 - t * 12 + Math.sin(q) * (1 + t * 8)), lit = Math.cos(q) > 0.2;
+    out.fillStyle = HERO_PAL.k; px(60 - i, y - 1, 1, w + 2); out.fillStyle = a; px(60 - i, y, 1, w); out.fillStyle = b; px(60 - i, y, 1, lit ? Math.round(w * 0.5) : 2); out.fillStyle = ds; px(60 - i, y + w - 2, 1, 2);
+  }
+  out.imageSmoothingEnabled = false; out.drawImage(pt[0], X, Y, PW * u, PH * u); out.drawImage(pt[1], X, Math.round(Y + up * u), PW * u, PH * u);
+  // lueurs : visière, cœur, canon
+  out.save(); out.globalCompositeOperation = 'lighter';
+  for (const [a, b, r, col, k] of [[86, 33, 30, HERO_PAL.c, 0.3], [79, 79, 26, HERO_PAL.o, 0.42 + 0.16 * Math.sin(clock * 3)], [151, 123, 24, HERO_PAL.c, 0.4 + 0.15 * Math.sin(clock * 4)]]) {
+    const cx = X + a * u, cy = Y + (b + up) * u, gr = out.createRadialGradient(cx, cy, 0, cx, cy, r * u); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); out.globalAlpha = k; out.fillStyle = gr; out.fillRect(cx - r * u, cy - r * u, 2 * r * u, 2 * r * u);
+  }
+  out.restore();
+}
 function drawHeroPreview() { // aperçu de l'armure
-  const k = 4 * S, x = OX + 62 * S - 6 * k, y = OY + 105 * S; out.imageSmoothingEnabled = false; out.drawImage(TORSO_R, x, y, 12 * k, HERO_TORSO.length * k);
+  const u = Math.max(1, Math.round(S * 0.62)); drawPortrait(Math.round(OX + 56 * S - PW * u / 2), Math.round(OY + 172 * S - PH * u), u);
 }
 function drawMedals() {
   const X = i => 190 + i * 52; MEDALS.forEach((m, i) => txt(m.n, X(i), 56, 5.5, '#9fb0d0', 'center'));
