@@ -1158,7 +1158,21 @@ function openHelp(from) { helpFrom = from; state = 'help'; }
 function openOpts(from) { helpFrom = from; state = 'opt'; }
 function closeHelp() { const k = (state === 'opt' ? 3 : 2) + (helpFrom === 'title' && hasRun() ? 1 : 0); state = helpFrom; menuOf = state; menuSel = k; }
 const isSub = () => state === 'help' || state === 'opt' || state === 'btns';
+// version affichée sur l'écran titre ; l'application Android signale aussi une version plus récente
+const VERSION = (document.querySelector('meta[name=version]') || {}).content || 'dev';
+const buildOf = v => +((/\b1\.(\d+)/.exec(v || '') || [])[1] || 0);
+let newVersion = '', lastCheck = -Infinity;
+async function checkUpdate() {
+  if (!NATIVE || !NATIVE.update || !buildOf(VERSION) || performance.now() - lastCheck < 3.6e6) return;
+  lastCheck = performance.now();
+  try {
+    const r = await fetch('https://api.github.com/repos/Laurent-67370/arcfall/releases/tags/arcfall-apk', { cache: 'no-store' });
+    if (!r.ok) return;
+    const n = buildOf((await r.json()).name); newVersion = n > buildOf(VERSION) ? `1.${n}` : '';
+  } catch (e) { lastCheck = -Infinity; /* hors ligne : nouvel essai au prochain retour au titre */ }
+}
 function goTitle() {
+  checkUpdate();
   state = 'title'; stateT = 0; AU.arc(false);
   selSector = Math.min(selSector, save.unlocked); applyTheme(LEVELS[selSector].theme);
   Music.play('title');
@@ -1191,6 +1205,7 @@ function menuDef() {
       { label: 'COMMANDES', act: () => openHelp('title') },
       { label: 'OPTIONS', act: () => openOpts('title') },
       { label: 'QUITTER', act: quitGame },
+      ...(newVersion ? [{ label: `MISE À JOUR ${newVersion} DISPONIBLE`, gold: true, act: () => NATIVE.update() }] : []),
     ] };
     case 'pause': return { y: 82, items: [
       { label: 'REPRENDRE', act: resume },
@@ -1258,7 +1273,7 @@ function drawMenu() {
       out.fillStyle = 'rgba(79,240,255,0.14)'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - 6) * S, 210 * S, 12 * S);
       out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - 6) * S, 2 * S, 12 * S);
     }
-    txt(it.label, W / 2, y, 7, sel ? '#ffffff' : '#9fb0d0', 'center', sel ? '#4ff0ff' : null);
+    txt(it.label, W / 2, y, 7, it.gold ? '#ffd36b' : sel ? '#ffffff' : '#9fb0d0', 'center', sel ? '#4ff0ff' : null);
     if (it.adj) { txt('◀', W / 2 - 96, y, 7, sel ? '#ffd36b' : '#5a6a8a', 'center'); txt('▶', W / 2 + 96, y, 7, sel ? '#ffd36b' : '#5a6a8a', 'center'); }
   });
 }
@@ -2689,6 +2704,7 @@ function renderTitle() {
   drawMenu();
   txt(touch.on ? 'Touchez une option · ◀ ▶ pour changer' : '↑↓ choisir · ←→ changer · Entrée / Espace valider', W / 2, H - 22, 5, '#9fb0d0', 'center');
   if (best) txt(`Record : ${best}`, W / 2, H - 10, 6, '#9fb0d0', 'center');
+  txt(VERSION === 'dev' ? 'version de développement' : `v${VERSION}`, W - 8, H - 10, 5, '#9fb0d0', 'right');
 }
 function renderOver() {
   out.fillStyle = 'rgba(5,3,12,0.75)'; out.fillRect(OX, OY, W * S, H * S);
@@ -2723,6 +2739,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 applyOpts(); Music.play('title');
+checkUpdate();
 requestAnimationFrame(frame);
 
 // accès pour les tests automatisés

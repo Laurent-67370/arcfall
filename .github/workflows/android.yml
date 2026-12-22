@@ -16,6 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Version = 1.<nombre de commits> : le même calcul pour le web et l'APK.
+      - name: Stamp the version
+        run: |
+          n=$(git rev-list --count HEAD)
+          echo "ARCFALL_BUILD=$n" >> "$GITHUB_ENV"
+          sed -i "s/name=\"version\" content=\"dev\"/name=\"version\" content=\"1.$n\"/" index.html
+          grep -q "content=\"1.$n\"" index.html
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -59,5 +68,5 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk arcfall.apk
           gh release delete arcfall-apk --yes --cleanup-tag || true
           gh release create arcfall-apk arcfall.apk --target "$GITHUB_SHA" \
-            --title "Arcfall — APK Android" \
-            --notes "Téléchargez arcfall.apk sur votre téléphone, ouvrez-le et autorisez l'installation depuis cette source. Version construite depuis ${GITHUB_SHA::7}."
+            --title "Arcfall 1.$ARCFALL_BUILD — APK Android" \
+            --notes "Téléchargez arcfall.apk sur votre téléphone, ouvrez-le et autorisez l'installation depuis cette source. Les mises à jour s'installent par-dessus, sans désinstaller. Version 1.$ARCFALL_BUILD, construite depuis ${GITHUB_SHA::7}."

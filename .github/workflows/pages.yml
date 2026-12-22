@@ -25,6 +25,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Version = 1.<nombre de commits> : le même calcul pour le web et l'APK.
+      - name: Stamp the version
+        run: |
+          n=$(git rev-list --count HEAD)
+          echo "ARCFALL_BUILD=$n" >> "$GITHUB_ENV"
+          sed -i "s/name=\"version\" content=\"dev\"/name=\"version\" content=\"1.$n\"/" index.html
+          grep -q "content=\"1.$n\"" index.html
       - name: Collect the game files
         run: |
           mkdir -p site
