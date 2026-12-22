@@ -2,7 +2,10 @@ package com.arcfall.game
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -27,7 +30,7 @@ import kotlin.math.abs
  * Arcfall pour Android.
  *
  * Le jeu (arcfall/index.html + game.js) est embarqué dans l'APK et servi en
- * local : il tourne entièrement hors ligne. Cette activité fournit la couche
+ * local : il tourne hors ligne (Internet ne sert qu'à signaler une mise à jour). Cette activité fournit la couche
  * native : plein écran immersif en paysage, manettes physiques (y compris la
  * visée 360° au stick droit), vibrations, pause avec Retour et quand on quitte
  * l'application, écran maintenu allumé.
@@ -198,5 +201,21 @@ class MainActivity : Activity() {
         fun quit() {
             runOnUiThread { finishAndRemoveTask() }
         }
+
+        /** Ouvre le téléchargement du dernier APK dans le navigateur (adresse fixe). */
+        @JavascriptInterface
+        fun update() {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(APK_URL)))
+                } catch (e: ActivityNotFoundException) {
+                    // aucun navigateur installé
+                }
+            }
+        }
+    }
+
+    private companion object {
+        const val APK_URL = "https://github.com/Laurent-67370/arcfall/releases/download/arcfall-apk/arcfall.apk"
     }
 }

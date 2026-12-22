@@ -11,8 +11,11 @@ android {
         applicationId = "com.arcfall.game"
         minSdk = 26
         targetSdk = 35
-        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "1.0"
+        // ARCFALL_BUILD = nombre de commits, fourni par le workflow. Le décalage garde le code
+        // au-dessus de ceux déjà publiés (Android refuse d'installer un code plus petit).
+        val build = System.getenv("ARCFALL_BUILD")?.toIntOrNull()
+        versionCode = if (build != null) build + 100 else 1
+        versionName = if (build != null) "1.$build" else "dev"
     }
 
     // Clé fixe fournie par le secret GitHub ARCFALL_KEYSTORE (voir README) : c'est elle qui

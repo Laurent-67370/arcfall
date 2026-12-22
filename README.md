@@ -53,7 +53,7 @@ directement l'option (ou les flèches ◀ ▶ pour régler).
 
 Le dossier `android/` contient l'application Android (Kotlin). Le jeu y est embarqué
 tel quel : ce sont les mêmes `index.html` + `game.js`, copié dans l'APK à la compilation et servi
-en local, donc il tourne entièrement **hors ligne**.
+en local, donc il tourne **hors ligne** (Internet ne sert qu'à signaler une mise à jour).
 
 - plein écran immersif en paysage, écran maintenu allumé ;
 - commandes tactiles : stick virtuel sur la moitié gauche, boutons SAUT, TIR, ARC, GYRO,
@@ -152,6 +152,9 @@ tuiles), `god()`, `route`, `menu` et `tile(x, y)`.
   ou `game.js` sur `main`.
 - `Arcfall APK` recompile l'application et remplace `arcfall.apk` dans la release
   **arcfall-apk** à chaque modification du jeu ou de `android/` sur `main`.
+- **Numéro de version** : `1.<nombre de commits>`, calculé par les deux workflows et affiché en bas
+  de l'écran titre. Au lancement, l'application Android compare le sien à celui de la release
+  (API GitHub) et propose la mise à jour s'il y en a une. Hors ligne, rien ne change.
 
 L'image de ce README (`docs/apercu.jpg`) est une simple capture d'écran : elle ne fait pas
 partie du jeu.
