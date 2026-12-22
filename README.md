@@ -72,8 +72,14 @@ l'installation depuis cette source. Sur les autres branches, l'APK est dans l'on
 *Actions* → exécution → artefact `arcfall-apk`.
 
 En local : `cd android && ./gradlew assembleDebug` (Android SDK requis), ou ouvrez
-`android/` dans Android Studio. L'APK « release » est signé avec la clé de debug pour
-s'installer directement ; remplacez-la par votre propre clé avant une publication sur un store.
+`android/` dans Android Studio. Sans clé fixe, l'APK « release »
+est signé avec la clé de debug.
+
+**Clé de signature** : Android n'installe une mise à jour par-dessus l'ancienne version (en gardant
+la progression) que si les deux sont signées avec la même clé. Le workflow la lit dans le secret
+GitHub `ARCFALL_KEYSTORE` (*Settings → Secrets and variables → Actions*) : un keystore PKCS12 encodé
+en base64, alias et mot de passe `arcfall`. Sans ce secret, l'APK est compilé mais pas publié. Gardez
+une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu.
 
 ## Contenu
 
