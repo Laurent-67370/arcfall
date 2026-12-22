@@ -1201,7 +1201,7 @@ function menuDef() {
       { label: 'QUITTER LE JEU', act: quitGame },
     ] };
     case 'over': return stateT < 1 ? null : { y: 132, items: [
-      { label: 'CONTINUER À LA BALISE (score ÷ 2)', act: continueRun },
+      { label: bossLocked ? 'REPRENDRE LE COMBAT (score ÷ 2)' : 'CONTINUER À LA BALISE (score ÷ 2)', act: continueRun },
       { label: 'RECOMMENCER LE SECTEUR', act: restartSector },
       { label: 'MENU PRINCIPAL', act: goTitle },
     ] };
@@ -1363,9 +1363,13 @@ function respawn() {
   if (p.lives < 0) { state = 'over'; stateT = 0; Music.play(null); return; }
   Object.assign(p, { x: checkpoint.x, y: checkpoint.y, vx: 0, vy: 0, hp: p.maxhp, dead: false, inv: 2.5, rolled: false, w: 12, h: 22, rollE: 100, arc: false });
   ebul.length = 0;
+  if (bossLocked) { // la porte de l'arène est fermée : on réapparaît à l'intérieur, du côté opposé au boss
+    p.x = (boss && boss.x + 30 < (ARENA + 12.5) * T ? ARENA + 22 : ARENA + 2) * T; p.y = 38 * T - 22; p.face = p.x > (ARENA + 12) * T ? -1 : 1;
+    ents = ents.filter(e => e.type !== 'wave');
+  }
   if (boss && boss.alive && !(save.assist && fails > 2)) { boss.hp = Math.min(boss.max, boss.hp + boss.max * 0.15); }
   if (save.assist && fails >= 2) { p.novas = Math.max(p.novas, 1); popup(p.x + 6, p.y - 8, 'AIDE : DÉGÂTS RÉDUITS', '#7dff8a'); }
-  snapCam();
+  if (!bossLocked) snapCam();
 }
 function aimAngleFor(p) { return Math.atan2(inp.aimY, inp.aimX); }
 
@@ -2506,7 +2510,7 @@ function renderHUD(cx, cy) {
   txt('GYRO', 8, 19, 5, '#9fb0d0'); bar(26, 17, 40, 3, p.rollE / 100, p.rolled ? '#ff8a3d' : '#8a97b8');
   // score
   txt(String(score).padStart(7, '0'), W / 2, 10, 9, '#fff', 'center', '#ff8a3d');
-  txt(`◆ ${shards}/${shardsTotal}`, W - 8, 9, 7, '#7ff6ff', 'right');
+  txt(`◆ ${Math.min(shards, shardsTotal)}/${shardsTotal}`, W - 8, 9, 7, '#7ff6ff', 'right');
   txt(`S${sector + 1} · ${fmtTime(time)}`, W - 8, 19, 6, '#9fb0d0', 'right');
   // arme
   const w = WEAPONS[p.weapon];
@@ -2688,7 +2692,7 @@ function renderWin() {
   const last = sector === LEVELS.length - 1;
   txt(last ? 'ARCFALL EST LIBÉRÉ !' : `SECTEUR ${sector + 1} LIBÉRÉ !`, W / 2, 40, last ? 18 : 20, '#ffffff', 'center', '#ff8a3d');
   const lines = [
-    ['Temps', last ? `${fmtTime(time)} (total ${fmtTime(runTime)})` : fmtTime(time)], ['Éclats', `${shards} / ${shardsTotal}`], ['Secrets', `${secretsFound} / ${SECRETS.length}`],
+    ['Temps', last ? `${fmtTime(time)} (total ${fmtTime(runTime)})` : fmtTime(time)], ['Éclats', `${Math.min(shards, shardsTotal)} / ${shardsTotal}`], ['Secrets', `${secretsFound} / ${SECRETS.length}`],
     ['Bonus', `${P.bonus || 0}`], ['Score', `${score}`],
   ];
   lines.forEach(([a, b], i) => { txt(a, W / 2 - 6, 70 + i * 14, 8, '#ffd36b', 'right'); txt(b, W / 2 + 6, 70 + i * 14, 8, '#fff', 'left'); });
