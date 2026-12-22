@@ -41,13 +41,26 @@ directement l'option (ou les flèches ◀ ▶ pour régler).
 
 ### Menus
 
-- **Écran titre** : *Jouer* (choix du secteur parmi ceux déjà atteints), *Difficulté*
-  (Facile, Normal, Difficile), *Commandes*, *Quitter*.
-- **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Menu principal*,
-  *Quitter le jeu*.
+- **Écran titre** : *Continuer* (s'il y a une partie enregistrée), *Jouer* ou *Nouveau*,
+  *Difficulté* (Facile, Normal, Difficile), *Commandes*, *Options*, *Quitter*. Les quatre
+  losanges représentent les secteurs : toucher un losange plein (secteur débloqué) le
+  sélectionne. Battre un boss débloque le secteur suivant.
+- **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Options*,
+  *Menu principal*, *Quitter le jeu*.
+- **Options** : volume de la musique et des effets, qualité de la lumière et des reflets, aide
+  après plusieurs échecs, mini-carte, conseils, taille, visibilité et position des boutons tactiles.
 - **Quitter** ferme l'application sur Android. Dans un navigateur, une page ne peut pas
   toujours fermer son onglet : le jeu affiche alors un écran d'au revoir.
-- La progression (secteurs débloqués, difficulté) et le record sont sauvegardés.
+
+### Sauvegarde
+
+- La partie est enregistrée à chaque **balise** (score, vies, armes, éclats). Après avoir fermé
+  le jeu, *Continuer* reprend à la dernière balise.
+- Après une mort, on repart de la dernière balise ; contre un boss, on réapparaît directement
+  dans l'arène.
+- Il n'y a qu'une partie enregistrée : la première balise d'une nouvelle partie remplace
+  l'ancienne. Les secteurs débloqués, les réglages et le record sont conservés à part.
+- La sauvegarde reste sur l'appareil : celles du navigateur et de l'application sont séparées.
 
 ## Android
 
@@ -65,10 +78,18 @@ en local, donc il tourne **hors ligne** (Internet ne sert qu'à signaler une mis
   le jeu depuis l'écran titre ; *Quitter le jeu* dans les menus ferme l'application ;
 - pause automatique quand on quitte l'application ; progression et record sauvegardés.
 
-**Installer l'APK** : le workflow GitHub Actions `Arcfall APK` compile l'application à chaque
+**Installer** : téléchargez
+[arcfall.apk](https://github.com/Laurent-67370/arcfall/releases/download/arcfall-apk/arcfall.apk)
+sur le téléphone, ouvrez-le et autorisez l'installation depuis cette source.
+
+**Mettre à jour** : quand une version plus récente existe, une ligne dorée « Mise à jour
+disponible » apparaît sur l'écran titre et ouvre le téléchargement. Installez le nouvel APK
+par-dessus l'ancien, **sans désinstaller** : la progression est conservée. Depuis un APK
+antérieur à la clé de signature fixe, il faut désinstaller une dernière fois.
+
+**Compilation** : le workflow GitHub Actions `Arcfall APK` compile l'application à chaque
 push qui touche le jeu ou `android/`. Sur la branche `main`, il publie `arcfall.apk` dans la release
-**arcfall-apk** du dépôt : téléchargez-le sur le téléphone, ouvrez-le et autorisez
-l'installation depuis cette source. Sur les autres branches, l'APK est dans l'onglet
+**arcfall-apk** du dépôt. Sur les autres branches, l'APK est dans l'onglet
 *Actions* → exécution → artefact `arcfall-apk`.
 
 En local : `cd android && ./gradlew assembleDebug` (Android SDK requis), ou ouvrez
@@ -119,10 +140,25 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
 - **Confort moderne** : barre de vie plutôt que mort en un coup, balises de sauvegarde qui
   soignent, « coyote time » et saut mémorisé, hauteur de saut variable, continues illimités,
   progression et record sauvegardés, bilan de fin de secteur avec bonus de temps et de secrets.
-- **Rendu** : 400×225 pixels mis à l'échelle, halo lumineux additif, parallaxe sur trois plans,
+- **Rendu** : 400×225 pixels mis à l'échelle, halo lumineux additif, six plans de profondeur,
   particules, tremblements d'écran, arrêt sur image aux impacts, HUD net en haute résolution.
 - **Musique** : morceaux originaux (un thème et un thème de boss par secteur, victoire)
   joués par un petit séquenceur Web Audio, et des bruitages synthétisés.
+
+## Décors, lumière et boss en 2,5D
+
+![Le secteur 1](docs/secteur1.jpg)
+
+![Les secteurs 2 à 4 et leurs boss](docs/secteurs2-4.jpg)
+
+- **Décors** : chaque secteur a ses matières, ses accessoires et ses plans de profondeur : jungle en ruine, montagnes sous une aurore, usines et volcans, mégapole néon.
+- **Lumière** : lampes, cristaux, lave, tirs et explosions éclairent le décor, avec ombres portées et reflets sur l'eau et la glace. Elle s'allège toute seule sur un appareil lent.
+- **Boss géants**, chacun avec ses parties destructibles. Leur point faible subit tous les dégâts quand il s'ouvre, et leurs grosses attaques sont annoncées :
+  - **Gardien Hexacœur** : deux poings articulés, balayage et rayon ;
+  - **Sentinelle Cryo** : un serpent de glace qui plonge sous le sol et jaillit sous vos pieds, quatre cristaux dorsaux ;
+  - **Colosse de la Forge** : un haut-fourneau qui marche, saute, crache des flammes et vous aspire, deux cheminées-mortiers ;
+  - **Cœur du Nexus** : un œil qui se téléporte, croix de rayons et colonnes d'énergie, quatre nœuds en orbite.
+- **Pour tous les secteurs** : ennemis redessinés, musiques plus longues, mini-carte, options (volumes, lumière, boutons tactiles déplaçables) et aide progressive : jusqu'à 40 % de dégâts en moins après plusieurs échecs.
 
 ## Comment c'est fait
 
@@ -144,7 +180,7 @@ tuiles), `god()`, `route`, `menu` et `tile(x, y)`.
 
 - D'autres secteurs (cité engloutie, niveau en vaisseau à défilement).
 - Un éditeur de niveau qui exporte la liste des sections du kit.
-- D'autres réglages (touches, volume) et des tableaux de scores en ligne.
+- Le choix des touches et des tableaux de scores en ligne.
 
 ## Publication
 
@@ -156,23 +192,8 @@ tuiles), `god()`, `route`, `menu` et `tile(x, y)`.
   de l'écran titre. Au lancement, l'application Android compare le sien à celui de la release
   (API GitHub) et propose la mise à jour s'il y en a une. Hors ligne, rien ne change.
 
-L'image de ce README (`docs/apercu.jpg`) est une simple capture d'écran : elle ne fait pas
+Les images de ce README (dossier `docs/`) sont de simples captures d'écran : elles ne font pas
 partie du jeu.
-
-## Décors, lumière et boss en 2,5D
-
-![Le secteur 1](docs/secteur1.jpg)
-
-![Les secteurs 2 à 4 et leurs boss](docs/secteurs2-4.jpg)
-
-- **Décors** : chaque secteur a ses matières, ses accessoires et ses plans de profondeur : jungle en ruine, montagnes sous une aurore, usines et volcans, mégapole néon.
-- **Lumière** : lampes, cristaux, lave, tirs et explosions éclairent le décor, avec ombres portées et reflets sur l'eau et la glace. Elle s'allège toute seule sur un appareil lent.
-- **Boss géants**, chacun avec ses parties destructibles. Leur point faible subit tous les dégâts quand il s'ouvre, et leurs grosses attaques sont annoncées :
-  - **Gardien Hexacœur** : deux poings articulés, balayage et rayon ;
-  - **Sentinelle Cryo** : un serpent de glace qui plonge sous le sol et jaillit sous vos pieds, quatre cristaux dorsaux ;
-  - **Colosse de la Forge** : un haut-fourneau qui marche, saute, crache des flammes et vous aspire, deux cheminées-mortiers ;
-  - **Cœur du Nexus** : un œil qui se téléporte, croix de rayons et colonnes d'énergie, quatre nœuds en orbite.
-- **Pour tous les secteurs** : ennemis redessinés, musiques plus longues, mini-carte, options (volumes, lumière, boutons tactiles déplaçables) et aide progressive : jusqu'à 40 % de dégâts en moins après plusieurs échecs.
 
 ## Historique
 
@@ -187,3 +208,7 @@ partie du jeu.
   dans le secteur 1, puis dans les quatre ; options, mini-carte et aide progressive.
   Les balises de sauvegarde, qui disparaissaient au lancement, fonctionnent, et la partie en
   cours est enregistrée à chaque balise.
+- **Combat repris dans l'arène** : après une mort contre un boss, on réapparaît face à lui,
+  et non plus à la balise située hors de l'arène fermée.
+- **Mises à jour sans désinstaller** : clé de signature fixe pour l'APK, losanges tactiles pour
+  choisir le secteur, puis (1.22) numéro de version affiché et mise à jour signalée sur Android.
