@@ -46,7 +46,7 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 
 - **Écran titre** : *Continuer* (s'il y a une partie enregistrée), *Jouer* ou *Nouveau*,
   *Difficulté* (Facile, Normal, Difficile), *Atelier et médailles*, *Défis*, *Commandes*, *Options*,
-  *Quitter*. Les quatre
+  *Quitter*. Les
   losanges représentent les secteurs : toucher un losange plein (secteur débloqué) le
   sélectionne. Battre un boss débloque le secteur suivant.
 - **Défis**, sans effet sur la partie enregistrée, avec des éclats à gagner :
@@ -86,7 +86,7 @@ et fin de secteur) les échange contre des améliorations permanentes :
 | Aimant | 40 | attire les éclats proches |
 | Soute | 50 | une vie et une nova de plus en début de partie |
 
-Chaque secteur propose **quatre médailles** : *Temps* (6:30, 6:00, 6:30 et 7:00), *Éclats* (autant
+Chaque secteur propose **quatre médailles** : *Temps* (6:30, 6:00, 6:30, 7:00 et 7:30), *Éclats* (autant
 que le secteur en contient), *Secrets* et *Sans mourir*. Une nouvelle médaille rapporte 15 éclats, et
 elles débloquent des couleurs d'armure : Givre (3), Forge (6), Nexus (10) et Or (14).
 
@@ -137,7 +137,7 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
 
 ## Contenu
 
-- **Quatre secteurs**, chacun avec son décor, sa musique, ses pièges et son boss :
+- **Cinq secteurs**, chacun avec son décor, sa musique, ses pièges et son boss :
 
   | Secteur | Particularités | Boss |
   |---|---|---|
@@ -145,12 +145,13 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
   | 2. Les Cavernes de Givre | sol gelé qui glisse, stalactites qui tombent | Sentinelle Cryo (serpent de glace) |
   | 3. La Forge Abyssale | fosses de lave, bombardiers, portes à détruire au tir | Colosse de la Forge (haut-fourneau marcheur) |
   | 4. La Citadelle du Nexus | tout à la fois, ennemis plus résistants | Cœur du Nexus (œil géant et ses nœuds) |
+  | 5. La Cité engloutie | bassins où l'on nage, passages sous l'eau, méduses électriques | Reine abyssale (méduse géante qui inonde l'arène) |
 
   Le score, les vies et les armes passent d'un secteur à l'autre. Chaque secteur terminé est
   débloqué dans le menu ; en commençant directement à un secteur avancé, on reçoit un
   équipement adapté. Les ennemis gagnent 25 % de résistance par secteur.
 - **Un mini-boss à mi-parcours** de chaque secteur (Bélier blindé, Spectre de Givre, Marteleur,
-  Chasseur du Nexus), dans une salle qui se referme ; la seconde moitié du secteur s'ouvre
+  Chasseur du Nexus, Crabe cuirassé), dans une salle qui se referme ; la seconde moitié du secteur s'ouvre
   ensuite.
 - **Des chemins secondaires** : passerelles à plusieurs étages, galeries souterraines (Bas + Saut
   sur la trappe), corniches accessibles en **double saut** et abris derrière un champ de force que
@@ -165,7 +166,7 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
 - **Gyro** : boule plus rapide qui passe dans les tunnels d'une tuile, pose des mines,
   et encaisse moitié moins de dégâts. Jauge d'énergie qui se recharge.
 - **6 types d'ennemis** (rampant, drone, tourelle, sauteur, stalactite, bombardier) et
-  **4 boss en deux phases** : salves visées, anneaux de projectiles, drones, écrasement au sol
+  **5 boss en deux phases** : salves visées, anneaux de projectiles, drones, écrasement au sol
   avec ondes de choc, pluie de glace, éventails de tirs.
 - **Éclats** à ramasser dans chaque secteur (50 = une vie), **salles secrètes** (murs
   friables, plateformes cachées, tunnel gyro), capsules de soin, nova et vie.
@@ -198,7 +199,8 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
   - **Gardien Hexacœur** : deux poings articulés, balayage et rayon ;
   - **Sentinelle Cryo** : un serpent de glace qui plonge sous le sol et jaillit sous vos pieds, quatre cristaux dorsaux ;
   - **Colosse de la Forge** : un haut-fourneau qui marche, saute, crache des flammes et vous aspire, deux cheminées-mortiers ;
-  - **Cœur du Nexus** : un œil qui se téléporte, croix de rayons et colonnes d'énergie, quatre nœuds en orbite.
+  - **Cœur du Nexus** : un œil qui se téléporte, croix de rayons et colonnes d'énergie, quatre nœuds en orbite ;
+  - **Reine abyssale** : une méduse géante aux quatre tentacules, éclairs et bulles, qui fait monter l'eau avant de l'électrifier.
 - **Pour tous les secteurs** : ennemis redessinés, musiques plus longues, mini-carte, options (volumes, lumière, boutons tactiles déplaçables) et aide progressive : jusqu'à 40 % de dégâts en moins après plusieurs échecs.
 
 ## Comment c'est fait
@@ -219,7 +221,7 @@ tuiles), `god()`, `route`, `menu` et `tile(x, y)`.
 
 ## Pistes pour la suite
 
-- D'autres secteurs (cité engloutie, niveau en vaisseau à défilement).
+- D'autres secteurs (niveau en vaisseau à défilement).
 - Un éditeur de niveau qui exporte la liste des sections du kit.
 - Le choix des touches et des tableaux de scores en ligne.
 
@@ -259,3 +261,5 @@ partie du jeu.
   trois nouveaux ennemis et une quatrième arme, le Traqueur.
 - **Héros en haute définition** (1.40) : armure détaillée, éclairée par le décor.
 - **Défis** : défi du jour, survie et enchaînement des boss, avec leurs records.
+- **La Cité engloutie** : cinquième secteur, avec la nage, les méduses, le Crabe cuirassé et la
+  Reine abyssale. Il s'ouvre tout de suite à ceux qui avaient déjà vaincu le Cœur du Nexus.
