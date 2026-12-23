@@ -52,8 +52,8 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 ### Menus
 
 - **Écran titre** : *Continuer* (s'il y a une partie enregistrée), *Jouer* ou *Nouveau*,
-  *Difficulté* (Facile, Normal, Difficile), *Atelier et médailles*, *Défis*, *Commandes*, *Options*,
-  *Quitter*.
+  *Difficulté* (Facile, Normal, Difficile, puis les mêmes en *partie +*), *Atelier et médailles*, *Défis*,
+  *Collection*, *Options* (qui contient les commandes), *Quitter*.
   Les losanges représentent les secteurs : toucher un losange plein (secteur débloqué) le
   sélectionne. Battre un boss débloque le secteur suivant.
 - **Défis**, sans effet sur la partie enregistrée, avec des éclats à gagner :
@@ -61,7 +61,9 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
     (une seule arme, dégâts doublés, une seule vie…) et le même équipement quel que soit l'atelier ;
   - *Survie* : des vagues de plus en plus fortes dans l'arène choisie (secteurs 1 à 5), un mini-boss
     toutes les cinq ;
-  - *Enchaînement des boss* : les six boss contre la montre, dès le secteur 4 débloqué.
+  - *Enchaînement des boss* : les six boss contre la montre, dès le secteur 4 débloqué ;
+  - *Partager mon résultat*, sur le bilan, ouvre le partage du téléphone (ou copie le texte).
+- **Collection** : succès, archives, récits à revoir et, dans l'application, classements mondiaux.
 - **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Options*,
   *Menu principal*, *Quitter le jeu*.
 - **Options** : volume de la musique et des effets, qualité de la lumière et des reflets, visée
@@ -92,22 +94,45 @@ et fin de secteur) les échange contre des améliorations permanentes :
 | Dash | 60 | ruée horizontale qui traverse ennemis et tirs |
 | Arc long | 40, 80 | arc électrique plus long |
 | Aimant | 40 | attire les éclats proches |
+| Canon | 120, 200, 300 | +8 % de dégâts par niveau, toutes armes |
 | Soute | 50 | une vie et une nova de plus en début de partie |
 
 Chaque secteur propose **quatre médailles** : *Temps* (6:30, 6:00, 6:30, 7:00, 7:30 et 4:30), *Éclats* (autant
 que le secteur en contient), *Secrets* et *Sans mourir*. Une nouvelle médaille rapporte 15 éclats, et
-elles débloquent des couleurs d'armure : Givre (3), Forge (6), Nexus (10) et Or (14).
+elles débloquent des couleurs d'armure : Givre (3), Forge (6), Nexus (10), Or (14) et Jade (20). Éclipse et Spectre se gagnent en terminant l'aventure, puis la partie +1.
 
 **Visée assistée** : la direction choisie glisse vers la cible visible la plus proche de l'axe,
 marquée par un cadre doré. Elle est légère par défaut sur écran tactile, désactivée ailleurs, et
 n'agit ni à la souris ni au stick droit. Le **tir automatique** (en option) tire dès qu'une cible est
-dans l'axe.
+dans l'axe, avec une portée plus courte, un temps de réaction et 35 % de dégâts en moins : maintenir TIR rend toute la puissance.
+
+## Partie +, histoire et collection
+
+![Introduction, dialogue, salves des boss en partie + et archives](docs/partie-plus.jpg)
+
+- **Partie +** : terminer l'aventure ouvre la partie +1, terminer celle-ci ouvre la +2, et ainsi de suite jusqu'à +5.
+  On garde l'atelier et les médailles. Chaque tour rend les ennemis plus résistants, plus rapides et plus
+  puissants, et ajoute une règle qui se cumule :
+
+  | Tour | Nouvelle règle |
+  |---|---|
+  | +1 | ennemis d'élite (halo rose, deux fois plus résistants) et salve en couronne pour tous les boss |
+  | +2 | les élites explosent en salve quand ils meurent |
+  | +3 | les capsules de soin rendent moins de vie |
+  | +4 | les boss doublent leur salve |
+  | +5 | les boss sont enragés dès le début |
+
+- **Histoire** : une introduction, un court dialogue avant chaque boss (la première fois) et une fin, que l'on peut passer.
+- **24 archives**, une par zone secrète : elles racontent ce qui est arrivé aux colons. Les réunir toutes change la fin.
+- **24 succès**, qui rapportent 10 éclats chacun.
+- **Classements mondiaux** (Google Play Jeux) : le jeu est prêt, l'activation est décrite dans
+  [store/PLAY_JEUX.md](store/PLAY_JEUX.md).
 
 ## Android
 
 Le dossier `android/` contient l'application Android (Kotlin). Le jeu y est embarqué
 tel quel : ce sont les mêmes `index.html` + `game.js`, copié dans l'APK à la compilation et servi
-en local, donc il tourne **hors ligne** (Internet ne sert qu'à signaler une mise à jour).
+en local, donc il tourne **hors ligne** (Internet ne sert qu'aux mises à jour et aux classements).
 
 - plein écran immersif en paysage, écran maintenu allumé ;
 - commandes tactiles : stick virtuel sur la moitié gauche, boutons SAUT, TIR, ARC, GYRO,
@@ -133,7 +158,10 @@ push qui touche le jeu ou `android/`. Sur la branche `main`, il publie `arcfall.
 **arcfall-apk** du dépôt. Sur les autres branches, l'APK est dans l'onglet
 *Actions* → exécution → artefact `arcfall-apk`.
 
-En local : `cd android && ./gradlew assembleDebug` (Android SDK requis), ou ouvrez
+Il existe deux éditions du même jeu : `direct`, l'APK des releases, et `store`, destinée à Google Play, qui ne
+signale pas elle-même les mises à jour. La release contient aussi `arcfall-play-store.aab`, à importer dans la Play Console.
+
+En local : `cd android && ./gradlew assembleDirectDebug` (Android SDK requis), ou ouvrez
 `android/` dans Android Studio. Sans clé fixe, l'APK « release »
 est signé avec la clé de debug.
 
@@ -238,13 +266,13 @@ tuiles), `god()`, `mode(défi)`, `route`, `menu` et `tile(x, y)`.
 ## Pistes pour la suite
 
 - Un éditeur de niveau qui exporte la liste des sections du kit.
-- Le choix des touches et des tableaux de scores en ligne.
+- Le choix des touches.
 
 ## Publication
 
 - `Web (GitHub Pages)` publie la version navigateur à chaque modification de `index.html`
   ou `game.js` sur `main`.
-- `Arcfall APK` recompile l'application et remplace `arcfall.apk` dans la release
+- `Arcfall APK` recompile l'application et remplace `arcfall.apk` et `arcfall-play-store.aab` dans la release
   **arcfall-apk** à chaque modification du jeu ou de `android/` sur `main`.
 - **Numéro de version** : `1.<nombre de commits>`, calculé par les deux workflows et affiché en bas
   de l'écran titre. Au lancement, l'application Android compare le sien à celui de la release
@@ -279,3 +307,5 @@ partie du jeu.
 - **La Cité engloutie** (1.44) : cinquième secteur, avec la nage, les méduses, le Crabe cuirassé et la
   Reine abyssale. Il s'ouvre tout de suite à ceux qui avaient déjà vaincu le Cœur du Nexus.
 - **L'Orbite brisée** (1.46) : sixième et dernier secteur, aux commandes d'un vaisseau, et le Léviathan.
+- **Partie + et histoire** : cinq tours supplémentaires, récits et dialogues, archives, succès, partage des
+  défis, tir automatique moins puissant et classements mondiaux prêts à être activés.

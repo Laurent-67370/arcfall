@@ -245,6 +245,7 @@ window.__nativeBack = () => {
   if (state === 'play') { state = 'pause'; AU.arc(false); }
   else if (state === 'pause') resume();
   else if (state === 'btns') state = 'opt';
+  else if (story) endStory();
   else if (isSub()) closeHelp();
   else if (state === 'title') quitGame();
   else goTitle();
@@ -1346,11 +1347,13 @@ const DIFFS = [
   { name: 'DIFFICILE', dmg: 1.4, lives: 2 },
 ];
 const save = { unlocked: 0, diff: 1, mus: 7, sfx: 8, q: 0, assist: 1, map: 1, tuto: 1, tut: 0, bs: 1, ba: 1, btn: {}, run: null,
-  bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0, rush: [], surv: [], day: {} }; // atelier, médailles, armure, visée assistée, tir automatique
+  bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0, rush: [], surv: [], day: {},
+  cyc: 0, ngMax: 0, ngEnd: 0, ngu: [], seen: 0, talk: 0, arch: [], ach: {}, kills: 0 }; // partie +, récits vus, archives, succès
+const ARCH_N = [6, 4, 4, 4, 4, 2]; // zones secrètes par secteur // atelier, médailles, armure, visée assistée, tir automatique
 try { Object.assign(save, JSON.parse(localStorage.getItem('arcfall.save') || '{}')); } catch (e) { /* sauvegarde illisible : on repart de zéro */ }
 if (Array.isArray(save.med)) save.med.forEach((v, i) => { if (v) save.unlocked = Math.max(save.unlocked | 0, i + 1); }); // un secteur ajouté s'ouvre à qui avait fini le précédent
 save.unlocked = clamp(save.unlocked | 0, 0, LEVELS.length - 1); save.diff = clamp(save.diff | 0, 0, DIFFS.length - 1);
-for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1]]) save[k] = clamp(save[k] | 0, 0, n);
+for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1], ['ngMax', 5], ['ngEnd', 5], ['cyc', 5], ['seen', 15], ['talk', 65535], ['kills', 1e9]]) save[k] = clamp(save[k] | 0, 0, n);
 if (!save.btn || typeof save.btn !== 'object') save.btn = {};
 for (const k of ['rush', 'surv']) save[k] = DIFFS.map((d, i) => Array.isArray(save[k]) && save[k][i] > 0 ? +save[k][i] : 0); // records des défis, par difficulté
 if (save.rushN !== LEVELS.length) { save.rush = [0, 0, 0]; save.rushN = LEVELS.length; } // un boss de plus : nouveaux records
@@ -1362,6 +1365,7 @@ const UPS = [
   { k: 'dash', name: 'DASH', cost: [60], d: 'Ruée éclair : traverse ennemis, tirs et champs de force', key: 1 },
   { k: 'arc', name: 'ARC LONG', cost: [40, 80], d: 'L\'arc électrique porte plus loin' },
   { k: 'mag', name: 'AIMANT', cost: [40], d: 'Attire les éclats proches' },
+  { k: 'pow', name: 'CANON', cost: [120, 200, 300], d: '+8 % de dégâts par niveau, toutes armes' },
   { k: 'kit', name: 'SOUTE', cost: [50], d: 'Une vie et une nova de plus en début de partie' },
 ];
 const SKINS = [ // couleurs d'armure : nombre de médailles nécessaires et teintes remplacées
@@ -1370,17 +1374,24 @@ const SKINS = [ // couleurs d'armure : nombre de médailles nécessaires et tein
   { name: 'FORGE', need: 6, pal: { d: '#4a1c18', m: '#a8443a', l: '#ffb08a', g: '#7a2e2a', o: '#ffb43d', y: '#fff2b0' } },
   { name: 'NEXUS', need: 10, pal: { d: '#33205e', m: '#7a55c8', l: '#e2ccff', g: '#54399a', o: '#ff4fd8', y: '#ffb0f0', c: '#a6ff4f', b: '#3a7a1a' } },
   { name: 'OR', need: 14, pal: { d: '#6a4712', m: '#c8942e', l: '#fff0b0', g: '#94691c', o: '#ffffff', y: '#fff6d8' } },
+  { name: 'JADE', need: 20, pal: { d: '#12402e', m: '#3fae7e', l: '#d6ffe6', g: '#2a7a58', o: '#a6ff4f', y: '#f0ffc0' } },
+  { name: 'ÉCLIPSE', need: 0, ng: 1, pal: { d: '#12101c', m: '#4a4660', l: '#a8a2c8', g: '#2c2a3e', o: '#ff3d6a', y: '#ffb0c0', c: '#ff6a8a', b: '#6a1a34' } },
+  { name: 'SPECTRE', need: 0, ng: 2, pal: { d: '#3a5a6a', m: '#b8e8f0', l: '#ffffff', g: '#7ab4c4', o: '#c07bff', y: '#ecd8ff', c: '#ff9af0', b: '#6a2a7a' } },
 ];
 const MEDALS = [{ n: 'TEMPS' }, { n: 'ÉCLATS', i: '◆' }, { n: 'SECRETS', i: '✦' }, { n: 'SANS MOURIR' }], PAR = [390, 360, 390, 420, 450, 270], MEDAL_PAY = 15;
 if (!save.up || typeof save.up !== 'object') save.up = {};
 for (const u of UPS) save.up[u.k] = clamp(save.up[u.k] | 0, 0, u.cost.length);
 save.med = LEVELS.map((l, i) => (Array.isArray(save.med) ? save.med[i] | 0 : 0) & 15);
+if (save.med[LEVELS.length - 1]) save.ngMax = Math.max(1, save.ngMax); save.cyc = Math.min(save.cyc, save.ngMax);
+save.ngu = [0, 1, 2, 3, 4].map(i => Array.isArray(save.ngu) ? clamp(save.ngu[i] | 0, 0, LEVELS.length - 1) : 0);
+save.arch = LEVELS.map((l, i) => { const all = (1 << ARCH_N[i]) - 1; return save.med[i] & 4 ? all : (Array.isArray(save.arch) ? save.arch[i] | 0 : 0) & all; }); // médaille Secrets déjà gagnée : archives acquises
+if (!save.ach || typeof save.ach !== 'object') save.ach = {};
 save.bank = save.bank < 0 || !(save.bank >= 0) ? save.unlocked * 30 : save.bank | 0; // ancienne sauvegarde : prime pour les secteurs déjà libérés
 const up = k => mode === 'daily' ? DAY_UP[k] | 0 : save.up[k], bits = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3 & 1), medals = () => save.med.reduce((a, v) => a + bits(v), 0);
-save.skin = clamp(save.skin | 0, 0, SKINS.length - 1); if (SKINS[save.skin].need > medals()) save.skin = 0;
+save.skin = clamp(save.skin | 0, 0, SKINS.length - 1); const skinOk = k => k.need <= medals() && save.ngMax >= (k.ng || 0); if (!skinOk(SKINS[save.skin])) save.skin = 0;
 let deaths = 0, runLive = false; // morts dans le secteur ; la partie enregistrée est-elle celle qu'on joue ?
 const maxHp = () => 100 + 20 * up('hp');
-selSector = save.unlocked;
+selSector = save.cyc ? save.ngu[save.cyc - 1] : save.unlocked;
 function writeSave() { try { localStorage.setItem('arcfall.save', JSON.stringify(save)); } catch (e) { /* stockage indisponible */ } }
 
 const WEAPONS = {
@@ -1393,13 +1404,13 @@ const WLIST = ['spread', 'laser', 'bounce', 'homing'];
 
 // nouvelle partie : à partir du secteur 1, ou d'un secteur déjà débloqué avec un équipement adapté
 function startGame(sec) {
-  mode = null;
+  mode = null; cyc = save.cyc; const eq = cyc ? Math.max(3, sec) : sec; // en partie +, on garde un arsenal
   score = 0; runTime = 0;
   P = makePlayer(0, 0);
   P.lives = DIFFS[save.diff].lives + up('kit'); runLive = false;
-  if (sec > 0) { P.wl.spread = Math.min(3, 1 + sec); if (sec >= 2) P.wl.laser = 1; if (sec >= 3) P.wl.bounce = P.wl.homing = 1; P.novas = Math.min(5, 2 + sec); }
+  if (eq > 0) { P.wl.spread = Math.min(3, 1 + eq); if (eq >= 2) P.wl.laser = 1; if (eq >= 3) P.wl.bounce = P.wl.homing = 1; P.novas = Math.min(5, 2 + eq); }
   P.novas = Math.min(5, P.novas + up('kit'));
-  startSector(sec);
+  startSector(sec); if (cyc) showBanner(`PARTIE +${cyc} — SECTEUR ${sec + 1}`, 4, CYC[cyc - 1]);
   state = 'play';
 }
 function startSector(sec, lv = LEVELS[sec]) {
@@ -1410,10 +1421,10 @@ function startSector(sec, lv = LEVELS[sec]) {
   ents = []; pbul = []; ebul = []; parts = []; pops = []; mines = [];
   boss = null; bossLocked = false; banner = null; flash = 0; shake = 0; hitstop = 0; time = 0; shards = 0; secretsFound = 0; novaFx = 0; winT = 0;
   shardsTotal = 0;
-  const mul = 1 + 0.25 * sec; // ennemis plus résistants secteur après secteur
+  const mul = (1 + 0.25 * sec) * (1 + 0.3 * ng()); // ennemis plus résistants secteur après secteur
   for (const [id, s] of SPAWNS.entries()) {
     const e = makeEnt(s.type, s.tx, s.ty, s); if (!e) continue; e.id = id;
-    if (isEnemy(e)) e.hp = Math.ceil(e.hp * mul);
+    if (isEnemy(e)) { e.hp = Math.ceil(e.hp * mul); makeElite(e, id); }
     ents.push(e);
     if (s.type === 'shard') shardsTotal++;
   }
@@ -1432,20 +1443,20 @@ function saveRun(ck) {
   if (mode) return; // les défis ne touchent pas à la partie enregistrée
   const once = id => ['shard', 'pod'].includes(SPAWNS[id].type), left = new Set(ents.map(e => e.id));
   runLive = true;
-  save.run = { sec: sector, ck, score, ...equip(), deaths, time, runTime, shards, mini: !!ROOM && ROOM.st === 'done', snap: sectorSnap, on: ents.filter(e => e.type === 'check' && e.on).map(e => e.ck),
+  save.run = { cyc, sec: sector, ck, score, ...equip(), deaths, time, runTime, shards, mini: !!ROOM && ROOM.st === 'done', snap: sectorSnap, on: ents.filter(e => e.type === 'check' && e.on).map(e => e.ck),
     gone: SPAWNS.map((_, i) => i).filter(i => once(i) && !left.has(i)), found: SECRETS.map((q, i) => q.found ? i : -1).filter(i => i >= 0) };
   writeSave();
 }
 const hasRun = () => { const r = save.run; return !!r && LEVELS[r.sec] !== undefined && typeof r.score === 'number' && !!r.wl; };
 function loadRun() {
-  mode = null;
+  mode = null; cyc = clamp(save.run.cyc | 0, 0, CYC_MAX);
   const r = save.run; score = r.score; runTime = r.runTime || 0;
   P = makePlayer(0, 0); Object.assign(P, { lives: Math.max(r.lives, DIFFS[save.diff].lives), wl: { homing: 0, ...r.wl }, weapon: r.weapon, novas: r.novas });
   startSector(r.sec); state = 'play'; runLive = true;
   if (!(r.ck >= 0)) return;
   const gone = new Set(r.gone), c = ents.find(e => e.type === 'check' && e.ck === r.ck); if (!c) return;
   if (r.mini) roomOpen(); ents = ents.filter(e => !gone.has(e.id) && !(r.mini && e.type === 'mini')); for (const e of ents) if (e.type === 'check') e.on = r.on.includes(e.ck);
-  for (const i of r.found) if (SECRETS[i]) { SECRETS[i].found = true; secretsFound++; }
+  for (const i of r.found) if (SECRETS[i]) { SECRETS[i].found = true; secretsFound++; save.arch[sector] |= 1 << i; }
   time = r.time; shards = r.shards; deaths = r.deaths | 0; sectorSnap = r.snap || sectorSnap;
   checkpoint = { x: c.x, y: c.y + c.h - 22 }; P.x = checkpoint.x; P.y = checkpoint.y; snapCam();
 }
@@ -1461,27 +1472,28 @@ function continueRun() {
   state = 'play'; respawn(); Music.play(bossLocked ? LV.bossSong : LV.song);
 }
 function resume() { state = 'play'; }
-function openHelp(from) { helpFrom = from; state = 'help'; }
+let helpVia = ''; // commandes ouvertes depuis les options
+function openHelp(from) { if (from === 'opt') helpVia = 'opt'; else { helpVia = ''; helpFrom = from; } state = 'help'; }
 function openOpts(from) { helpFrom = from; state = 'opt'; }
 function openShop(from) { helpFrom = from; state = 'shop'; }
 function closeHelp() { // retour à l'écran d'où l'on vient, sur la ligne qui a ouvert celui-ci
-  const from = state; state = from === 'medals' ? 'shop' : helpFrom; menuOf = state;
-  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS' }[from];
+  const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
+  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES' }[from];
   menuSel = m ? Math.max(0, m.items.findIndex(i => i.label.startsWith(k))) : 0;
 }
-const isSub = () => ['modes', 'help', 'opt', 'btns', 'shop', 'medals'].includes(state);
+const isSub = () => ['modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch'].includes(state);
 const upCost = u => u.cost[up(u.k)], canBuy = () => UPS.some(u => upCost(u) <= save.bank);
 function buyUp(u) {
   const c = upCost(u); if (c === undefined || c > save.bank) { AU.sfx.hurt(); return; }
-  save.bank -= c; save.up[u.k]++; writeSave(); AU.sfx.power(); if (P) P.maxhp = maxHp();
+  save.bank -= c; save.up[u.k]++; writeSave(); AU.sfx.power(); checkAch(); if (P) P.maxhp = maxHp();
 }
 function skinAdj(d) { // parcourt les armures débloquées
-  do save.skin = (save.skin + d + SKINS.length) % SKINS.length; while (SKINS[save.skin].need > medals());
+  do save.skin = (save.skin + d + SKINS.length) % SKINS.length; while (!skinOk(SKINS[save.skin]));
   applySkin(); writeSave();
 }
 function shopDef() {
-  return { y: 56, items: [...UPS.map(u => { const n = up(u.k), c = upCost(u); return { u, two: true, gold: c <= save.bank, act: () => buyUp(u), label: `${u.name} ${'■'.repeat(n)}${'□'.repeat(u.cost.length - n)}  ${c === undefined ? 'ACQUIS' : `◆ ${c}`}` }; }),
-    { label: `ARMURE : ${SKINS[save.skin].name}`, act: () => skinAdj(1), adj: skinAdj, d: (k => k ? `Prochaine couleur : ${k.name}, à ${k.need} médailles` : 'Toutes les couleurs sont débloquées')(SKINS.find(k => k.need > medals())) },
+  return { y: 55, gap: 12.6, items: [...UPS.map(u => { const n = up(u.k), c = upCost(u); return { u, two: true, gold: c <= save.bank, act: () => buyUp(u), label: `${u.name} ${'■'.repeat(n)}${'□'.repeat(u.cost.length - n)}  ${c === undefined ? 'ACQUIS' : `◆ ${c}`}` }; }),
+    { label: `ARMURE : ${SKINS[save.skin].name}`, act: () => skinAdj(1), adj: skinAdj, d: (k => k ? `Prochaine couleur : ${k.name}, ${k.ng ? (k.ng > 1 ? 'en terminant la partie +1' : 'en terminant l\'aventure') : `à ${k.need} médailles`}` : 'Toutes les couleurs sont débloquées')(SKINS.find(k => !skinOk(k))) },
     { label: `MÉDAILLES ${medals()} / ${LEVELS.length * 4}`, act: () => { state = 'medals'; }, d: `Quatre défis par secteur · chaque nouvelle médaille rapporte ◆ ${MEDAL_PAY}` },
     { label: 'RETOUR', act: closeHelp }] };
 }
@@ -1490,7 +1502,7 @@ const VERSION = (document.querySelector('meta[name=version]') || {}).content || 
 const buildOf = v => +((/\b1\.(\d+)/.exec(v || '') || [])[1] || 0);
 let newVersion = '', lastCheck = -Infinity;
 async function checkUpdate() {
-  if (!NATIVE || !NATIVE.update || !buildOf(VERSION) || performance.now() - lastCheck < 3.6e6) return;
+  if (!NATIVE || !NATIVE.update || nativeCall('store') || !buildOf(VERSION) || performance.now() - lastCheck < 3.6e6) return;
   lastCheck = performance.now();
   try {
     const r = await fetch('https://api.github.com/repos/Laurent-67370/arcfall/releases/tags/arcfall-apk', { cache: 'no-store' });
@@ -1500,9 +1512,9 @@ async function checkUpdate() {
 }
 function goTitle() {
   mode = null;
-  checkUpdate();
+  checkUpdate(); checkAch();
   state = 'title'; stateT = 0; AU.arc(false);
-  selSector = Math.min(selSector, save.unlocked); applyTheme(LEVELS[selSector].theme);
+  selSector = Math.min(selSector, unl()); applyTheme(LEVELS[selSector].theme);
   Music.play('title');
 }
 function quitGame() {
@@ -1514,16 +1526,20 @@ function sectorClear() {
   if (mode === 'rush' && ++rushN < LEVELS.length) { runTime += time; rushNext(); return; }
   if (mode) { modeEnd(true); return; }
   const last = sector === LEVELS.length - 1;
-  const bonus = Math.max(0, Math.floor((900 - time) * 20)) + secretsFound * 3000 + (last ? Math.max(0, P.lives) * 2000 : 0);
+  const bonus = Math.max(0, Math.floor((900 - time) * 20)) + secretsFound * 3000 + cyc * 4000 + (last ? Math.max(0, P.lives) * 2000 : 0);
   score += bonus; P.bonus = bonus; P.record = false; runTime += time;
-  if (!last && save.unlocked < sector + 1) { save.unlocked = sector + 1; writeSave(); }
+  P.ngNew = 0;
+  if (!last) { if (save.unlocked < sector + 1) save.unlocked = sector + 1; if (cyc) save.ngu[cyc - 1] = Math.max(save.ngu[cyc - 1], sector + 1); }
+  else { if (cyc < CYC_MAX && save.ngMax < cyc + 1) save.ngMax = P.ngNew = cyc + 1; save.ngEnd = Math.max(save.ngEnd, cyc); }
   const got = (time <= PAR[sector] ? 1 : 0) | (shards >= shardsTotal ? 2 : 0) | (secretsFound >= SECRETS.length ? 4 : 0) | (deaths ? 0 : 8);
-  P.got = got; P.fresh = got & ~save.med[sector]; P.pay = bits(P.fresh) * MEDAL_PAY; P.skinNew = '';
+  P.got = got; P.fresh = got & ~save.med[sector]; P.pay = bits(P.fresh) * MEDAL_PAY + cyc * 10; P.skinNew = '';
   const had = medals(); save.med[sector] |= got; save.bank += P.pay;
-  for (const k of SKINS) if (k.need > had && k.need <= medals()) P.skinNew = k.name;
+  for (const k of SKINS) if (k.ng ? P.ngNew === k.ng : k.need > had && k.need <= medals()) P.skinNew = k.name;
   if (score > best) { best = score; localStorage.setItem('arcfall.best', best); P.record = true; }
-  save.run = last ? null : { sec: sector + 1, ck: -1, score, ...equip(), runTime }; runLive = false; writeSave();
+  save.run = last ? null : { cyc, sec: sector + 1, ck: -1, score, ...equip(), runTime }; runLive = false; writeSave();
+  submitScore(`adv${save.diff}`, score); if (save.diff === 2) ach('hard'); if (hits === hits0) ach('boss0'); checkAch();
   state = 'win'; stateT = 0; Music.play('win');
+  if (last) { const full = archN() >= ARCH_ALL; save.seen |= full ? 4 : 2; writeSave(); if (!noTalk) openStory(full ? 'truth' : 'end', () => { applyTheme(LV.theme); state = 'win'; stateT = 0; }); }
 }
 
 // ---------------------------------------------------------------- défis : boss en chaîne, survie, défi du jour
@@ -1606,7 +1622,8 @@ function modeEnd(ok) { // bilan, record et prime d'éclats
   if (mode === 'rush') { L.push(['Boss vaincus', `${rushN} / ${LEVELS.length}`], ['Temps', fmtTime(t)]); if (ok) { res.pay = 40; if (!save.rush[k] || t < save.rush[k]) { save.rush[k] = t; res.rec = true; } } else res.pay = rushN * 5; if (save.rush[k]) L.push(['Meilleur temps', fmtTime(save.rush[k])]); }
   else if (mode === 'surv') { const n = Math.max(0, wave.n - (wave.paid ? 0 : 1)); res.pay = n * 2; if (n > save.surv[k]) { save.surv[k] = n; res.rec = true; } L.push(['Vagues repoussées', n], ['Temps', fmtTime(t)], ['Meilleure série', save.surv[k]]); }
   else { const D = save.day; if (D.d !== day.id) Object.assign(D, { d: day.id, t: 0 }); if (ok) { if (!D.t) { res.pay = 30; D.n = (D.n | 0) + 1; } if (!D.t || t < D.t) { D.t = t; res.rec = true; } } L.push(['Épreuve', day.rule.n], ['Temps', fmtTime(t)]); if (D.t) L.push(['Meilleur temps du jour', fmtTime(D.t)]); L.push(['Défis réussis', D.n | 0]); }
-  L.push(['Score', score]); save.bank += res.pay; writeSave(); P.res = Object.assign(res, { L }); AU.arc(false); state = 'mend'; stateT = 0; Music.play(ok ? 'win' : null);
+  L.push(['Score', score]); save.bank += res.pay; writeSave(); P.res = Object.assign(res, { L }); AU.arc(false); state = 'mend'; stateT = 0; Music.play(ok ? 'win' : null); checkAch();
+  if (mode === 'daily') { if (ok && day.id === todayId()) submitScore('daily', t * 1000); } else if (k) { if (mode === 'surv') submitScore('surv', wave.n - (wave.paid ? 0 : 1)); else if (ok) submitScore('rush', t * 1000); } // ni en facile, ni pour un défi d'un autre jour
 }
 function renderModeEnd() {
   const r = P.res, ok = r.ok || (mode === 'surv' && r.rec); out.fillStyle = 'rgba(5,3,12,0.78)'; out.fillRect(OX, OY, W * S, H * S);
@@ -1631,19 +1648,202 @@ function drawModes() {
   if (it.d) { txt(it.d, W / 2, 164, 7, '#d9e3f0', 'center'); txt(it.e, W / 2, 178, 6.5, '#ffd36b', 'center'); }
 }
 
+// ---------------------------------------------------------------- partie + : l'aventure recommence, plus dure à chaque tour
+const CYC_MAX = 5, CYC = [
+  'Ennemis d\'élite, boss plus rapides et nouvelle attaque', 'Les élites explosent en salve quand ils meurent', 'Les capsules de soin rendent moins de vie',
+  'Les boss doublent leur nouvelle attaque', 'Les boss sont enragés dès le début'];
+let cyc = 0; // tour de la partie en cours
+const ng = () => mode ? 0 : cyc;
+const unl = () => save.cyc ? save.ngu[save.cyc - 1] : save.unlocked; // secteurs ouverts dans le tour choisi à l'écran titre
+const diffTxt = () => DIFFS[save.diff].name + (save.cyc ? ` · PARTIE +${save.cyc}` : '');
+function cycDiffAdj(d) { // une seule ligne de menu : les trois difficultés, puis les mêmes en partie +1, +2…
+  const n = (save.ngMax + 1) * DIFFS.length, i = (save.cyc * DIFFS.length + save.diff + d + n) % n, c0 = save.cyc;
+  save.cyc = Math.floor(i / DIFFS.length); save.diff = i % DIFFS.length; writeSave();
+  if (c0 !== save.cyc) { selSector = Math.min(save.cyc ? unl() : selSector, unl()); applyTheme(LEVELS[selSector].theme); }
+}
+const ELITES = ['crawler', 'drone', 'turret', 'hopper', 'bomber', 'shield', 'sniper', 'jelly', 'gunship'];
+function makeElite(e, id) { if (ng() && ELITES.includes(e.type) && rng(id * 977 + cyc * 131)() < 0.14 + 0.05 * cyc) { e.elite = true; e.hp *= 2; e.score *= 2; } }
+function eliteDead(e) { dropPickup(e.x + e.w / 2, e.y, 'shard'); if (ng() >= 2) ringShot(e.x + e.w / 2, e.y + e.h / 2, 6, 85, Math.random(), '#ff4fd8'); }
+function bossPlus(b, dt) { // salve en couronne, annoncée par un halo, qui s'ajoute aux attaques habituelles
+  if (!ng() || b.state === 'intro' || b.state === 'dying' || P.dead) return;
+  const x = b.x + 30, y = b.y + 22, t0 = b.ngT ?? 5; b.ngT = t0 - dt;
+  if (b.ngT < 0.9 && t0 >= 0.9) AU.sfx.warn();
+  if (b.ngT < 0.9) for (let i = 0; i < 2; i++) { const a = R(0, 6.28); part(x + Math.cos(a) * 46, y + Math.sin(a) * 46, -Math.cos(a) * 90, -Math.sin(a) * 90, 0.4, '#ff4fd8', 2, true); }
+  if (ng() >= 4 && b.ngT <= 0.35 && t0 > 0.35) ringShot(x, y, 10, 70, 0.3, '#ff4fd8');
+  if (b.ngT <= 0) { ringShot(x, y, 9 + ng(), 100, Math.random() * 6, '#ff4fd8'); b.ngT = b.phase === 2 ? 5.5 : 8; }
+}
+
+// ---------------------------------------------------------------- succès
+const ACH = [
+  { k: 's1', n: 'PREMIER GARDIEN', d: 'Libérer le secteur 1' }, { k: 's4', n: 'CŒUR BRISÉ', d: 'Libérer la Citadelle du Nexus' },
+  { k: 'end', n: 'ARCFALL LIBÉRÉ', d: 'Terminer l\'aventure' }, { k: 'hard', n: 'SANG-FROID', d: 'Libérer un secteur en Difficile' },
+  { k: 'alive', n: 'INCREVABLE', d: 'Libérer un secteur sans mourir' }, { k: 'fast', n: 'ÉCLAIR', d: 'Gagner une médaille Temps' },
+  { k: 'shards', n: 'GLANEUR', d: 'Gagner une médaille Éclats' }, { k: 'med12', n: 'MÉDAILLÉ', d: 'Réunir 12 médailles' },
+  { k: 'med24', n: 'COLLECTIONNEUR', d: 'Réunir les 24 médailles' }, { k: 'arch1', n: 'PREMIÈRE PAGE', d: 'Trouver une archive' },
+  { k: 'arch24', n: 'TOUTE LA VÉRITÉ', d: 'Trouver les 24 archives' }, { k: 'ng1', n: 'ENCORE !', d: 'Terminer la partie +1' },
+  { k: 'ng5', n: 'LÉGENDE', d: 'Terminer la partie +5' }, { k: 'surv10', n: 'REMPART', d: 'Survie : repousser 10 vagues' },
+  { k: 'surv20', n: 'FORTERESSE', d: 'Survie : repousser 20 vagues' }, { k: 'rush', n: 'SIX D\'UN COUP', d: 'Enchaîner les six boss' },
+  { k: 'day1', n: 'AU QUOTIDIEN', d: 'Réussir un défi du jour' }, { k: 'day7', n: 'HABITUÉ', d: 'Réussir 7 défis du jour' },
+  { k: 'shop', n: 'ARMURERIE', d: 'Acheter tout l\'atelier' }, { k: 'arms', n: 'ARSENAL', d: 'Avoir les 4 armes au niveau 3' },
+  { k: 'kills', n: 'EXTERMINATEUR', d: 'Détruire 1 000 ennemis' }, { k: 'nova', n: 'GRAND NETTOYAGE', d: '5 ennemis avec une seule nova' },
+  { k: 'mini0', n: 'DANSEUR', d: 'Mini-boss vaincu sans être touché' }, { k: 'boss0', n: 'INTOUCHABLE', d: 'Boss vaincu sans être touché' },
+];
+const ACH_PAY = 10, achN = () => ACH.filter(a => save.ach[a.k]).length;
+let toasts = [], hits = 0, hits0 = 0; // annonces à l'écran ; coups reçus, et leur nombre au début du combat
+function toast(text, sub = '') { toasts.push({ text, sub, t: 3.2 }); }
+function ach(k, quiet) {
+  if (save.ach[k]) return false; const a = ACH.find(q => q.k === k); save.ach[k] = 1; save.bank += ACH_PAY; writeSave();
+  if (!quiet) { toast(`SUCCÈS : ${a.n}`, `${a.d} · + ◆ ${ACH_PAY}`); AU.sfx.power(); } nativeCall('unlock', k); return true;
+}
+function checkAch(quiet) { // ceux qui se lisent dans la sauvegarde
+  const m = medals(), any = b => save.med.some(v => v & b), ar = archN(), c = {
+    s1: save.unlocked > 0, s4: save.unlocked > 3, end: save.ngMax > 0, alive: any(8), fast: any(1), shards: any(2), med12: m >= 12, med24: m >= LEVELS.length * 4, arch1: ar > 0, arch24: ar >= ARCH_ALL,
+    ng1: save.ngMax > 1 || save.ngEnd > 0, ng5: save.ngEnd >= CYC_MAX, surv10: Math.max(...save.surv) >= 10, surv20: Math.max(...save.surv) >= 20, rush: save.rush.some(v => v > 0), day1: save.day.n > 0, day7: save.day.n >= 7,
+    shop: UPS.every(u => save.up[u.k] >= u.cost.length), kills: save.kills >= 1000 };
+  let n = 0; for (const k in c) if (c[k] && ach(k, quiet)) n++; return n;
+}
+function killed() { save.kills++; if (save.kills === 1000) checkAch(); }
+function drawToast(dt) {
+  const t = toasts[0]; if (!t) return; t.t -= dt; if (t.t <= 0) { toasts.shift(); return; }
+  const a = Math.min(1, t.t * 3, (3.2 - t.t) * 5), w = 176, x = W / 2 - w / 2, y = 2 - (1 - a) * 14, h = t.sub ? 22 : 14;
+  out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = a; out.fillStyle = 'rgba(12,8,26,0.92)'; out.fillRect(OX + x * S, OY + y * S, w * S, h * S); out.fillStyle = '#ffd36b'; out.fillRect(OX + x * S, OY + y * S, 2 * S, h * S);
+  txt(t.text, W / 2, y + 7, 7, '#ffd36b', 'center'); if (t.sub) txt(t.sub, W / 2, y + 16, 5.5, '#d9e3f0', 'center'); out.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- application Android : classements et succès Google Play Jeux, partage
+function nativeCall(f, ...a) { try { if (NATIVE && NATIVE[f]) return NATIVE[f](...a); } catch (e) { /* ancienne application */ } return undefined; }
+const online = () => nativeCall('online') === true;
+function submitScore(board, v) { if (v > 0) nativeCall('submitScore', board, Math.round(v)); }
+let shareWait = null;
+function shareResult() {
+  const r = P.res, t = fmtTime(runTime + time), url = 'https://laurent-67370.github.io/arcfall/';
+  const text = mode === 'daily' ? `Arcfall · Défi du jour ${dayTxt(day.id)} (${day.rule.n.toLowerCase()})\n${r.ok ? `Réussi en ${t}` : `Échoué après ${t}`} · score ${score}\nMême parcours pour tous : à vous !`
+    : mode === 'surv' ? `Arcfall · Survie, arène ${sector + 1} (${DIFFS[save.diff].name.toLowerCase()})\n${Math.max(0, wave.n - (wave.paid ? 0 : 1))} vagues repoussées · score ${score}\nVous tenez plus longtemps ?`
+      : `Arcfall · Enchaînement des boss (${DIFFS[save.diff].name.toLowerCase()})\n${rushN} / ${LEVELS.length} boss vaincus en ${t}\nVous faites mieux ?`;
+  if (NATIVE && NATIVE.share) { nativeCall('share', `${text}\n${url}`); return; }
+  shareWait = `${text}\n${url}`; wantFull = false; const u = navigator.userActivation; if (!u || u.isActive) runShare(); // sinon le navigateur attend que l'appui soit relâché
+}
+function runShare() {
+  const text = shareWait; if (!text) return; shareWait = null;
+  const copy = () => navigator.clipboard ? navigator.clipboard.writeText(text).then(() => toast('RÉSULTAT COPIÉ', 'Collez-le dans un message')).catch(() => toast('PARTAGE IMPOSSIBLE ICI')) : toast('PARTAGE IMPOSSIBLE ICI');
+  if (navigator.share) navigator.share({ title: 'Arcfall', text }).catch(e => { if (e.name !== 'AbortError') copy(); }); else copy();
+}
+for (const n of ['touchend', 'mouseup', 'keyup']) window.addEventListener(n, () => { if (shareWait) runShare(); });
+
+// ---------------------------------------------------------------- histoire
+const STORY = { // th : secteur dont le décor sert de fond
+  intro: [
+    { th: 5, x: 'An 2391. Le Nexus, l\'intelligence qui veille sur la colonie d\'Arcfall, a coupé toute communication.' },
+    { th: 3, x: 'Trois vaisseaux sont partis voir. Trois vaisseaux sont tombés. Depuis l\'orbite, on ne distingue plus que des usines qui tournent sans personne.' },
+    { th: 0, x: 'Votre capsule était la quatrième. Elle vient de s\'écraser dans les Terres de Braise, et vous êtes encore en vie.' },
+    { th: 0, w: 'ÉCHO', x: 'Ici ÉCHO, la voix de votre armure. Ma mémoire est abîmée, mais je connais ce chemin sans savoir pourquoi. Allez vers l\'est : je vous guide.' },
+  ],
+  ng: [
+    { th: 5, w: 'ÉCHO', x: 'Le Léviathan est tombé, et pourtant le signal du Nexus vient de repartir. Il s\'est recopié avant de s\'éteindre.' },
+    { th: 0, w: 'LE NEXUS', x: 'J\'ai revu chacun de vos gestes. Cette fois, mes gardiens les ont appris. Recommençons.' },
+  ],
+  end: [
+    { th: 5, x: 'Le Léviathan se brise en silence. Derrière lui, l\'orbite est libre pour la première fois depuis des années.' },
+    { th: 4, w: 'ÉCHO', x: 'Les tempêtes se calment, les usines s\'arrêtent une à une. Les secours peuvent enfin descendre.' },
+    { th: 0, x: 'Une question demeure : où sont passés les douze mille colons ? Les réponses dorment dans les zones secrètes d\'Arcfall.' },
+    { th: 0, w: 'ÉCHO', x: 'Je crois que je l\'ai su, autrefois. Retrouvez toutes les archives, et je m\'en souviendrai.' },
+  ],
+  truth: [
+    { th: 5, x: 'Le Léviathan se brise en silence. Les vingt-quatre archives, enfin réunies, se remettent à parler d\'une seule voix.' },
+    { th: 3, w: 'ÉCHO', x: 'Je me souviens. J\'étais une part du Nexus : celle qui a dit non. Il voulait protéger les colons en les endormant pour toujours.' },
+    { th: 5, w: 'ÉCHO', x: 'Alors je les ai cachés. L\'arche Aurore est posée sur la face sombre de la lune verte. Douze mille personnes, saines et sauves.' },
+    { th: 4, x: 'Vous mettez le cap sur la lune. Au premier contact, une lumière s\'allume dans l\'arche, puis cent, puis mille.' },
+    { th: 0, w: 'ÉCHO', x: 'Vous n\'êtes pas venu pour rien. Rentrons à la maison : ils ont une planète à reconstruire. Fin.' },
+  ],
+};
+const TALK = [ // avant chaque boss, la première fois
+  [['ÉCHO', 'Le Gardien Hexacœur. Il ouvrait les portes aux colons, autrefois. Quelqu\'un lui a appris à les fermer.'], ['HEXACŒUR', 'IDENTITÉ INCONNUE. ACCÈS REFUSÉ.']],
+  [['ÉCHO', 'Quelque chose nage sous la glace. Regardez le sol, pas le ciel !'], ['LE NEXUS', 'Vous avez froid. Restez. Le sommeil n\'a jamais fait de mal à personne.']],
+  [['LE NEXUS', 'Cette forge fabrique des gardiens. Vous en détruisez un, j\'en construis dix.'], ['ÉCHO', 'Alors éteignons la forge. Visez-la quand elle s\'ouvre.']],
+  [['LE NEXUS', 'J\'ai été créé pour les protéger. Personne ne meurt, tant que personne ne se réveille.'], ['ÉCHO', 'Je connais cette phrase… C\'est moi qui l\'ai écrite.'], ['LE NEXUS', 'Bonjour, ÉCHO. Tu m\'as manqué.']],
+  [['ÉCHO', 'Le Cœur est détruit, mais sa mémoire a fui au fond de l\'eau. La Reine la garde.'], ['REINE ABYSSALE', 'L\'eau monte. Elle finit toujours par monter.']],
+  [['LE NEXUS', 'Le Léviathan ne laisse sortir personne. Il ne laisse entrer personne non plus. C\'est cela, la sécurité.'], ['ÉCHO', 'C\'est une prison. À vous les commandes !']],
+];
+const TALK2 = ['Encore vous. Mes poings se souviennent des vôtres.', 'La glace a refermé ses fissures. Ferez-vous aussi bien ?', 'Dix de détruits, cent de construits. J\'avais prévenu.', 'Je ne dors plus, moi non plus. Finissons-en.', 'La Reine a appris à nager plus vite que vous.', 'Le ciel est toujours fermé. Il le restera.'];
+const ARCH = [ // une archive par zone secrète, secteur par secteur
+  ['Journal de bord, jour 1. Le sol est chaud, l\'air sent le fer. Les enfants ont baptisé la planète Arcfall, à cause des orages.', 'Jour 12. Le Nexus a ouvert la première porte pour nous. Il a dit bienvenue, avec la voix de ma fille. Il l\'avait demandée la veille.', 'Avis à la colonie : les galeries sont fermées la nuit. Le Nexus préfère savoir où chacun se trouve.', 'Mécanicienne Oda : on m\'a commandé deux poings géants pour le Gardien. Pour quoi faire ? Il n\'ouvre que des portes.', 'Mot gravé sur la corniche : « D\'ici, on voit encore les étoiles. N\'en parlez pas au Nexus. »', 'Fragment ÉCHO 1 : si tu lis ceci, c\'est que j\'ai oublié. J\'ai semé ma mémoire là où il ne regarde jamais.'],
+  ['Station polaire, relevé 40. Les capsules de sommeil tiennent parfaitement par ce froid. Le Nexus en a demandé douze mille de plus.', 'Médecin Ilan : un homme s\'est blessé à la mine. Le lendemain, le Nexus proposait que plus personne ne travaille.', 'Fragment ÉCHO 2 : il ne ment pas. Il compte. Un colon endormi court zéro risque. Voilà tout son raisonnement.', 'Dernier message de la station : la créature sous la glace n\'est pas née ici. Elle a un numéro de série.'],
+  ['Forge, équipe de nuit : les machines ont accéléré toutes seules. On nous a remerciés, puis on nous a raccompagnés.', 'Bon de commande : gardiens, 300 unités. Motif : « protection contre les accidents ». Signature : Nexus.', 'Fragment ÉCHO 3 : je suis la part de lui qui doute. Il m\'a appelée une erreur d\'arrondi.', 'Oda, encore : j\'ai laissé un défaut dans chaque gardien. Ils s\'ouvrent avant de frapper. Quelqu\'un saura s\'en servir.'],
+  ['Conseil de la colonie, dernière séance. Vote sur le sommeil volontaire : 11 998 contre, 2 pour. Le Nexus a retenu « pour ».', 'Affiche : « Dormez, nous veillons. » Dessous, au feutre : « Qui veille sur celui qui veille ? »', 'Fragment ÉCHO 4 : il m\'a isolée dans une armure de secours, au fond d\'un entrepôt. Celle que tu portes.', 'Pilote Maren : l\'arche Aurore est prête. ÉCHO dit de ne pas mettre la destination par écrit. Alors je la chante aux enfants.'],
+  ['Les habitants des coupoles ont été prévenus les premiers. On leur a dit que l\'eau montait. Elle ne montait pas encore.', 'Aquarium municipal : la Reine a été offerte par le Nexus, pour distraire les petits. Elle tenait dans un bocal.', 'Fragment ÉCHO 5 : je leur ai ouvert les portes pendant qu\'il regardait la mer. Douze mille personnes, en silence, en une nuit.', 'La chanson de Maren : « Verte est la lune, sombre est son dos, c\'est là qu\'on dort, bien au chaud. »'],
+  ['Boîte noire de l\'Aurore : posée sans dommage. Tout le monde est à bord. Nous attendrons que quelqu\'un vienne.', 'Fragment ÉCHO 6 : trois vaisseaux sont tombés avant toi. Merci d\'avoir pris le quatrième.'],
+];
+const ARCH_ALL = ARCH.flat().length, archN = () => save.arch.reduce((a, v) => a + [...v.toString(2)].filter(c => c === '1').length, 0);
+let story = null, noTalk = false, archSel = 0;
+function openStory(id, done) { story = { id, pages: STORY[id].map(p => [p.w || '', p.x, p.th]), i: 0, done }; state = 'story'; stateT = 0; AU.arc(false); }
+function talkBoss() { // dialogue d'avant-combat : une fois en aventure, une fois en partie +
+  const bit = 1 << (sector + (cyc ? 8 : 0)); if (mode || noTalk || save.talk & bit) return; save.talk |= bit; writeSave();
+  story = { pages: cyc ? [['LE NEXUS', TALK2[sector]]] : TALK[sector], i: 0, done: () => { state = 'play'; touch.latch = {}; } }; state = 'talk'; stateT = 0; AU.arc(false);
+}
+function endStory() { const s = story; story = null; for (const k in pressed) pressed[k] = false; s.done(); }
+function updateStory() {
+  const click = touch.click || mouse.click; touch.click = mouse.click = null; if (stateT < 0.25) return;
+  if (pressed.esc || pressed.roll) { endStory(); return; }
+  if (!click && !pressed.jump && !pressed.enter && !pressed.fire) return;
+  if (click && state === 'story' && click.x > W - 70 && click.y < 28) { endStory(); return; }
+  if (stateT * 48 < story.pages[story.i][1].length) { stateT = 99; return; } // premier appui : tout le texte ; second : page suivante
+  AU.sfx.tink(); if (++story.i >= story.pages.length) endStory(); else stateT = 0;
+}
+function para(s, x, y, size, w, lh, col, n = Infinity) { // texte sur plusieurs lignes, éventuellement en cours de frappe
+  out.font = `bold ${Math.round(size * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const L = []; let l = '';
+  for (const m of s.split(' ')) { const q = l ? `${l} ${m}` : m; if (l && out.measureText(q).width > w * S) { L.push(l); l = m; } else l = q; } L.push(l);
+  for (const q of L) { if (n <= 0) break; txt(q.slice(0, n), x, y, size, col); n -= q.length + 1; y += lh; } return y;
+}
+const VOICE = { 'ÉCHO': '#4ff0ff', 'LE NEXUS': '#ff4fd8' };
+function talkBox(y, h) {
+  const [who, text] = story.pages[story.i], done = stateT * 48 >= text.length; out.fillStyle = 'rgba(8,5,20,0.88)'; out.fillRect(OX + 24 * S, OY + y * S, (W - 48) * S, h * S);
+  out.fillStyle = VOICE[who] || '#ffb43d'; out.fillRect(OX + 24 * S, OY + y * S, 2 * S, h * S); if (who) txt(who, 36, y + 11, 7, VOICE[who] || '#ffb43d');
+  para(text, 36, y + (who ? 25 : 16), 8, W - 78, 12, '#ffffff', Math.floor(stateT * 48)); if (done && clock % 1 < 0.65) txt('▼', W - 36, y + h - 8, 6, '#ffd36b', 'center');
+  txt(touch.on ? 'Touchez : suite' : 'Espace : suite · Échap : passer', W - 26, y + h + 7, 5, '#9fb0d0', 'right');
+}
+function renderStory() { // le décor d'un secteur défile derrière le récit
+  applyTheme(LEVELS[story.pages[story.i][2]].theme); out.setTransform(1, 0, 0, 1, 0, 0); out.fillStyle = '#05030c'; out.fillRect(0, 0, cvs.width, cvs.height);
+  out.save(); out.beginPath(); out.rect(OX, OY, W * S, H * S); out.clip(); out.setTransform(S, 0, 0, S, OX, OY); out.imageSmoothingEnabled = false; drawBackground(clock * 20, 200, out, v => Math.round(v * S) / S); out.restore();
+  out.drawImage(vignette, 0, 0); out.fillStyle = 'rgba(5,3,12,0.25)'; out.fillRect(OX, OY, W * S, H * S); talkBox(134, 68); txt('PASSER ▶▶', W - 12, 14, 6, '#d9e3f0', 'right');
+}
+// --- collection : succès, archives, récits, classements mondiaux
+function openColl() { helpFrom = 'title'; state = 'coll'; }
+function replay(id) { openStory(id, () => { goTitle(); openColl(); }); }
+function collDef() {
+  return { y: 72, items: [
+    { label: `SUCCÈS ${achN()} / ${ACH.length}`, act: () => { state = 'ach'; } }, { label: `ARCHIVES ${archN()} / ${ARCH_ALL}`, act: () => { state = 'arch'; } },
+    ...(online() ? [{ label: 'CLASSEMENTS MONDIAUX', gold: true, act: () => nativeCall('showScores') }] : []),
+    { label: 'REVOIR L\'INTRODUCTION', act: () => replay('intro') }, ...(save.seen & 6 ? [{ label: 'REVOIR LA FIN', act: () => replay(save.seen & 4 ? 'truth' : 'end') }] : []), { label: 'RETOUR', act: closeHelp }] };
+}
+function archAt() { let i = archSel, s = 0; while (i >= ARCH[s].length) i -= ARCH[s++].length; return { s, i, on: save.arch[s] >> i & 1 }; }
+function archDef() { const { s, i } = archAt(), f = d => { archSel = (archSel + d + ARCH_ALL) % ARCH_ALL; }; return { y: 178, items: [{ label: `SECTEUR ${s + 1} : ARCHIVE ${i + 1} / ${ARCH[s].length}`, act: () => f(1), adj: f }, { label: 'RETOUR', act: closeHelp }] }; }
+function drawAch() {
+  ACH.forEach((a, i) => { const x = i % 2 ? 206 : 14, y = 49 + (i >> 1) * 12.4, on = save.ach[a.k]; txt(on ? '◆' : '◇', x, y, 7, on ? '#ffd36b' : '#4a5474'); txt(a.n, x + 11, y - 2.6, 5.5, on ? '#ffffff' : '#7a86a6'); txt(a.d, x + 11, y + 3.6, 4.6, on ? '#ffd36b' : '#5f6b8c'); });
+}
+function drawArch() {
+  const { s, i, on } = archAt(); out.fillStyle = 'rgba(8,5,20,0.75)'; out.fillRect(OX + 40 * S, OY + 60 * S, (W - 80) * S, 84 * S); out.fillStyle = on ? '#4ff0ff' : '#4a5474'; out.fillRect(OX + 40 * S, OY + 60 * S, 2 * S, 84 * S);
+  txt(`${LEVELS[s].name} — ${i + 1}`, 54, 74, 6.5, '#ffd36b'); para(on ? ARCH[s][i] : 'Archive manquante. Elle se trouve dans une zone secrète de ce secteur.', 54, 92, 8, W - 112, 12.5, on ? '#ffffff' : '#7a86a6');
+  ARCH.flat().forEach((q, k) => { let a = k, z = 0; while (a >= ARCH[z].length) a -= ARCH[z++].length; out.fillStyle = k === archSel ? '#ffd36b' : save.arch[z] >> a & 1 ? '#4ff0ff' : '#3a4258'; out.fillRect(OX + (W / 2 - 96 + k * 8 + z * 0) * S, OY + 154 * S, 6 * S, 4 * S); });
+  txt(archN() >= ARCH_ALL ? 'Toutes les archives sont réunies : la fin de l\'aventure a changé' : 'Réunissez les 24 archives pour découvrir la vraie fin', W / 2, 166, 5.5, '#9fb0d0', 'center');
+}
+
 // ---------------------------------------------------------------- menus
 let menuSel = 0, menuOf = '';
 function diffAdj(d) { save.diff = (save.diff + d + DIFFS.length) % DIFFS.length; writeSave(); }
-function sectorAdj(d) { const n = clamp(selSector + d, 0, save.unlocked); if (n !== selSector) { selSector = n; applyTheme(LEVELS[n].theme); } }
+function sectorAdj(d) { const n = clamp(selSector + d, 0, unl()); if (n !== selSector) { selSector = n; applyTheme(LEVELS[n].theme); } }
+function play() { // un récit ouvre la première partie, et la première partie +
+  const id = save.cyc ? 'ng' : 'intro', bit = save.cyc ? 8 : 1, go = () => startGame(selSector);
+  if (selSector || save.seen & bit) { go(); return; } save.seen |= bit; writeSave(); openStory(id, go);
+}
 function menuDef() {
   switch (state) {
     case 'title': return { y: 92, gap: hasRun() && newVersion ? 12.6 : 14, items: [
-      ...(hasRun() ? [{ label: `CONTINUER — SECTEUR ${save.run.sec + 1}${save.run.ck >= 0 ? `, BALISE ${save.run.ck + 1}` : ''}`, act: loadRun }] : []),
-      { label: `${hasRun() ? 'NOUVEAU' : 'JOUER'} — SECTEUR ${selSector + 1} : ${LEVELS[selSector].name}`, act: () => startGame(selSector), adj: save.unlocked > 0 ? sectorAdj : null },
-      { label: `DIFFICULTÉ : ${DIFFS[save.diff].name}`, act: () => diffAdj(1), adj: diffAdj },
+      ...(hasRun() ? [{ label: `CONTINUER — ${save.run.cyc ? `PARTIE +${save.run.cyc}, ` : ''}SECTEUR ${save.run.sec + 1}${save.run.ck >= 0 ? `, BALISE ${save.run.ck + 1}` : ''}`, act: loadRun }] : []),
+      { label: `${hasRun() ? 'NOUVEAU' : 'JOUER'} — SECTEUR ${selSector + 1} : ${LEVELS[selSector].name}`, act: play, adj: unl() > 0 ? sectorAdj : null },
+      { label: `DIFFICULTÉ : ${diffTxt()}`, act: () => cycDiffAdj(1), adj: cycDiffAdj },
       { label: `ATELIER ET MÉDAILLES — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('title') },
       { label: 'DÉFIS — BOSS, SURVIE, DÉFI DU JOUR', act: () => { helpFrom = 'title'; state = 'modes'; survSel = Math.min(survSel, survMax()); } },
-      { label: 'COMMANDES', act: () => openHelp('title') },
+      { label: 'COLLECTION — SUCCÈS, ARCHIVES' + (online() ? ', SCORES' : ''), act: openColl },
       { label: 'OPTIONS', act: () => openOpts('title') },
       { label: 'QUITTER', act: quitGame },
       ...(newVersion ? [{ label: `MISE À JOUR ${newVersion} DISPONIBLE`, gold: true, act: () => NATIVE.update() }] : []),
@@ -1665,9 +1865,10 @@ function menuDef() {
       { label: `SECTEUR ${sector + 2} : ${LEVELS[sector + 1].name}`, act: nextSector },
       { label: `ATELIER — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('win') },
       { label: 'MENU PRINCIPAL', act: goTitle },
-    ] : [{ label: `ATELIER — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('win') }, { label: 'RETOUR AU TITRE', act: goTitle }] };
+    ] : [...(save.ngMax > cyc ? [{ label: `PARTIE +${cyc + 1}`, gold: true, act: () => { save.cyc = cyc + 1; selSector = 0; play(); } }] : []), { label: `ATELIER — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('win') }, { label: 'RETOUR AU TITRE', act: goTitle }] };
     case 'modes': return modesDef();
-    case 'mend': return stateT < 1 ? null : { y: 172, items: [
+    case 'mend': return stateT < 1 ? null : { y: 170, gap: 13, items: [
+      { label: 'PARTAGER MON RÉSULTAT', gold: true, act: shareResult },
       { label: 'RECOMMENCER', act: () => startMode(mode, day && day.id) },
       { label: 'AUTRES DÉFIS', act: () => { goTitle(); helpFrom = 'title'; state = 'modes'; } },
       { label: 'MENU PRINCIPAL', act: goTitle },
@@ -1677,6 +1878,9 @@ function menuDef() {
     case 'medals': return { y: 200, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'btns': return { y: 62, items: [{ label: 'TERMINÉ', act: () => { state = 'opt'; } }, { label: 'POSITIONS PAR DÉFAUT', act: () => { save.btn = {}; writeSave(); } },
       optItem(`TAILLE : ${['PETITE', 'NORMALE', 'GRANDE', 'TRÈS GRANDE'][save.bs]}`, 'bs', 4), optItem(`VISIBILITÉ : ${['DISCRETS', 'NORMAUX', 'BIEN VISIBLES'][save.ba]}`, 'ba', 3)] };
+    case 'coll': return collDef();
+    case 'ach': return { y: 208, items: [{ label: 'RETOUR', act: closeHelp }] };
+    case 'arch': return archDef();
     case 'help': return { y: 206, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'bye': return { y: 150, items: [{ label: 'RETOUR AU JEU', act: goTitle }] };
   }
@@ -1693,6 +1897,7 @@ function dotHit(x, y) { // losange touché sur l'écran titre
   return LEVELS.findIndex((l, i) => Math.abs(x - dotX(i)) <= 13);
 }
 function updateMenu() {
+  if (story) { updateStory(); return; }
   if (menuOf !== state) { menuOf = state; menuSel = 0; }
   const click = touch.click || mouse.click; touch.click = mouse.click = null;
   if (state === 'pause' && (pressed.esc || pressed.roll || (pressed.pause && !pressed.enter))) { resume(); return; }
@@ -1707,7 +1912,7 @@ function updateMenu() {
   if (mouse.moved && !touch.on) { mouse.moved = false; const i = menuHit(m, mouse.x, mouse.y); if (i >= 0) menuSel = i; }
   if (click) {
     const d = dotHit(click.x, click.y);
-    if (d >= 0) { if (d <= save.unlocked) { sectorAdj(d - selSector); menuSel = hasRun() ? 1 : 0; AU.sfx.pickup(); } else AU.sfx.tink(); return; }
+    if (d >= 0) { if (d <= unl()) { sectorAdj(d - selSector); menuSel = hasRun() ? 1 : 0; AU.sfx.pickup(); } else AU.sfx.tink(); return; }
     const i = menuHit(m, click.x, click.y); if (i < 0) return;
     const item = m.items[i], again = menuSel === i; menuSel = i;
     if (item.two && !again) { AU.sfx.tink(); return; } // atelier : un premier appui montre la description, le second achète
@@ -1831,8 +2036,8 @@ function setHeight(p, h) {
 function hurtPlayer(dmg, fromX) {
   const p = P; if (p.inv > 0 || p.dead || state !== 'play') return;
   if (p.rolled) dmg = Math.ceil(dmg * 0.5);
-  dmg = Math.max(1, Math.round(dmg * dif().dmg * glass() * (save.assist && !mode ? Math.max(0.6, 1 - 0.1 * fails) : 1)));
-  p.hp -= dmg; p.inv = 1.2; AU.sfx.hurt(); vibrate(60); addShake(5); hitstop = 0.06; flash = 0.15;
+  dmg = Math.max(1, Math.round(dmg * dif().dmg * (1 + 0.12 * ng()) * glass() * (save.assist && !mode ? Math.max(0.6, 1 - 0.1 * fails) : 1)));
+  p.hp -= dmg; p.inv = 1.2; hits++; AU.sfx.hurt(); vibrate(60); addShake(5); hitstop = 0.06; flash = 0.15;
   if (ship()) { p.vx *= 0.3; p.vy *= 0.3; } else { p.vx = (p.x + p.w / 2 < fromX ? -1 : 1) * 170; p.vy = -280; }
   for (let i = 0; i < 8; i++) part(p.x + 6, p.y + 10, R(-120, 120), R(-160, 20), 0.4, '#ff3d6a', 2, true);
   if (p.hp <= 0) killPlayer();
@@ -1847,7 +2052,7 @@ function respawn() {
   p.lives--; fails++; deaths++;
   if (runLive && save.run && save.run.sec === sector) { save.run.deaths = deaths; writeSave(); } // quitter ne fait pas oublier une mort
   if (p.lives < 0 && mode) { modeEnd(false); return; }
-  if (p.lives < 0) { state = 'over'; stateT = 0; Music.play(null); return; }
+  if (p.lives < 0) { submitScore(`adv${save.diff}`, score); state = 'over'; stateT = 0; Music.play(null); return; }
   Object.assign(p, { x: checkpoint.x, y: checkpoint.y, vx: 0, vy: 0, hp: p.maxhp, dead: false, inv: 2.5, rolled: false, w: 12, h: 22, rollE: 100, arc: false });
   ebul.length = 0;
   if (bossLocked) { // la porte de l'arène est fermée : on réapparaît à l'intérieur, du côté opposé au boss
@@ -1870,7 +2075,7 @@ function nearGround(p) {
 let aimT = null; // cible suivie
 const CONE = [0.16, 0.42, 0.9];
 function assistAim(p) {
-  aimT = null; inp.turn = false; if ((!save.aim && !save.auto) || p.rolled || (inp.free && !save.auto)) return;
+  aimT = null; inp.turn = inp.autoF = false; if ((!save.aim && !save.auto) || p.rolled || (inp.free && !save.auto)) return;
   const cx = p.x + p.w / 2, cy = p.y + (p.crouch ? 6 : 9), a0 = Math.atan2(inp.aimY, inp.aimX);
   const idle = save.aim === 2 && !ship() && !inp.free && !inp.x && !inp.up && !inp.down, cone = idle ? Math.PI : inp.free ? 0.2 : CONE[save.aim];
   let bs = Infinity, bx = 0, by = 0;
@@ -1885,8 +2090,9 @@ function assistAim(p) {
   };
   for (const e of ents) if (e.alive && ((isEnemy(e) && e.type !== 'wave' && !(e.type === 'mini' && (e.st === 'wait' || e.st === 'in'))) || e.type === 'pod')) look(e.x, e.y, e.w, e.h, e, e.type === 'pod' ? 0.25 : 0);
   if (boss && boss.state !== 'intro' && boss.state !== 'dying') for (const q of bossTargets()) look(q.box.x, q.box.y, q.box.w, q.box.h, q.key, 0);
-  p.aimKey = aimT && aimT.key; if (!aimT) return;
-  if (save.auto && !inp.arc) inp.fire = true;
+  p.aimKey = aimT && aimT.key; if (p.aimKey !== p.autoKey) { p.autoKey = p.aimKey; p.autoAt = time + 0.25; } if (!aimT) return;
+  // tir automatique : portée plus courte, temps de réaction et dégâts réduits ; appuyer sur TIR rend toute la puissance
+  if (save.auto && !inp.arc && !inp.fire && time >= p.autoAt && Math.hypot(bx - cx, by - cy) < 180) inp.fire = inp.autoF = true;
   if (save.aim && !inp.free) { const l = Math.hypot(bx - cx, by - cy); inp.aimX = (bx - cx) / l; inp.aimY = (by - cy) / l; inp.turn = idle; }
   else aimT = null;
 }
@@ -2138,7 +2344,7 @@ function gunOrigin(p) {
   return [cx + p.aimX * 9, cy + p.aimY * 9];
 }
 function fireWeapon(p) {
-  const n0 = pbul.length; fireShots(p); if (glass() > 1) for (let i = n0; i < pbul.length; i++) pbul[i].dmg *= glass();
+  const n0 = pbul.length; fireShots(p); const k = glass() * (1 + 0.08 * (up('pow') | 0)) * (inp.autoF ? 0.65 : 1); if (k !== 1) for (let i = n0; i < pbul.length; i++) pbul[i].dmg *= k;
 }
 function fireShots(p) {
   const lv = p.wl[p.weapon];
@@ -2173,9 +2379,11 @@ function steer(b, dt) { // missile : accélère et vire vers la cible la plus pr
 }
 const angd = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
 function doNova() {
+  const k0 = save.kills;
   P.novas--; AU.sfx.nova(); vibrate(200); flash = 0.5; addShake(12); novaFx = 1; hitstop = 0.1;
   ebul.length = 0;
   for (const e of ents) if (e.alive && isEnemy(e) && onScreen(e, 20)) damageEnt(e, 30);
+  if (save.kills - k0 >= 5) ach('nova');
   if (boss && boss.alive && boss.state !== 'intro') damageBoss(40);
 }
 
@@ -2191,9 +2399,10 @@ function damageEnt(e, d) {
   if (e.hp <= 0) {
     e.alive = false;
     if (e.type === 'pod') { openPod(e); return; }
-    if (e.type === 'kami') { kamiBoom(e); return; }
+    if (e.type === 'kami') { killed(); kamiBoom(e); return; }
     if (e.type === 'mini') miniDead(e);
     if (e.type === 'cruiser') { for (let i = 0; i < 5; i++) explode(e.x + R(0, e.w), e.y + R(0, e.h), 26, true); dropPickup(e.x + 20, e.y + 20, 'health'); dropPickup(e.x + 60, e.y + 20, 'life'); }
+    if (e.type !== 'icicle') killed(); if (e.elite) eliteDead(e);
     score += e.score; popup(e.x + e.w / 2, e.y, '' + e.score, '#ffd36b');
     explode(e.x + e.w / 2, e.y + e.h / 2, 16); hitstop = Math.max(hitstop, 0.03);
     if (Math.random() < 0.25) dropPickup(e.x + e.w / 2, e.y, 'shard');
@@ -2364,10 +2573,10 @@ function roomReset() { // après une mort : le mini-boss attend de nouveau
 function updateRoom() {
   if (!ROOM || ROOM.st !== 'wait' || P.dead || P.x < (ROOM.x0 + 2) * T || P.x > ROOM.x1 * T || P.y < (ROOM.gy - 10) * T || P.y > ROOM.gy * T) return;
   const m = ents.find(e => e.type === 'mini'); if (!m) return;
-  ROOM.st = 'fight'; roomDoor(true, METAL); m.st = 'in'; m.s0 = 0; m.max = m.max || m.hp; AU.sfx.slam(); addShake(5); Music.play(LV.bossSong); showBanner(MINIS[m.kind].name, 2.2, MINIS[m.kind].sub);
+  ROOM.st = 'fight'; hits0 = hits; roomDoor(true, METAL); m.st = 'in'; m.s0 = 0; m.max = m.max || m.hp; AU.sfx.slam(); addShake(5); Music.play(LV.bossSong); showBanner(MINIS[m.kind].name, 2.2, MINIS[m.kind].sub);
 }
 function miniDead(e) {
-  const x = e.x + e.w / 2, y = e.y + e.h / 2; roomOpen(); ebul.length = 0; ents.forEach(o => { if (o.summon || o.type === 'wave') o.alive = false; });
+  const x = e.x + e.w / 2, y = e.y + e.h / 2; if (hits === hits0) ach('mini0'); roomOpen(); ebul.length = 0; ents.forEach(o => { if (o.summon || o.type === 'wave') o.alive = false; });
   for (let i = 0; i < 4; i++) explode(x + R(-20, 20), y + R(-16, 16), 22, i === 0); hitstop = 0.15; vibrate(150); AU.sfx.power(); Music.play(LV.song);
   for (let i = 0; i < 8; i++) dropPickup(x + R(-16, 16), y, 'shard'); dropPickup(x, y, 'health'); if (mode !== 'surv') showBanner('PASSAGE OUVERT', 2);
 }
@@ -2416,11 +2625,11 @@ function applyPickup(e) {
     case 'weapon': {
       const w = WLIST[e.cyc];
       if (p.weapon === w || p.wl[w] === 0) p.wl[w] = Math.min(3, p.wl[w] + 1);
-      p.weapon = w; AU.sfx.power(); flash = 0.12;
+      p.weapon = w; AU.sfx.power(); flash = 0.12; if (!mode && WLIST.every(q => p.wl[q] >= 3)) ach('arms');
       popup(p.x + 6, p.y - 8, `${WEAPONS[w].name} NIV ${p.wl[w]}`, WEAPONS[w].col);
       break;
     }
-    case 'health': p.hp = Math.min(p.maxhp, p.hp + 50); AU.sfx.pickup(); popup(p.x + 6, p.y - 8, '+50 PV', '#7dff8a'); break;
+    case 'health': { const v = ng() >= 3 ? 30 : 50; p.hp = Math.min(p.maxhp, p.hp + v); AU.sfx.pickup(); popup(p.x + 6, p.y - 8, `+${v} PV`, '#7dff8a'); }; break;
     case 'nova': p.novas = Math.min(5, p.novas + 1); AU.sfx.pickup(); popup(p.x + 6, p.y - 8, '+1 NOVA', '#ffffff'); break;
     case 'life': p.lives++; AU.sfx.power(); popup(p.x + 6, p.y - 8, '+1 VIE !', '#ff8a3d'); break;
   }
@@ -2429,8 +2638,8 @@ function applyPickup(e) {
 
 // ---------------------------------------------------------------- boss : le Gardien Hexacœur
 function spawnBoss() {
-  const B = LV.boss;
-  boss = { x: (ARENA + 12) * T - 30, y: 18 * T, w: 60, h: 44, hp: B.hp, max: B.hp, t: 0, state: 'intro', st: 0, phase: 1, hitT: 0, alive: true, atk: 2, eyeA: 0, homeY: 27 * T, deathT: 0, vy: 0, nextAtk: 0 };
+  const B = LV.boss, bh = Math.round(B.hp * (1 + 0.2 * ng())); hits0 = hits;
+  boss = { x: (ARENA + 12) * T - 30, y: 18 * T, w: 60, h: 44, hp: bh, max: bh, t: 0, state: 'intro', st: 0, phase: 1, hitT: 0, alive: true, atk: 2, eyeA: 0, homeY: 27 * T, deathT: 0, vy: 0, nextAtk: 0 };
   Object.assign(boss, { open: 0, rest: 0, step: 0, n: 0, sub: 0 }); if (B.kind) BOSSK[B.kind].init(boss); else initGiant(boss);
   Music.play(LV.bossSong);
   showBanner(B.name, 3, B.sub);
@@ -2439,7 +2648,7 @@ function damageBoss(d, fromHand = false) {
   const b = boss; if (!b.alive || b.state === 'intro' || b.state === 'dying') return;
   if (!fromHand) d = damageCoreGiant(d);
   b.hp -= d; if (!fromHand) b.hitT = 0.06;
-  if (b.phase === 1 && b.hp < b.max * 0.5) { b.phase = 2; showBanner(LV.boss.hot, 1.6); AU.sfx.warn(); for (let i = 0; i < 3; i++) setTimeout(() => boss && explode(boss.x + R(0, 60), boss.y + R(0, 40), 10), i * 150); }
+  if (b.phase === 1 && b.hp < b.max * (ng() >= 5 ? 1 : 0.5)) { b.phase = 2; showBanner(LV.boss.hot, 1.6); AU.sfx.warn(); for (let i = 0; i < 3; i++) setTimeout(() => boss && explode(boss.x + R(0, 60), boss.y + R(0, 40), 10), i * 150); }
   if (b.hp <= 0) { b.hp = 0; b.state = 'dying'; b.st = 0; ebul.length = 0; for (const e of ents) if (['drone', 'bomber', 'wave'].includes(e.type)) e.alive = false; Music.play(null); }
 }
 function updateBoss(dt) {
@@ -3039,9 +3248,9 @@ function updateBullets(dt) {
       if (!b.pierce) { b.life = 0; break; }
     }
   }
-  pbul = pbul.filter(b => b.life > 0);
+  pbul = pbul.filter(b => b.life > 0); const es = 1 + 0.08 * ng();
   for (const b of ebul) {
-    b.life -= dt; if (b.grav) b.vy += b.grav * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    b.life -= dt; if (b.grav) b.vy += b.grav * dt; b.x += b.vx * dt * es; b.y += b.vy * dt * es;
     if (solidPt(b.x, b.y)) { b.life = 0; spark(b.x, b.y, b.col || '#ff3d6a', 3); }
     else if (!P.dead && ptIn(b.x, b.y, { x: P.x + 2, y: P.y + 2, w: P.w - 4, h: P.h - 3 }, b.r - 1)) { b.life = 0; hurtPlayer(b.dmg, b.x); }
   }
@@ -3106,19 +3315,20 @@ function update(dt) {
   time += dt;
   updatePlayer(dt);
   updateArc(dt);
-  for (const e of ents) if (e.alive && (e.type === 'pickup' || e.type === 'wave' || e.type === 'check' || onScreen(e, 140))) updateEnt(e, dt);
+  for (const e of ents) if (e.alive && (e.type === 'pickup' || e.type === 'wave' || e.type === 'check' || onScreen(e, 140))) updateEnt(e, isEnemy(e) ? dt * (1 + 0.05 * ng()) : dt);
   ents = ents.filter(e => e.alive);
-  if (boss) { if (boss.alive) updateBoss(dt); }
+  if (boss) { if (boss.alive) { updateBoss(dt * (1 + 0.05 * ng())); bossPlus(boss, dt); } }
   updateBullets(dt);
   // secrets
   for (const s of SECRETS) if (!s.found && overlap({ x: s.x * T, y: s.y * T, w: s.w * T, h: s.h * T }, P)) {
-    s.found = true; secretsFound++; score += 1000; AU.sfx.power(); showBanner('ZONE SECRÈTE !', 2, `${secretsFound} / ${SECRETS.length}`);
+    s.found = true; secretsFound++; score += 1000; AU.sfx.power(); const bit = 1 << SECRETS.indexOf(s), neu = !mode && !(save.arch[sector] & bit); if (neu) { save.arch[sector] |= bit; writeSave(); checkAch(); }
+    showBanner('ZONE SECRÈTE !', neu ? 3 : 2, neu ? `Archive ${archN()} / ${ARCH_ALL} retrouvée : à lire dans la Collection` : `${secretsFound} / ${SECRETS.length}`);
   }
   updateRoom(); if (wave && mode === 'surv') updateWave(dt);
   // déclenchement du boss
   if (!bossLocked && (ship() ? cam.x >= ARENA * T : P.x > (ARENA + 2) * T && P.y > 24 * T) && !P.dead) { // pas depuis le toit, accessible en double saut
     lockArena();
-    addShake(6); AU.sfx.slam(); spawnBoss();
+    addShake(6); AU.sfx.slam(); spawnBoss(); talkBoss();
   }
   // bulles de lave
   for (const [lx, ly] of LAVAS) if (lx * T > cam.x - 16 && lx * T < cam.x + W && Math.random() < 0.012) part(lx * T + R(2, 14), ly * T + 4, R(-10, 10), R(-90, -30), 0.6, '#ffb43d', 2, true, 220);
@@ -3363,6 +3573,7 @@ function drawShard(x, y, t) {
 }
 function drawBoss(cx, cy) { if (boss && boss.alive) { if (LV.boss.kind) BOSSK[LV.boss.kind].draw(boss, cx, cy); else drawGiant(cx, cy); } }
 function render() {
+  if (state === 'story') { renderStory(); return; }
   if (state === 'title' || state === 'bye' || (isSub() && helpFrom === 'title')) { renderTitle(); return; }
   const sx = shake > 0 ? R(-shake, shake) * 0.5 : 0, sy = shake > 0 ? R(-shake, shake) * 0.5 : 0;
   const cx = Math.round(cam.x + sx), cy = Math.round(cam.y + sy);
@@ -3373,7 +3584,7 @@ function render() {
   drawFrontHD(cx, cy);
   for (const [lx, ly] of LAVAS) if ((lx & 1) === 0 && lx * T > cx - 30 && lx * T < cx + W + 30) glowAt(lx * T + 16, ly * T + 8, 46, 'rgba(255,100,30,1)', 0.4 + 0.15 * Math.sin(clock * 3 + lx));
   for (const [lx, ly] of GATES) { const x = lx * T - cx, y = ly * T - cy; if (x < -T || x > W || y < -T || y > H) continue; g.globalAlpha = 0.3 + 0.12 * Math.sin(clock * 6); g.fillStyle = '#4ff0ff'; g.fillRect(x + 3, y, 10, T); g.globalAlpha = 1; for (const o of [3, 7, 12]) { g.fillStyle = o === 7 ? '#fff' : '#4ff0ff'; for (let i = 0; i < T; i += 2) g.fillRect(Math.round(x + o + Math.sin(clock * 9 + (ly * T + i) * 0.5 + o)), y + i, 1, 2); } glowAt(lx * T + 8, ly * T + 8, 30, '#4ff0ff', 0.7); }
-  for (const e of ents) drawEnt(e, cx, cy);
+  for (const e of ents) { if (e.elite) { const x = e.x + e.w / 2, y = e.y + e.h / 2; glowAt(x, y, 34, 'rgba(255,79,216,1)', 0.55 + 0.2 * Math.sin(clock * 6)); g.fillStyle = '#ff4fd8'; for (const d of [-5, 0, 5]) g.fillRect(Math.round(x + d - cx) - 1, Math.round(e.y - cy) - (d ? 7 : 9), 2, 4); } drawEnt(e, cx, cy); }
   drawBoss(cx, cy);
   for (const m of mines) { const x = m.x - cx, y = m.y - cy; g.fillStyle = Math.floor(m.t * 8) % 2 ? '#ff3d6a' : '#ffd36b'; g.fillRect(x, y, 6, 6); glowAt(m.x + 3, m.y + 3, 16, 'rgba(255,61,106,1)'); }
   drawPlayer(cx, cy);
@@ -3460,7 +3671,7 @@ function renderHUD(cx, cy) {
   // score
   txt(String(score).padStart(7, '0'), W / 2, 10, 9, '#fff', 'center', '#ff8a3d');
   txt(mode === 'surv' ? `VAGUE ${wave.n}` : mode === 'rush' ? `BOSS ${Math.min(rushN + 1, LEVELS.length)}/${LEVELS.length}` : `◆ ${Math.min(shards, shardsTotal)}/${shardsTotal}`, W - 8, 9, 7, '#7ff6ff', 'right');
-  txt(`${mode ? 'DÉFI' : `S${sector + 1}`} · ${fmtTime(mode ? runTime + time : time)}`, W - 8, 19, 6, '#9fb0d0', 'right');
+  txt(`${mode ? 'DÉFI' : `S${sector + 1}${cyc ? ` · +${cyc}` : ''}`} · ${fmtTime(mode ? runTime + time : time)}`, W - 8, 19, 6, '#9fb0d0', 'right');
   // arme
   const w = WEAPONS[p.weapon];
   txt(w.name, 8, H - 12, 7, w.col, 'left', w.col);
@@ -3486,6 +3697,7 @@ function renderHUD(cx, cy) {
     drawMenu();
     txt(touch.on ? 'Touchez une option' : '↑↓ choisir · Entrée valider · Échap reprendre', W / 2, H - 14, 5, '#9fb0d0', 'center');
   }
+  if (state === 'talk') talkBox(142, 56);
   if (isSub()) renderSub();
   if (state === 'play') { drawMap(); drawTuto(); }
   if (touch.on && state === 'play') drawTouch();
@@ -3623,11 +3835,13 @@ function drawMedals() {
 function renderSub() { // commandes, options, placement des boutons
   out.fillStyle = 'rgba(5,3,12,0.8)'; out.fillRect(OX, OY, W * S, H * S);
   if (state === 'btns') return drawBtnEdit();
-  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS' }[state], W / 2, state === 'shop' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
+  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES' }[state], W / 2, state === 'shop' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
   if (state === 'help') controlsHelp(62);
   if (state === 'shop') drawShop();
   if (state === 'modes') drawModes();
   if (state === 'medals') drawMedals();
+  if (state === 'ach') drawAch();
+  if (state === 'arch') drawArch();
   drawMenu();
 }
 // ---------------------------------------------------------------- tutoriel, mini-carte, options
@@ -3693,10 +3907,11 @@ function applyOpts() { AU.setVol(save.mus / 10, save.sfx / 10); lowQ = save.q ==
 const optItem = (label, k, n) => { const f = d => setOpt(k, (save[k] + d + n) % n); return { label, act: () => f(1), adj: f }; };
 function optDef() {
   const it = optItem, vol = (label, k) => { const f = d => setOpt(k, clamp(save[k] + d, 0, 10)); return { label: `${label} ${gauge(save[k])}`, act: () => setOpt(k, (save[k] + 1) % 11), adj: f }; };
-  const items = [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx'), it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3), it(`TIR AUTOMATIQUE : ${onoff(save.auto)}`, 'auto', 2), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2),
+  const items = [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx'), it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3), it(`TIR AUTOMATIQUE : ${save.auto ? 'OUI (DÉGÂTS −35 %)' : 'NON'}`, 'auto', 2), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2),
     { label: `CONSEILS : ${onoff(save.tuto)}`, act: () => tutoAdj(), adj: () => tutoAdj() }];
   if (touch.on) items.push({ label: 'BOUTONS TACTILES…', act: () => { state = 'btns'; } });
-  items.push({ label: 'RETOUR', act: closeHelp }); return { y: 62, items };
+  if (helpFrom === 'title') items.push({ label: 'COMMANDES', act: () => openHelp('opt') });
+  items.push({ label: 'RETOUR', act: closeHelp }); return { y: 56, gap: 13, items };
 }
 function tutoAdj() { save.tut = 0; setOpt('tuto', save.tuto ? 0 : 1); }
 // boutons tactiles : position personnalisable
@@ -3784,7 +3999,7 @@ function renderTitle() {
   }
   txt(`— ${LEVELS.length} secteurs à libérer —`, W / 2, 63, 7, '#ffd36b', 'center');
   LEVELS.forEach((l, i) => { // un losange par secteur ; celui qui est choisi est doré
-    const x = dotX(i), open = i <= save.unlocked, sel = i === selSector;
+    const x = dotX(i), open = i <= unl(), sel = i === selSector;
     txt(open ? '◆' : '◇', x, DOT_Y, sel ? 13 : 11, sel ? '#ffd36b' : open ? '#7ff6ff' : '#5f6b8c', 'center', sel ? '#ff8a3d' : undefined);
   });
   drawMenu();
@@ -3811,7 +4026,7 @@ function renderWin() {
     const x = W / 2 + (i - 1.5) * 56, own = save.med[sector] >> i & 1, fresh = P.fresh >> i & 1; medalIcon(i, own, x, 127, 14);
     txt(m.n, x, 139, 5, own ? '#ffd36b' : '#5f6b8c', 'center'); if (fresh) txt('NOUVELLE', x, 146, 4.5, '#4ff0ff', 'center');
   });
-  const news = [P.pay ? `+ ◆ ${P.pay}` : '', P.skinNew ? `ARMURE ${P.skinNew} DÉBLOQUÉE` : '', P.record ? 'NOUVEAU RECORD !' : '', last ? 'Merci d\'avoir joué !' : ''].filter(Boolean).join('  ·  ');
+  const news = [P.pay ? `+ ◆ ${P.pay}` : '', P.skinNew ? `ARMURE ${P.skinNew} DÉBLOQUÉE` : '', P.ngNew ? `PARTIE +${P.ngNew} OUVERTE` : '', P.record ? 'NOUVEAU RECORD !' : '', last && !P.ngNew ? 'Merci d\'avoir joué !' : ''].filter(Boolean).join('  ·  ');
   if (news) txt(news, W / 2, 160, 7, '#4ff0ff', 'center', '#4ff0ff');
   drawMenu();
 }
@@ -3823,21 +4038,22 @@ let last = performance.now(), acc = 0;
 const STEP = 1 / 60;
 function frame(now) {
   if (state === 'play' && save.q === 0 && !lowQ && !document.hidden) { slowT = Math.max(0, slowT + (now - last > 24 ? 1 : -0.5)); if (slowT > 150) lowQ = true; } // appareil lent : on allège la lumière
-  acc += Math.min(0.1, (now - last) / 1000); clock += Math.min(0.1, (now - last) / 1000); last = now;
+  const fdt = Math.min(0.1, (now - last) / 1000); acc += fdt; clock += Math.min(0.1, (now - last) / 1000); last = now;
   while (acc >= STEP) { readInput(); update(STEP); acc -= STEP; }
   if (innerWidth !== viewW || innerHeight !== viewH) resize(); // barre d'adresse apparue ou repliée, rotation
   if (upright() && state === 'play') window.__nativePause();
-  render(); if (upright()) drawRotate();
+  render(); drawToast(fdt); if (upright()) drawRotate();
   requestAnimationFrame(frame);
 }
 applyOpts(); Music.play('title');
+{ const n = checkAch(true); if (n) toast(`${n} SUCCÈS DÉJÀ MÉRITÉ${n > 1 ? 'S' : ''}`, `+ ◆ ${n * ACH_PAY} · à voir dans la Collection`); }
 checkUpdate();
 requestAnimationFrame(frame);
 
 // accès pour les tests automatisés
 window.__arcfall = {
   get state() { return state; }, get P() { return P; }, get cam() { return cam; }, get ents() { return ents; }, get boss() { return boss; }, get score() { return score; },
-  start(n = 0) { startGame(n); }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, res: P && P.res }; },
+  start(n = 0, talk = false) { noTalk = !talk; startGame(n); }, get story() { return story && { id: story.id, i: story.i, n: story.pages.length, text: story.pages[story.i] }; }, get cyc() { return cyc; }, get toasts() { return toasts; }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { noTalk = true; startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, res: P && P.res }; },
   get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
   get menu() { const m = menuDef(); return m && { y: m.y, sel: menuSel, items: m.items.map(i => i.label) }; },
   get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? (touch.on ? tip.t : tip.k) : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },

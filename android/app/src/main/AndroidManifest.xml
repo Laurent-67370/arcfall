@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Uniquement pour vérifier au lancement si une mise à jour est disponible. -->
+    <!-- Mise à jour signalée au lancement (édition GitHub) et Google Play Jeux. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
@@ -15,7 +15,12 @@
         android:isGame="true"
         android:appCategory="game"
         android:hardwareAccelerated="true"
+        android:enableOnBackInvokedCallback="false"
         android:theme="@style/Theme.Arcfall">
+        <!-- Google Play Jeux : identifiant du projet, voir res/values/play_games.xml. -->
+        <meta-data
+            android:name="com.google.android.gms.games.APP_ID"
+            android:value="@string/game_services_project_id" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

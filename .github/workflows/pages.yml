@@ -34,7 +34,7 @@ jobs:
       - name: Collect the game files
         run: |
           mkdir -p site
-          cp index.html game.js site/
+          cp index.html game.js confidentialite.html site/
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
