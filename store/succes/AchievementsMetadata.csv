@@ -1,24 +1,24 @@
-Premier gardien,Libérer le secteur 1,False,,Revealed,10,1
-Cœur brisé,Libérer la Citadelle du Nexus,False,,Revealed,40,2
-Arcfall libéré,Terminer l'aventure,False,,Revealed,60,3
-Sang-froid,Libérer un secteur en Difficile,False,,Revealed,40,4
-Increvable,Libérer un secteur sans mourir,False,,Revealed,40,5
-Éclair,Gagner une médaille Temps,False,,Revealed,15,6
-Glaneur,Gagner une médaille Éclats,False,,Revealed,15,7
-Médaillé,Réunir 12 médailles,False,,Revealed,40,8
-Collectionneur,Réunir les 24 médailles,False,,Revealed,100,9
-Première page,Trouver une archive,False,,Revealed,10,10
-Toute la vérité,Trouver les 24 archives,False,,Revealed,75,11
-Encore !,Terminer la partie +1,False,,Revealed,60,12
-Légende,Terminer la partie +5,False,,Revealed,120,13
-Rempart,Survie : repousser 10 vagues,False,,Revealed,25,14
-Forteresse,Survie : repousser 20 vagues,False,,Revealed,60,15
-Six d'un coup,Enchaîner les six boss,False,,Revealed,75,16
-Au quotidien,Réussir un défi du jour,False,,Revealed,10,17
-Habitué,Réussir 7 défis du jour,False,,Revealed,30,18
-Armurerie,Acheter tout l'atelier,False,,Revealed,50,19
-Arsenal,Avoir les 4 armes au niveau 3,False,,Revealed,25,20
-Exterminateur,Détruire 1000 ennemis,False,,Revealed,30,21
-Grand nettoyage,5 ennemis avec une seule nova,False,,Revealed,15,22
-Danseur,Mini-boss vaincu sans être touché,False,,Revealed,20,23
-Intouchable,Boss vaincu sans être touché,False,,Revealed,35,24
+First Guardian,Free sector 1,False,,Revealed,10,1
+Broken Heart,Free the Nexus Citadel,False,,Revealed,40,2
+Arcfall Freed,Finish the adventure,False,,Revealed,60,3
+Cold Blood,Free a sector on Hard,False,,Revealed,40,4
+Unbreakable,Free a sector without dying,False,,Revealed,40,5
+Lightning,Earn a Time medal,False,,Revealed,15,6
+Gatherer,Earn a Shards medal,False,,Revealed,15,7
+Decorated,Collect 12 medals,False,,Revealed,40,8
+Collector,Collect all 24 medals,False,,Revealed,100,9
+First Page,Find an archive,False,,Revealed,10,10
+The Whole Truth,Find all 24 archives,False,,Revealed,75,11
+Once More!,Finish new game +1,False,,Revealed,60,12
+Legend,Finish new game +5,False,,Revealed,120,13
+Rampart,Survival: clear 10 waves,False,,Revealed,25,14
+Fortress,Survival: clear 20 waves,False,,Revealed,60,15
+Six in a Row,Beat all six bosses in a row,False,,Revealed,75,16
+Everyday Hero,Win a daily challenge,False,,Revealed,10,17
+Regular,Win 7 daily challenges,False,,Revealed,30,18
+Armoury,Buy everything in the workshop,False,,Revealed,50,19
+Arsenal,Get all 4 weapons to level 3,False,,Revealed,25,20
+Exterminator,Destroy 1000 enemies,False,,Revealed,30,21
+Spring Cleaning,5 enemies with a single nova,False,,Revealed,15,22
+Dancer,Beat a mini-boss without being hit,False,,Revealed,20,23
+Untouchable,Beat a boss without being hit,False,,Revealed,35,24

@@ -53,12 +53,13 @@ le questionnaire « Sécurité des données » restent à remplir pour une sorti
 
 ## 5. Succès (facultatif)
 
-Les 24 succès s'importent d'un coup, avec leurs icônes et leur traduction anglaise. Les fichiers sont dans
+Les 24 succès s'importent d'un coup, avec leurs icônes et leur traduction française. Les fichiers sont dans
 `store/succes/` ; `node store/succes/generer.cjs` (Playwright) les reconstruit.
 
 1. Faites un `.zip` **sans sous-dossier** avec les trois `.csv` et les images de `icones/` :
    `cd store/succes && zip -j succes.zip *.csv icones/*.png`
-2. L'anglais (`en-US`) doit déjà être une langue du projet Play Jeux ; sinon, retirez `AchievementsLocalizations.csv`.
+2. La langue par défaut du projet Play Jeux est l'anglais (`en-US`). Le français (`fr-FR`) doit déjà y être ajouté
+   (Modifier les propriétés → Gérer les traductions) ; sinon, retirez `AchievementsLocalizations.csv`.
    L'import n'ajoute pas de traduction à un succès qui existe déjà.
 3. **Play Jeux → Configuration et gestion → Succès → Importer des succès**, puis enregistrez en brouillon.
 4. Inscrivez les identifiants dans `play_games.xml`, publiez la configuration, puis la nouvelle version du jeu.
