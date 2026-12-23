@@ -1,4 +1,4 @@
-# Hexacœur
+# Arcfall
 
 Un run-and-gun d'exploration original, dans l'esprit des grands jeux d'action Amiga du début des
 années 90 (grands niveaux ouverts à fouiller, tir dans toutes les directions, arc électrique,
@@ -6,9 +6,6 @@ mode boule, smart bomb), avec un confort de jeu actuel.
 
 Tout est généré par le code : aucun fichier image ni son. Le jeu tient dans `index.html` et
 `game.js`, sans dépendance ni étape de compilation.
-
-Le jeu s'appelait d'abord **Arcfall** : le dépôt, les adresses, les fichiers téléchargeables et les
-identifiants techniques gardent ce nom, pour que les liens et les parties enregistrées restent valables.
 
 **Jouer tout de suite**
 
@@ -181,7 +178,7 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
 
   | Secteur | Particularités | Boss |
   |---|---|---|
-  | 1. Les Terres de Braise | cinq zones, chemins multiples (crête ou caverne), 3 secrets | Gardien de Braise |
+  | 1. Les Terres de Braise | cinq zones, chemins multiples (crête ou caverne), 3 secrets | Gardien Hexacœur |
   | 2. Les Cavernes de Givre | sol gelé qui glisse, stalactites qui tombent | Sentinelle Cryo (serpent de glace) |
   | 3. La Forge Abyssale | fosses de lave, bombardiers, portes à détruire au tir | Colosse de la Forge (haut-fourneau marcheur) |
   | 4. La Citadelle du Nexus | tout à la fois, ennemis plus résistants | Cœur du Nexus (œil géant et ses nœuds) |
@@ -241,7 +238,7 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
 - **Décors** : chaque secteur a ses matières, ses accessoires et ses plans de profondeur : jungle en ruine, montagnes sous une aurore, usines et volcans, mégapole néon, coupoles sous l'océan, épaves en orbite.
 - **Lumière** : lampes, cristaux, lave, tirs et explosions éclairent le décor, avec ombres portées et reflets sur l'eau et la glace. Elle s'allège toute seule sur un appareil lent.
 - **Boss géants**, chacun avec ses parties destructibles. Leur point faible subit tous les dégâts quand il s'ouvre, et leurs grosses attaques sont annoncées :
-  - **Gardien de Braise** : deux poings articulés, balayage et rayon ;
+  - **Gardien Hexacœur** : deux poings articulés, balayage et rayon ;
   - **Sentinelle Cryo** : un serpent de glace qui plonge sous le sol et jaillit sous vos pieds, quatre cristaux dorsaux ;
   - **Colosse de la Forge** : un haut-fourneau qui marche, saute, crache des flammes et vous aspire, deux cheminées-mortiers ;
   - **Cœur du Nexus** : un œil qui se téléporte, croix de rayons et colonnes d'énergie, quatre nœuds en orbite ;
@@ -313,6 +310,3 @@ partie du jeu.
 - **L'Orbite brisée** (1.46) : sixième et dernier secteur, aux commandes d'un vaisseau, et le Léviathan.
 - **Partie + et histoire** : cinq tours supplémentaires, récits et dialogues, archives, succès, partage des
   défis, tir automatique moins puissant et classements mondiaux prêts à être activés.
-- **Édition Play Store** (1.52, 1.54) : transfert de la partie entre les deux applications et classements
-  mondiaux Google Play Jeux.
-- **Hexacœur** : nouveau nom du jeu. Le premier boss, qui le portait, devient le Gardien de Braise.

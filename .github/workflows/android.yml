@@ -70,5 +70,5 @@ jobs:
           cp android/app/build/outputs/bundle/storeRelease/app-store-release.aab arcfall-play-store.aab
           gh release delete arcfall-apk --yes --cleanup-tag || true
           gh release create arcfall-apk arcfall.apk arcfall-play-store.aab --target "$GITHUB_SHA" \
-            --title "Hexacœur 1.$ARCFALL_BUILD — APK Android" \
+            --title "Arcfall 1.$ARCFALL_BUILD — APK Android" \
             --notes "Téléchargez arcfall.apk sur votre téléphone, ouvrez-le et autorisez l'installation depuis cette source. Les mises à jour s'installent par-dessus, sans désinstaller. arcfall-play-store.aab ne s'installe pas : il est destiné à la Play Console. Version 1.$ARCFALL_BUILD, construite depuis ${GITHUB_SHA::7}."
