@@ -50,7 +50,8 @@ jobs:
           chmod +x gradlew
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          ./gradlew --no-daemon assembleDebug assembleRelease
+          # direct = APK de la release GitHub ; store = paquet AAB à importer dans la Play Console
+          ./gradlew --no-daemon assembleDirectRelease bundleStoreRelease || ./gradlew --no-daemon assembleDirectRelease bundleStoreRelease
       # L'artefact est un bonus : s'il dépasse le quota de stockage du compte,
       # la publication dans la release continue quand même.
       - uses: actions/upload-artifact@v4
@@ -59,15 +60,15 @@ jobs:
           name: arcfall-apk
           retention-days: 3
           path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/direct/release/*.apk
       - name: Publish the APK as a direct download (release "arcfall-apk")
         if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && steps.key.outputs.fixed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk arcfall.apk
+          cp android/app/build/outputs/apk/direct/release/app-direct-release.apk arcfall.apk
+          cp android/app/build/outputs/bundle/storeRelease/app-store-release.aab arcfall-play-store.aab
           gh release delete arcfall-apk --yes --cleanup-tag || true
-          gh release create arcfall-apk arcfall.apk --target "$GITHUB_SHA" \
+          gh release create arcfall-apk arcfall.apk arcfall-play-store.aab --target "$GITHUB_SHA" \
             --title "Arcfall 1.$ARCFALL_BUILD — APK Android" \
-            --notes "Téléchargez arcfall.apk sur votre téléphone, ouvrez-le et autorisez l'installation depuis cette source. Les mises à jour s'installent par-dessus, sans désinstaller. Version 1.$ARCFALL_BUILD, construite depuis ${GITHUB_SHA::7}."
+            --notes "Téléchargez arcfall.apk sur votre téléphone, ouvrez-le et autorisez l'installation depuis cette source. Les mises à jour s'installent par-dessus, sans désinstaller. arcfall-play-store.aab ne s'installe pas : il est destiné à la Play Console. Version 1.$ARCFALL_BUILD, construite depuis ${GITHUB_SHA::7}."

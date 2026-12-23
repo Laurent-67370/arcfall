@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Identifiants Google Play Jeux d'Arcfall (Play Console → Play Jeux). Ce ne sont pas des secrets :
+  ils sont lisibles dans l'APK. Tant que game_services_project_id est vide, les classements mondiaux
+  sont désactivés. Un classement ou un succès sans identifiant attend sur le téléphone.
+  Procédure complète : store/PLAY_JEUX.md
+-->
+<resources>
+    <string name="game_services_project_id" translatable="false"></string>
+
+    <string name="leaderboard_adv0" translatable="false"></string> <!-- Aventure · Facile -->
+    <string name="leaderboard_adv1" translatable="false"></string> <!-- Aventure · Normal -->
+    <string name="leaderboard_adv2" translatable="false"></string> <!-- Aventure · Difficile -->
+    <string name="leaderboard_surv" translatable="false"></string> <!-- Survie (vagues) -->
+    <string name="leaderboard_rush" translatable="false"></string> <!-- Enchaînement des boss (temps) -->
+    <string name="leaderboard_daily" translatable="false"></string> <!-- Défi du jour (temps) -->
+
+    <string name="achievement_s1" translatable="false"></string> <!-- PREMIER GARDIEN -->
+    <string name="achievement_s4" translatable="false"></string> <!-- CŒUR BRISÉ -->
+    <string name="achievement_end" translatable="false"></string> <!-- ARCFALL LIBÉRÉ -->
+    <string name="achievement_hard" translatable="false"></string> <!-- SANG-FROID -->
+    <string name="achievement_alive" translatable="false"></string> <!-- INCREVABLE -->
+    <string name="achievement_fast" translatable="false"></string> <!-- ÉCLAIR -->
+    <string name="achievement_shards" translatable="false"></string> <!-- GLANEUR -->
+    <string name="achievement_med12" translatable="false"></string> <!-- MÉDAILLÉ -->
+    <string name="achievement_med24" translatable="false"></string> <!-- COLLECTIONNEUR -->
+    <string name="achievement_arch1" translatable="false"></string> <!-- PREMIÈRE PAGE -->
+    <string name="achievement_arch24" translatable="false"></string> <!-- TOUTE LA VÉRITÉ -->
+    <string name="achievement_ng1" translatable="false"></string> <!-- ENCORE ! -->
+    <string name="achievement_ng5" translatable="false"></string> <!-- LÉGENDE -->
+    <string name="achievement_surv10" translatable="false"></string> <!-- REMPART -->
+    <string name="achievement_surv20" translatable="false"></string> <!-- FORTERESSE -->
+    <string name="achievement_rush" translatable="false"></string> <!-- SIX D'UN COUP -->
+    <string name="achievement_day1" translatable="false"></string> <!-- AU QUOTIDIEN -->
+    <string name="achievement_day7" translatable="false"></string> <!-- HABITUÉ -->
+    <string name="achievement_shop" translatable="false"></string> <!-- ARMURERIE -->
+    <string name="achievement_arms" translatable="false"></string> <!-- ARSENAL -->
+    <string name="achievement_kills" translatable="false"></string> <!-- EXTERMINATEUR -->
+    <string name="achievement_nova" translatable="false"></string> <!-- GRAND NETTOYAGE -->
+    <string name="achievement_mini0" translatable="false"></string> <!-- DANSEUR -->
+    <string name="achievement_boss0" translatable="false"></string> <!-- INTOUCHABLE -->
+</resources>

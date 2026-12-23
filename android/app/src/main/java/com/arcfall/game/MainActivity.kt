@@ -30,7 +30,7 @@ import kotlin.math.abs
  * Arcfall pour Android.
  *
  * Le jeu (arcfall/index.html + game.js) est embarqué dans l'APK et servi en
- * local : il tourne hors ligne (Internet ne sert qu'à signaler une mise à jour). Cette activité fournit la couche
+ * local : il tourne hors ligne (Internet ne sert qu'aux mises à jour et aux classements). Cette activité fournit la couche
  * native : plein écran immersif en paysage, manettes physiques (y compris la
  * visée 360° au stick droit), vibrations, pause avec Retour et quand on quitte
  * l'application, écran maintenu allumé.
@@ -38,6 +38,7 @@ import kotlin.math.abs
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
+    private lateinit var scores: PlayScores
     private val pad = mutableMapOf<String, Boolean>()
     private var aimX = 0f
     private var aimY = 0f
@@ -54,6 +55,7 @@ class MainActivity : Activity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
+        scores = PlayScores(this)
         web = WebView(this).apply {
             setBackgroundColor(0xFF05030C.toInt())
             settings.javaScriptEnabled = true
@@ -203,9 +205,40 @@ class MainActivity : Activity() {
             runOnUiThread { finishAndRemoveTask() }
         }
 
+        /** Vrai pour l'édition Google Play : le jeu ne signale pas lui-même les mises à jour. */
+        @JavascriptInterface
+        fun store(): Boolean = BuildConfig.STORE
+
+        /** Vrai si les classements mondiaux sont configurés : le jeu affiche alors leur menu. */
+        @JavascriptInterface
+        fun online(): Boolean = scores.available
+
+        @JavascriptInterface
+        fun submitScore(board: String, value: Double) {
+            runOnUiThread { scores.submit(board, value.toLong()) }
+        }
+
+        @JavascriptInterface
+        fun unlock(achievement: String) {
+            runOnUiThread { scores.unlock(achievement) }
+        }
+
+        @JavascriptInterface
+        fun showScores() {
+            runOnUiThread { scores.showAll() }
+        }
+
+        /** Ouvre le menu de partage d'Android avec le résultat d'un défi. */
+        @JavascriptInterface
+        fun share(text: String) {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            runOnUiThread { startActivity(Intent.createChooser(send, null)) }
+        }
+
         /** Ouvre le téléchargement du dernier APK dans le navigateur (adresse fixe). */
         @JavascriptInterface
         fun update() {
+            if (BuildConfig.STORE) return
             runOnUiThread {
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(APK_URL)))

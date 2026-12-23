@@ -5,17 +5,27 @@ plugins {
 
 android {
     namespace = "com.arcfall.game"
-    compileSdk = 35
+    compileSdk = 36
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "com.arcfall.game"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36 // exigé par Google Play pour une nouvelle application
         // ARCFALL_BUILD = nombre de commits, fourni par le workflow. Le décalage garde le code
         // au-dessus de ceux déjà publiés (Android refuse d'installer un code plus petit).
         val build = System.getenv("ARCFALL_BUILD")?.toIntOrNull()
         versionCode = if (build != null) build + 100 else 1
         versionName = if (build != null) "1.$build" else "dev"
+    }
+
+    // Deux éditions du même jeu : « direct » est l'APK des releases GitHub, qui signale ses mises à
+    // jour ; « store » est destinée à Google Play, qui s'en charge et interdit de le faire autrement.
+    buildFeatures { buildConfig = true }
+    flavorDimensions += "edition"
+    productFlavors {
+        create("direct") { dimension = "edition"; buildConfigField("boolean", "STORE", "false") }
+        create("store") { dimension = "edition"; buildConfigField("boolean", "STORE", "true") }
     }
 
     // Clé fixe fournie par le secret GitHub ARCFALL_KEYSTORE (voir README) : c'est elle qui
@@ -58,4 +68,9 @@ tasks.named("preBuild") { dependsOn(copyGame) }
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.webkit:webkit:1.12.1")
+    // Classements et succès Google Play Jeux (inactifs tant que play_games.xml est vide).
+    implementation("com.google.android.gms:play-services-games-v2:20.1.2")
+    // Play Jeux tire des versions obsolètes de ces deux bibliothèques.
+    implementation("androidx.fragment:fragment:1.8.5")
+    implementation("androidx.activity:activity:1.9.3")
 }
