@@ -166,10 +166,9 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
   friables, plateformes cachées, tunnel gyro), capsules de soin, nova et vie.
 - **3 niveaux de difficulté** : Facile (5 vies, dégâts réduits), Normal, Difficile
   (2 vies, dégâts augmentés).
-- **Héros animé** en pixel art original : jambes articulées (cinématique inverse) avec un vrai
-  cycle de course, respiration à l'arrêt, poses de saut et de chute, écrasement à l'atterrissage,
-  canon qui suit la visée, propulseur dorsal qui s'allume en l'air et écharpe de braise animée
-  par une petite simulation physique.
+- **Héros articulé en haute définition**, création originale : armure sculptée pièce par pièce (comme le
+  portrait de l'atelier), jambes à cinématique inverse, écharpe animée, dessiné à la résolution de
+  l'écran et éclairé par la lumière du décor.
 - **Déplacements nerveux** : vitesse atteinte en 1/16 s, freinage et demi-tour quasi
   instantanés, saut court dès qu'on relâche, léger flottement au sommet, chute plus franche,
   correction de coin (la tête glisse sur un rebord au lieu de bloquer) et aide au rebord
