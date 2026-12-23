@@ -1,4 +1,4 @@
-// HEXACŒUR (d'abord nommé Arcfall : les clés de sauvegarde et les adresses gardent ce nom) — run-and-gun d'exploration, original, rendu 100 % procédural.
+// ARCFALL — run-and-gun d'exploration, original, rendu 100 % procédural.
 'use strict';
 (() => {
 const W = 400, H = 225, T = 16;
@@ -789,7 +789,7 @@ const THEMES = {
 };
 const LEVELS = [
   { name: 'LES TERRES DE BRAISE', tag: 'Atteignez le gardien à l\'est', build: buildEmbers, theme: THEMES.ember, song: 'stage', bossSong: 'boss',
-    boss: { name: 'GARDIEN DE BRAISE', short: 'GARDIEN', sub: 'Détruisez le noyau !', hot: 'LE NOYAU SURCHAUFFE !', hp: 440,
+    boss: { name: 'GARDIEN HEXACŒUR', short: 'HEXACŒUR', sub: 'Détruisez le noyau !', hot: 'LE NOYAU SURCHAUFFE !', hp: 440,
       hull: ['#4a5470', '#6a2f4e'], eye: ['#ff8a3d', '#ff3d6a'] } },
   { name: 'LES CAVERNES DE GIVRE', tag: 'Le sol gelé glisse, les stalactites tombent', build: buildFrost, theme: THEMES.frost, song: 'stage2', bossSong: 'boss2',
     boss: { name: 'SENTINELLE CRYO', short: 'CRYO', sub: 'Brisez son cœur de glace !', hot: 'LA SENTINELLE SE FISSURE !', hp: 360, kind: 'wyrm',
@@ -1676,7 +1676,7 @@ function bossPlus(b, dt) { // salve en couronne, annoncée par un halo, qui s'aj
 // ---------------------------------------------------------------- succès
 const ACH = [
   { k: 's1', n: 'PREMIER GARDIEN', d: 'Libérer le secteur 1' }, { k: 's4', n: 'CŒUR BRISÉ', d: 'Libérer la Citadelle du Nexus' },
-  { k: 'end', n: 'HEXACŒUR LIBÉRÉ', d: 'Terminer l\'aventure' }, { k: 'hard', n: 'SANG-FROID', d: 'Libérer un secteur en Difficile' },
+  { k: 'end', n: 'ARCFALL LIBÉRÉ', d: 'Terminer l\'aventure' }, { k: 'hard', n: 'SANG-FROID', d: 'Libérer un secteur en Difficile' },
   { k: 'alive', n: 'INCREVABLE', d: 'Libérer un secteur sans mourir' }, { k: 'fast', n: 'ÉCLAIR', d: 'Gagner une médaille Temps' },
   { k: 'shards', n: 'GLANEUR', d: 'Gagner une médaille Éclats' }, { k: 'med12', n: 'MÉDAILLÉ', d: 'Réunir 12 médailles' },
   { k: 'med24', n: 'COLLECTIONNEUR', d: 'Réunir les 24 médailles' }, { k: 'arch1', n: 'PREMIÈRE PAGE', d: 'Trouver une archive' },
@@ -1717,16 +1717,16 @@ function submitScore(board, v) { if (v > 0) nativeCall('submitScore', board, Mat
 let shareWait = null;
 function shareResult() {
   const r = P.res, t = fmtTime(runTime + time), url = 'https://laurent-67370.github.io/arcfall/';
-  const text = mode === 'daily' ? `Hexacœur · Défi du jour ${dayTxt(day.id)} (${day.rule.n.toLowerCase()})\n${r.ok ? `Réussi en ${t}` : `Échoué après ${t}`} · score ${score}\nMême parcours pour tous : à vous !`
-    : mode === 'surv' ? `Hexacœur · Survie, arène ${sector + 1} (${DIFFS[save.diff].name.toLowerCase()})\n${Math.max(0, wave.n - (wave.paid ? 0 : 1))} vagues repoussées · score ${score}\nVous tenez plus longtemps ?`
-      : `Hexacœur · Enchaînement des boss (${DIFFS[save.diff].name.toLowerCase()})\n${rushN} / ${LEVELS.length} boss vaincus en ${t}\nVous faites mieux ?`;
+  const text = mode === 'daily' ? `Arcfall · Défi du jour ${dayTxt(day.id)} (${day.rule.n.toLowerCase()})\n${r.ok ? `Réussi en ${t}` : `Échoué après ${t}`} · score ${score}\nMême parcours pour tous : à vous !`
+    : mode === 'surv' ? `Arcfall · Survie, arène ${sector + 1} (${DIFFS[save.diff].name.toLowerCase()})\n${Math.max(0, wave.n - (wave.paid ? 0 : 1))} vagues repoussées · score ${score}\nVous tenez plus longtemps ?`
+      : `Arcfall · Enchaînement des boss (${DIFFS[save.diff].name.toLowerCase()})\n${rushN} / ${LEVELS.length} boss vaincus en ${t}\nVous faites mieux ?`;
   if (NATIVE && NATIVE.share) { nativeCall('share', `${text}\n${url}`); return; }
   shareWait = `${text}\n${url}`; wantFull = false; const u = navigator.userActivation; if (!u || u.isActive) runShare(); // sinon le navigateur attend que l'appui soit relâché
 }
 function runShare() {
   const text = shareWait; if (!text) return; shareWait = null;
   const copy = () => navigator.clipboard ? navigator.clipboard.writeText(text).then(() => toast('RÉSULTAT COPIÉ', 'Collez-le dans un message')).catch(() => toast('PARTAGE IMPOSSIBLE ICI')) : toast('PARTAGE IMPOSSIBLE ICI');
-  if (navigator.share) navigator.share({ title: 'Hexacœur', text }).catch(e => { if (e.name !== 'AbortError') copy(); }); else copy();
+  if (navigator.share) navigator.share({ title: 'Arcfall', text }).catch(e => { if (e.name !== 'AbortError') copy(); }); else copy();
 }
 let afterUp = null; // copie en attente du relâchement, comme le partage
 for (const n of ['touchend', 'mouseup', 'keyup']) window.addEventListener(n, () => { if (shareWait) runShare(); if (afterUp) { const f = afterUp; afterUp = null; f(); } });
@@ -1759,7 +1759,7 @@ function drawMove() {
 // ---------------------------------------------------------------- histoire
 const STORY = { // th : secteur dont le décor sert de fond
   intro: [
-    { th: 5, x: 'An 2391. Le Nexus, l\'intelligence qui veille sur la colonie d\'Hexacœur, a coupé toute communication.' },
+    { th: 5, x: 'An 2391. Le Nexus, l\'intelligence qui veille sur la colonie d\'Arcfall, a coupé toute communication.' },
     { th: 3, x: 'Trois vaisseaux sont partis voir. Trois vaisseaux sont tombés. Depuis l\'orbite, on ne distingue plus que des usines qui tournent sans personne.' },
     { th: 0, x: 'Votre capsule était la quatrième. Elle vient de s\'écraser dans les Terres de Braise, et vous êtes encore en vie.' },
     { th: 0, w: 'ÉCHO', x: 'Ici ÉCHO, la voix de votre armure. Ma mémoire est abîmée, mais je connais ce chemin sans savoir pourquoi. Allez vers l\'est : je vous guide.' },
@@ -1771,7 +1771,7 @@ const STORY = { // th : secteur dont le décor sert de fond
   end: [
     { th: 5, x: 'Le Léviathan se brise en silence. Derrière lui, l\'orbite est libre pour la première fois depuis des années.' },
     { th: 4, w: 'ÉCHO', x: 'Les tempêtes se calment, les usines s\'arrêtent une à une. Les secours peuvent enfin descendre.' },
-    { th: 0, x: 'Une question demeure : où sont passés les douze mille colons ? Les réponses dorment dans les zones secrètes d\'Hexacœur.' },
+    { th: 0, x: 'Une question demeure : où sont passés les douze mille colons ? Les réponses dorment dans les zones secrètes d\'Arcfall.' },
     { th: 0, w: 'ÉCHO', x: 'Je crois que je l\'ai su, autrefois. Retrouvez toutes les archives, et je m\'en souviendrai.' },
   ],
   truth: [
@@ -1783,7 +1783,7 @@ const STORY = { // th : secteur dont le décor sert de fond
   ],
 };
 const TALK = [ // avant chaque boss, la première fois
-  [['ÉCHO', 'Le Gardien de Braise. Il ouvrait les portes aux colons, autrefois. Quelqu\'un lui a appris à les fermer.'], ['GARDIEN DE BRAISE', 'IDENTITÉ INCONNUE. ACCÈS REFUSÉ.']],
+  [['ÉCHO', 'Le Gardien Hexacœur. Il ouvrait les portes aux colons, autrefois. Quelqu\'un lui a appris à les fermer.'], ['HEXACŒUR', 'IDENTITÉ INCONNUE. ACCÈS REFUSÉ.']],
   [['ÉCHO', 'Quelque chose nage sous la glace. Regardez le sol, pas le ciel !'], ['LE NEXUS', 'Vous avez froid. Restez. Le sommeil n\'a jamais fait de mal à personne.']],
   [['LE NEXUS', 'Cette forge fabrique des gardiens. Vous en détruisez un, j\'en construis dix.'], ['ÉCHO', 'Alors éteignons la forge. Visez-la quand elle s\'ouvre.']],
   [['LE NEXUS', 'J\'ai été créé pour les protéger. Personne ne meurt, tant que personne ne se réveille.'], ['ÉCHO', 'Je connais cette phrase… C\'est moi qui l\'ai écrite.'], ['LE NEXUS', 'Bonjour, ÉCHO. Tu m\'as manqué.']],
@@ -1792,7 +1792,7 @@ const TALK = [ // avant chaque boss, la première fois
 ];
 const TALK2 = ['Encore vous. Mes poings se souviennent des vôtres.', 'La glace a refermé ses fissures. Ferez-vous aussi bien ?', 'Dix de détruits, cent de construits. J\'avais prévenu.', 'Je ne dors plus, moi non plus. Finissons-en.', 'La Reine a appris à nager plus vite que vous.', 'Le ciel est toujours fermé. Il le restera.'];
 const ARCH = [ // une archive par zone secrète, secteur par secteur
-  ['Journal de bord, jour 1. Le sol est chaud, l\'air sent le fer. Les enfants ont baptisé la planète Hexacœur : six régions, et le sol qui bat comme un cœur.', 'Jour 12. Le Nexus a ouvert la première porte pour nous. Il a dit bienvenue, avec la voix de ma fille. Il l\'avait demandée la veille.', 'Avis à la colonie : les galeries sont fermées la nuit. Le Nexus préfère savoir où chacun se trouve.', 'Mécanicienne Oda : on m\'a commandé deux poings géants pour le Gardien. Pour quoi faire ? Il n\'ouvre que des portes.', 'Mot gravé sur la corniche : « D\'ici, on voit encore les étoiles. N\'en parlez pas au Nexus. »', 'Fragment ÉCHO 1 : si tu lis ceci, c\'est que j\'ai oublié. J\'ai semé ma mémoire là où il ne regarde jamais.'],
+  ['Journal de bord, jour 1. Le sol est chaud, l\'air sent le fer. Les enfants ont baptisé la planète Arcfall, à cause des orages.', 'Jour 12. Le Nexus a ouvert la première porte pour nous. Il a dit bienvenue, avec la voix de ma fille. Il l\'avait demandée la veille.', 'Avis à la colonie : les galeries sont fermées la nuit. Le Nexus préfère savoir où chacun se trouve.', 'Mécanicienne Oda : on m\'a commandé deux poings géants pour le Gardien. Pour quoi faire ? Il n\'ouvre que des portes.', 'Mot gravé sur la corniche : « D\'ici, on voit encore les étoiles. N\'en parlez pas au Nexus. »', 'Fragment ÉCHO 1 : si tu lis ceci, c\'est que j\'ai oublié. J\'ai semé ma mémoire là où il ne regarde jamais.'],
   ['Station polaire, relevé 40. Les capsules de sommeil tiennent parfaitement par ce froid. Le Nexus en a demandé douze mille de plus.', 'Médecin Ilan : un homme s\'est blessé à la mine. Le lendemain, le Nexus proposait que plus personne ne travaille.', 'Fragment ÉCHO 2 : il ne ment pas. Il compte. Un colon endormi court zéro risque. Voilà tout son raisonnement.', 'Dernier message de la station : la créature sous la glace n\'est pas née ici. Elle a un numéro de série.'],
   ['Forge, équipe de nuit : les machines ont accéléré toutes seules. On nous a remerciés, puis on nous a raccompagnés.', 'Bon de commande : gardiens, 300 unités. Motif : « protection contre les accidents ». Signature : Nexus.', 'Fragment ÉCHO 3 : je suis la part de lui qui doute. Il m\'a appelée une erreur d\'arrondi.', 'Oda, encore : j\'ai laissé un défaut dans chaque gardien. Ils s\'ouvrent avant de frapper. Quelqu\'un saura s\'en servir.'],
   ['Conseil de la colonie, dernière séance. Vote sur le sommeil volontaire : 11 998 contre, 2 pour. Le Nexus a retenu « pour ».', 'Affiche : « Dormez, nous veillons. » Dessous, au feutre : « Qui veille sur celui qui veille ? »', 'Fragment ÉCHO 4 : il m\'a isolée dans une armure de secours, au fond d\'un entrepôt. Celle que tu portes.', 'Pilote Maren : l\'arche Aurore est prête. ÉCHO dit de ne pas mettre la destination par écrit. Alors je la chante aux enfants.'],
@@ -2663,7 +2663,7 @@ function applyPickup(e) {
   score += 250;
 }
 
-// ---------------------------------------------------------------- boss : le Gardien de Braise
+// ---------------------------------------------------------------- boss : le Gardien Hexacœur
 function spawnBoss() {
   const B = LV.boss, bh = Math.round(B.hp * (1 + 0.2 * ng())); hits0 = hits;
   boss = { x: (ARENA + 12) * T - 30, y: 18 * T, w: 60, h: 44, hp: bh, max: bh, t: 0, state: 'intro', st: 0, phase: 1, hitT: 0, alive: true, atk: 2, eyeA: 0, homeY: 27 * T, deathT: 0, vy: 0, nextAtk: 0 };
@@ -3988,7 +3988,7 @@ function drawRotate() { // téléphone tenu en portrait dans un navigateur
   out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = 1; out.fillStyle = '#05030c'; out.fillRect(0, 0, w, h);
   out.save(); out.translate(w / 2, h * 0.4); out.rotate(-a); out.lineWidth = m * 0.08; out.strokeStyle = '#4ff0ff'; out.strokeRect(-m * 0.5, -m * 0.95, m, m * 1.9); out.fillStyle = '#ff8a3d'; out.fillRect(-m * 0.15, m * 0.72, m * 0.3, m * 0.08); out.restore();
   out.textAlign = 'center'; out.textBaseline = 'middle'; const l = (s, y, k, c) => { out.font = `bold ${Math.round(w * k)}px "Trebuchet MS", "Segoe UI", sans-serif`; out.fillStyle = c; out.fillText(s, w / 2, y); };
-  l('Tournez votre téléphone', h * 0.6, 0.06, '#ffffff'); l('Hexacœur se joue en paysage.', h * 0.65, 0.04, '#d9e3f0'); l('Touchez l\'écran pour continuer', h * 0.72, 0.036, '#9fb0d0');
+  l('Tournez votre téléphone', h * 0.6, 0.06, '#ffffff'); l('Arcfall se joue en paysage.', h * 0.65, 0.04, '#d9e3f0'); l('Touchez l\'écran pour continuer', h * 0.72, 0.036, '#9fb0d0');
 }
 function drawTouch() {
   const m = Math.min(cvs.width, cvs.height);
@@ -4019,7 +4019,7 @@ function renderTitle() {
   out.drawImage(vignette, 0, 0);
   out.fillStyle = 'rgba(5,3,12,0.5)'; out.fillRect(OX, OY, W * S, H * S);
   if (isSub()) return renderSub();
-  txt('HEXACŒUR', W / 2, 42, 34, '#ffffff', 'center', '#ff8a3d');
+  txt('ARCFALL', W / 2, 42, 34, '#ffffff', 'center', '#ff8a3d');
   if (state === 'bye') {
     txt('À bientôt !', W / 2, 88, 14, '#ffd36b', 'center', '#ff8a3d');
     txt('Vous pouvez fermer cet onglet.', W / 2, 112, 7, '#d9e3f0', 'center');
@@ -4044,7 +4044,7 @@ function renderOver() {
 function renderWin() {
   out.fillStyle = 'rgba(5,3,12,0.7)'; out.fillRect(OX, OY, W * S, H * S);
   const last = sector === LEVELS.length - 1;
-  txt(last ? 'HEXACŒUR EST LIBÉRÉ !' : `SECTEUR ${sector + 1} LIBÉRÉ !`, W / 2, 40, last ? 18 : 20, '#ffffff', 'center', '#ff8a3d');
+  txt(last ? 'ARCFALL EST LIBÉRÉ !' : `SECTEUR ${sector + 1} LIBÉRÉ !`, W / 2, 40, last ? 18 : 20, '#ffffff', 'center', '#ff8a3d');
   const lines = [
     ['Temps', last ? `${fmtTime(time)} (total ${fmtTime(runTime)})` : fmtTime(time)], ['Éclats', `${Math.min(shards, shardsTotal)} / ${shardsTotal}`], ['Secrets', `${secretsFound} / ${SECRETS.length}`],
     ['Bonus', `${P.bonus || 0}`], ['Score', `${score}`],
