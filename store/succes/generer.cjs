@@ -42,12 +42,13 @@ const A = [ // clé, points, noms et descriptions (sans virgule : le format d'im
 ];
 const svg = d => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0820"/><stop offset=".55" stop-color="#2B1446"/><stop offset="1" stop-color="#8a3a4a"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="50" r="42" fill="#0b0820" fill-opacity=".35" stroke="${O}" stroke-width="3"/>${d}</svg>`;
 (async () => {
-  const bad = A.filter(a => a.slice(2, 6).some(t => /[,"\n]/.test(t)) || a[1] % 5 || a[1] < 5 || a[1] > 200), names = new Set(A.map(a => a[2]));
+  const bad = A.filter(a => a.slice(2, 6).some(t => /[,"\n]/.test(t)) || a[1] % 5 || a[1] < 5 || a[1] > 200), names = new Set(A.map(a => a[4]));
   if (A.length !== 24 || bad.length || names.size !== 24) throw Error('données invalides : ' + bad.map(a => a[0]));
   const w = (f, rows) => fs.writeFileSync(path.join(__dirname, f), rows.map(r => r.join(',')).join('\n') + '\n');
-  w('AchievementsMetadata.csv', A.map((a, i) => [a[2], a[3], 'False', '', 'Revealed', a[1], i + 1]));
-  w('AchievementsLocalizations.csv', A.map(a => [a[2], a[4], a[5], 'en-US']));
-  w('AchievementsIconsMappings.csv', A.map(a => [a[2], `succes-${a[0]}.png`]));
+  w('AchievementsMetadata.csv', A.map((a, i) => [a[4], a[5], 'False', '', 'Revealed', a[1], i + 1]));
+  // L'anglais est la langue par défaut du projet Play Jeux : le français est la traduction.
+  w('AchievementsLocalizations.csv', A.map(a => [a[4], a[2], a[3], 'fr-FR']));
+  w('AchievementsIconsMappings.csv', A.map(a => [a[4], `succes-${a[0]}.png`]));
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 512, height: 512 } });
   for (const a of A) { await p.setContent(`<body style="margin:0">${svg(a[6])}`); await p.screenshot({ path: path.join(__dirname, 'icones', `succes-${a[0]}.png`) }); }
   await b.close(); console.log(A.length, 'succès,', A.reduce((n, a) => n + a[1], 0), 'points');
