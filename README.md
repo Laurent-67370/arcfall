@@ -10,6 +10,7 @@ Tout est généré par le code : aucun fichier image ni son. Le jeu tient dans `
 **Jouer tout de suite**
 
 - dans le navigateur : <https://laurent-67370.github.io/arcfall/> ;
+- en français ou en anglais (selon la langue de l'appareil, réglable dans *Options → Langue / Language*) ;
 - sur Android : [télécharger arcfall.apk](https://github.com/Laurent-67370/arcfall/releases/download/arcfall-apk/arcfall.apk)
   (voir [Android](#android) pour l'installation).
 
@@ -37,6 +38,9 @@ python3 -m http.server 8000   # puis http://localhost:8000/
 | Changer d'arme | Q / Tab | RB |
 | Pause · son · plein écran | Entrée / Échap · M · F | Start |
 | Menus : choisir · régler · valider · retour | ↑↓ · ←→ · Entrée / Espace · Échap | Croix · A · B |
+
+Les touches du clavier et les boutons de la manette se changent dans *Options → Touches et manette*. Une touche
+déjà prise passe à la nouvelle action. Dans les menus, les touches d'origine restent toujours valables.
 
 Deux situations changent les commandes :
 
@@ -261,13 +265,16 @@ ennemis, boss, projectiles, caméra, rendu et HUD.
   sol, et l'indicateur `ship: true` dans `LEVELS`, qui active le vaisseau et le défilement.
 - Le kit note aussi un chemin de référence (`ROUTE`) que les tests automatisés suivent.
 
+Les textes sont écrits en français dans le code et traduits au moment de l'affichage : le dictionnaire `EN` contient
+les phrases, `ENRE` les textes composés (nombres, noms). Pour tout nouveau texte, ajouter sa ligne dans `EN` ;
+`__arcfall.miss` liste ceux qui n'ont pas de traduction.
+
 Pour les tests automatisés, `window.__arcfall` expose `start(secteur)`, `warp(x, y)` (en
 tuiles), `god()`, `mode(défi)`, `route`, `menu` et `tile(x, y)`.
 
 ## Pistes pour la suite
 
 - Un éditeur de niveau qui exporte la liste des sections du kit.
-- Le choix des touches.
 
 ## Publication
 
@@ -310,3 +317,5 @@ partie du jeu.
 - **L'Orbite brisée** (1.46) : sixième et dernier secteur, aux commandes d'un vaisseau, et le Léviathan.
 - **Partie + et histoire** : cinq tours supplémentaires, récits et dialogues, archives, succès, partage des
   défis, tir automatique moins puissant et classements mondiaux prêts à être activés.
+- **Anglais et choix des touches** : tout le jeu, récit et archives compris, existe en anglais ; touches du
+  clavier et boutons de la manette personnalisables, avec les noms réels des touches (AZERTY, QWERTY…) dans les conseils.

@@ -214,10 +214,11 @@ const Music = (() => {
 // ---------------------------------------------------------------- input
 const keys = {}, keyHit = {}; // keyHit : un appui très bref compte quand même pour une image
 addEventListener('keydown', e => {
-  keys[e.code] = true; if (!e.repeat) keyHit[e.code] = true; AU.unlock();
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
-  if (e.code === 'KeyM') AU.toggleMute();
-  if (e.code === 'KeyF') toggleFullscreen();
+  AU.unlock(); capName(e.code, e.key); if (grab) { grabKey(e); return; }
+  keys[e.code] = true; if (!e.repeat) keyHit[e.code] = true;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code) || (state === 'play' && boundKey(e.code))) e.preventDefault();
+  if (e.code === 'KeyM' && !boundKey('KeyM')) AU.toggleMute();
+  if (e.code === 'KeyF' && !boundKey('KeyF')) toggleFullscreen();
   if (state !== 'play' && ['Escape', 'Backspace', 'Enter'].includes(e.code)) e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -236,14 +237,16 @@ cvs.addEventListener('contextmenu', e => e.preventDefault());
 
 // tactile
 const NATIVE = window.ArcfallNative || null; // pont fourni par l'application Android
-const native = { btn: {}, aimX: 0, aimY: 0 };
+const native = { btn: {}, pad: {}, aimX: 0, aimY: 0 };
 window.__nativeKey = (b, down) => { native.btn[b] = down; AU.unlock(); };
+window.__nativePad = (i, down) => { native.pad[i] = down; AU.unlock(); }; // bouton numéroté comme dans l'API Gamepad
 window.__nativeAim = (x, y) => { native.aimX = x; native.aimY = y; };
 window.__nativePause = () => { if (state === 'play') { state = 'pause'; AU.arc(false); } };
 // bouton Retour d'Android : pause, reprise, retour au menu, et quitte depuis l'écran titre
 window.__nativeBack = () => {
   if (state === 'play') { state = 'pause'; AU.arc(false); }
   else if (state === 'pause') resume();
+  else if (grab) grab = null;
   else if (state === 'btns') state = 'opt';
   else if (story) endStory();
   else if (isSub()) closeHelp();
@@ -310,16 +313,24 @@ cvs.addEventListener('touchcancel', handleTouches, { passive: false });
 const inp = { x: 0, up: false, down: false, dash: false, jump: false, fire: false, arc: false, roll: false, nova: false, pause: false, swap: false, aimX: 1, aimY: 0, free: false };
 const prev = {};
 const pressed = {};
+let inMenu = true;
+function padHit(i) { // bouton i d'une manette, vue par le navigateur ou transmise par l'application Android
+  if (native.pad[i]) return true; const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (const p of pads) if (p && p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.4)) return true; return false;
+}
 function readInput() {
   const k = c => !!keys[c] || !!keyHit[c];
-  let x = (k('ArrowRight') || k('KeyD') ? 1 : 0) - (k('ArrowLeft') || k('KeyA') ? 1 : 0);
-  let up = k('ArrowUp') || k('KeyW'), down = k('ArrowDown') || k('KeyS');
-  let jump = k('Space') || k('KeyZ'), fire = k('KeyX') || k('KeyJ') || mouse.l, arc = k('KeyC') || k('KeyK') || mouse.r;
-  let roll = k('ShiftLeft') || k('ShiftRight') || k('KeyL'), nova = k('KeyV') || k('KeyN');
-  let pause = k('Enter') || k('Escape') || k('KeyP'), swap = k('KeyQ') || k('Tab');
+  const menu = state !== 'play', K = menu ? KB0 : KB, Q = menu ? PAD0 : PAD, kd = a => K[a].some(k), pd = a => Q[a].some(padHit);
+  let x = (kd('right') ? 1 : 0) - (kd('left') ? 1 : 0);
+  let up = kd('up'), down = kd('down');
+  let jump = kd('jump'), fire = kd('fire') || mouse.l, arc = kd('arc') || mouse.r;
+  let roll = kd('roll'), nova = kd('nova');
+  let pause = kd('pause') || k('Escape'), swap = kd('swap');
   let enter = k('Enter'), esc = k('Escape') || k('Backspace');
-  let dash = k('KeyE') || k('KeyB');
+  let dash = kd('dash');
   let sx = 0, sy = 0;
+  if (pd('jump')) jump = true; if (pd('fire')) fire = true; if (pd('roll')) roll = true; if (pd('nova')) nova = true;
+  if (pd('arc')) arc = true; if (pd('swap')) swap = true; if (pd('pause')) pause = true; if (pd('dash')) dash = true; if (padHit(9)) enter = true;
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   for (const p of pads) {
     if (!p) continue;
@@ -328,8 +339,6 @@ function readInput() {
     if (Math.abs(ax) > 0.35) x = Math.sign(ax);
     if (ay < -0.5) up = true; if (ay > 0.5) down = true;
     if (bt(14)) x = -1; if (bt(15)) x = 1; if (bt(12)) up = true; if (bt(13)) down = true;
-    if (bt(0)) jump = true; if (bt(2) || bt(7)) fire = true; if (bt(1)) roll = true; if (bt(3)) nova = true;
-    if (bt(4) || bt(6)) arc = true; if (bt(5)) swap = true; if (bt(9)) pause = enter = true; if (bt(10) || bt(11)) dash = true;
     const rx = p.axes[2] || 0, ry = p.axes[3] || 0;
     if (rx * rx + ry * ry > 0.25) { sx = rx; sy = ry; fire = fire || !arc; }
     if (p.buttons.some(b => b.pressed)) AU.unlock();
@@ -352,6 +361,7 @@ function readInput() {
   if (native.aimX * native.aimX + native.aimY * native.aimY > 0.25) { sx = native.aimX; sy = native.aimY; fire = fire || !arc; }
   for (const c in keyHit) delete keyHit[c];
   Object.assign(inp, { x, up, down, dash, jump, fire, arc, roll, nova, pause, swap, enter, esc, left: x < 0, right: x > 0 });
+  if (menu !== inMenu) { inMenu = menu; if (save.kb || save.pad) Object.assign(prev, inp); } // une touche tenue peut changer de sens entre le jeu et les menus
   for (const n of ['jump', 'dash', 'roll', 'nova', 'pause', 'swap', 'fire', 'up', 'down', 'left', 'right', 'enter', 'esc']) { pressed[n] = inp[n] && !prev[n]; prev[n] = inp[n]; }
   // visée
   inp.free = false;
@@ -1346,11 +1356,178 @@ const DIFFS = [
   { name: 'NORMAL', dmg: 1, lives: 3 },
   { name: 'DIFFICILE', dmg: 1.4, lives: 2 },
 ];
-const save = { unlocked: 0, diff: 1, mus: 7, sfx: 8, q: 0, assist: 1, map: 1, tuto: 1, tut: 0, bs: 1, ba: 1, btn: {}, run: null,
+// ---------------------------------------------------------------- langue : les textes sont écrits en français, EN les traduit à l'affichage
+const LANGS = ['fr', 'en'], sysLang = () => /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en';
+let LANG = 'fr';
+const EN = {
+  'LES TERRES DE BRAISE': 'THE EMBER LANDS', 'Atteignez le gardien à l\'est': 'Reach the guardian in the east', 'GARDIEN HEXACŒUR': 'HEXACORE GUARDIAN', 'HEXACŒUR': 'HEXACORE', 'Détruisez le noyau !': 'Destroy the core!', 'LE NOYAU SURCHAUFFE !': 'THE CORE IS OVERHEATING!',
+  'LES CAVERNES DE GIVRE': 'THE FROST CAVERNS', 'Le sol gelé glisse, les stalactites tombent': 'Frozen ground slips, icicles fall', 'SENTINELLE CRYO': 'CRYO SENTINEL', 'CRYO': 'CRYO', 'Brisez son cœur de glace !': 'Shatter its heart of ice!', 'LA SENTINELLE SE FISSURE !': 'THE SENTINEL IS CRACKING!',
+  'LA FORGE ABYSSALE': 'THE ABYSSAL FORGE', 'Évitez la lave, détruisez les portes au tir': 'Avoid the lava, shoot the doors down', 'COLOSSE DE LA FORGE': 'FORGE COLOSSUS', 'COLOSSE': 'COLOSSUS', 'Éteignez la forge !': 'Put out the forge!', 'LA FORGE S\'EMBRASE !': 'THE FORGE IS ABLAZE!',
+  'LA CITADELLE DU NEXUS': 'THE NEXUS CITADEL', 'Tout ce que vous avez appris, d\'un coup': 'Everything you have learned, all at once', 'CŒUR DU NEXUS': 'HEART OF THE NEXUS', 'NEXUS': 'NEXUS', 'Détruisez le Cœur !': 'Destroy the Heart!', 'LE CŒUR SE DÉCHAÎNE !': 'THE HEART GOES WILD!',
+  'LA CITÉ ENGLOUTIE': 'THE SUNKEN CITY', 'Plongez : certains passages sont sous l\'eau': 'Dive: some passages are underwater', 'REINE ABYSSALE': 'ABYSSAL QUEEN', 'REINE': 'QUEEN', 'Visez l\'œil sous la cloche !': 'Aim for the eye under the bell!', 'LA REINE EST FURIEUSE !': 'THE QUEEN IS FURIOUS!',
+  'L\'ORBITE BRISÉE': 'THE BROKEN ORBIT', 'Le vaisseau avance seul · Saut : vrille pour esquiver': 'The ship flies on its own · Jump: roll to dodge', 'LÉVIATHAN': 'LEVIATHAN', 'Détruisez ses tourelles, visez le canon ouvert': 'Destroy its turrets, aim for the open cannon', 'LE LÉVIATHAN S\'EMBRASE !': 'THE LEVIATHAN IS ABLAZE!',
+  // difficulté, atelier, armures, médailles, armes
+  'FACILE': 'EASY', 'NORMAL': 'NORMAL', 'DIFFICILE': 'HARD', 'BLINDAGE': 'PLATING', '+20 points de vie par niveau': '+20 health per level', 'DOUBLE SAUT': 'DOUBLE JUMP', 'Appuyez encore sur Saut en l\'air': 'Press Jump again in mid-air', 'DASH': 'DASH', 'Ruée éclair : traverse ennemis, tirs et champs de force': 'Burst through enemies, shots and force fields', 'ARC LONG': 'LONG ARC', 'L\'arc électrique porte plus loin': 'The electric arc reaches further', 'AIMANT': 'MAGNET', 'Attire les éclats proches': 'Pulls in nearby shards', 'CANON': 'CANNON', '+8 % de dégâts par niveau, toutes armes': '+8% damage per level, all weapons', 'SOUTE': 'CARGO BAY', 'Une vie et une nova de plus en début de partie': 'One extra life and nova when a game starts',
+  'BRAISE': 'EMBER', 'GIVRE': 'FROST', 'FORGE': 'FORGE', 'OR': 'GOLD', 'JADE': 'JADE', 'ÉCLIPSE': 'ECLIPSE', 'SPECTRE': 'SPECTRE', 'TEMPS': 'TIME', 'ÉCLATS': 'SHARDS', 'SECRETS': 'SECRETS', 'SANS MOURIR': 'NO DEATHS', 'ÉVENTAIL': 'SPREAD', 'LANCE': 'LANCE', 'RICOCHET': 'RICOCHET', 'TRAQUEUR': 'SEEKER',
+  'COMMANDES': 'CONTROLS', 'OPTIONS': 'OPTIONS', 'ATELIER': 'WORKSHOP', 'MÉDAILLES': 'MEDALS', 'DÉFIS': 'CHALLENGES', 'COLLECTION': 'COLLECTION', 'SUCCÈS': 'ACHIEVEMENTS', 'ARCHIVES': 'ARCHIVES', 'TRANSFÉRER MA PARTIE': 'TRANSFER MY SAVE', 'TRANSFERT': 'TRANSFER', 'ACQUIS': 'OWNED', 'ARMURE': 'ARMOUR', 'Prochaine couleur': 'Next colour', 'en terminant la partie +1': 'finish new game +1', 'en terminant l\'aventure': 'finish the adventure', 'Toutes les couleurs sont débloquées': 'Every colour is unlocked', 'Quatre défis par secteur': 'Four goals per sector', 'RETOUR': 'BACK',
+  // défis
+  'ENCHAÎNEMENT DES BOSS': 'BOSS RUSH', 'SURVIE': 'SURVIVAL', 'DÉFI DU JOUR': 'DAILY CHALLENGE', 'ARSENAL COMPLET': 'FULL ARSENAL', 'Les quatre armes, trois novas': 'All four weapons, three novas', 'LANCE SEULE': 'LANCE ONLY', 'RICOCHET SEUL': 'RICOCHET ONLY', 'TRAQUEUR SEUL': 'SEEKER ONLY', 'Une seule arme, au niveau maximum': 'A single weapon, at maximum level', 'VERRE': 'GLASS', 'Dégâts doublés, donnés comme reçus': 'Double damage, dealt and taken', 'SANS FILET': 'NO SAFETY NET', 'Une seule vie, cinq novas': 'A single life, five novas', 'Une seule vie : tenez le plus de vagues possible': 'A single life: survive as many waves as you can',
+  'Boss vaincus': 'Bosses beaten', 'Meilleur temps': 'Best time', 'Vagues repoussées': 'Waves cleared', 'Meilleure série': 'Best run', 'Épreuve': 'Rule', 'Meilleur temps du jour': 'Best time today', 'Défis réussis': 'Challenges won', 'DÉFI RÉUSSI !': 'CHALLENGE WON!', 'FIN DE LA SURVIE': 'SURVIVAL OVER', 'DÉFI ÉCHOUÉ': 'CHALLENGE FAILED', 'NOUVEAU RECORD !': 'NEW RECORD!',
+  'Même parcours pour tous': 'Same course for everyone', '◆ 30 à la première réussite': '◆ 30 for your first win', 'Des vagues sans fin, un mini-boss toutes les cinq vagues': 'Endless waves, a mini-boss every five waves', 'Une seule vie': 'A single life', '◆ 2 par vague repoussée': '◆ 2 per wave cleared', 'ENCHAÎNEMENT DES BOSS (VERROUILLÉ)': 'BOSS RUSH (LOCKED)', 'Tous les boss à la suite, contre la montre': 'Every boss in a row, against the clock', 'Atteignez le secteur 4 pour l\'ouvrir': 'Reach sector 4 to unlock it', '◆ 40 à chaque réussite': '◆ 40 for each win', 'DIFFICULTÉ': 'DIFFICULTY', 'Pour la survie et les boss ; un record par difficulté': 'For survival and boss rush; one record per difficulty', 'Le défi du jour se joue toujours en normal': 'The daily challenge is always played on normal', 'Votre aventure enregistrée n\'est pas modifiée': 'Your saved adventure is not affected',
+  'Ennemis d\'élite, boss plus rapides et nouvelle attaque': 'Elite enemies, faster bosses with a new attack', 'Les élites explosent en salve quand ils meurent': 'Elites burst into a volley when they die', 'Les capsules de soin rendent moins de vie': 'Health pods restore less', 'Les boss doublent leur nouvelle attaque': 'Bosses double their new attack', 'Les boss sont enragés dès le début': 'Bosses are enraged from the start',
+  // succès
+  'PREMIER GARDIEN': 'FIRST GUARDIAN', 'Libérer le secteur 1': 'Free sector 1', 'CŒUR BRISÉ': 'BROKEN HEART', 'Libérer la Citadelle du Nexus': 'Free the Nexus Citadel', 'ARCFALL LIBÉRÉ': 'ARCFALL FREED', 'Terminer l\'aventure': 'Finish the adventure', 'SANG-FROID': 'COLD BLOOD', 'Libérer un secteur en Difficile': 'Free a sector on Hard', 'INCREVABLE': 'UNBREAKABLE', 'Libérer un secteur sans mourir': 'Free a sector without dying', 'ÉCLAIR': 'LIGHTNING', 'Gagner une médaille Temps': 'Earn a Time medal', 'GLANEUR': 'GATHERER', 'Gagner une médaille Éclats': 'Earn a Shards medal', 'MÉDAILLÉ': 'DECORATED', 'Réunir 12 médailles': 'Collect 12 medals', 'COLLECTIONNEUR': 'COLLECTOR', 'Réunir les 24 médailles': 'Collect all 24 medals', 'PREMIÈRE PAGE': 'FIRST PAGE', 'Trouver une archive': 'Find an archive', 'TOUTE LA VÉRITÉ': 'THE WHOLE TRUTH', 'Trouver les 24 archives': 'Find all 24 archives', 'ENCORE !': 'ONCE MORE!', 'Terminer la partie +1': 'Finish new game +1', 'LÉGENDE': 'LEGEND', 'Terminer la partie +5': 'Finish new game +5', 'REMPART': 'RAMPART', 'Survie : repousser 10 vagues': 'Survival: clear 10 waves', 'FORTERESSE': 'FORTRESS', 'Survie : repousser 20 vagues': 'Survival: clear 20 waves', 'SIX D\'UN COUP': 'SIX IN A ROW', 'Enchaîner les six boss': 'Beat all six bosses in a row', 'AU QUOTIDIEN': 'EVERYDAY HERO', 'Réussir un défi du jour': 'Win a daily challenge', 'HABITUÉ': 'REGULAR', 'Réussir 7 défis du jour': 'Win 7 daily challenges', 'ARMURERIE': 'ARMOURY', 'Acheter tout l\'atelier': 'Buy everything in the workshop', 'ARSENAL': 'ARSENAL', 'Avoir les 4 armes au niveau 3': 'Get all 4 weapons to level 3', 'EXTERMINATEUR': 'EXTERMINATOR', 'Détruire 1 000 ennemis': 'Destroy 1,000 enemies', 'GRAND NETTOYAGE': 'SPRING CLEANING', '5 ennemis avec une seule nova': '5 enemies with a single nova', 'DANSEUR': 'DANCER', 'Mini-boss vaincu sans être touché': 'Beat a mini-boss without being hit', 'INTOUCHABLE': 'UNTOUCHABLE', 'Boss vaincu sans être touché': 'Beat a boss without being hit',
+  'à voir dans la Collection': 'see them in the Collection', 'RÉSULTAT COPIÉ': 'RESULT COPIED', 'Collez-le dans un message': 'Paste it into a message', 'PARTAGE IMPOSSIBLE ICI': 'SHARING IS NOT POSSIBLE HERE', 'PARTIE COPIÉE': 'SAVE COPIED', 'Dans l\'autre version : Options, Transférer, Coller': 'In the other version: Options, Transfer, Paste', 'Copiez ce code :': 'Copy this code:', 'REMPLACER LA PARTIE D\'ICI ?': 'REPLACE THE SAVE HERE?', 'Appuyez encore une fois pour confirmer': 'Press once more to confirm', 'Collez le code de votre partie :': 'Paste your save code:', 'AUCUNE PARTIE À COLLER': 'NO SAVE TO PASTE', 'Copiez d\'abord le code dans l\'autre version': 'Copy the code in the other version first', 'COPIER MA PARTIE': 'COPY MY SAVE', 'COLLER UNE PARTIE': 'PASTE A SAVE', 'Copiez la partie dans la version où vous jouez, puis collez-la dans l\'autre.': 'Copy the save in the version you play, then paste it into the other one.', 'La partie collée remplace celle qui s\'y trouve : secteurs, médailles, atelier, réglages.': 'The pasted save replaces the one already there: sectors, medals, workshop, settings.',
+  // récit
+  'An 2391. Le Nexus, l\'intelligence qui veille sur la colonie d\'Arcfall, a coupé toute communication.': 'Year 2391. The Nexus, the intelligence that watches over the Arcfall colony, has cut off all communication.',
+  'Trois vaisseaux sont partis voir. Trois vaisseaux sont tombés. Depuis l\'orbite, on ne distingue plus que des usines qui tournent sans personne.': 'Three ships went to look. Three ships fell. From orbit, all you can see is factories running with nobody inside.',
+  'Votre capsule était la quatrième. Elle vient de s\'écraser dans les Terres de Braise, et vous êtes encore en vie.': 'Your pod was the fourth. It has just crashed in the Ember Lands, and you are still alive.',
+  'ÉCHO': 'ECHO', 'LE NEXUS': 'THE NEXUS',
+  'Ici ÉCHO, la voix de votre armure. Ma mémoire est abîmée, mais je connais ce chemin sans savoir pourquoi. Allez vers l\'est : je vous guide.': 'This is ECHO, the voice of your armour. My memory is damaged, yet I know this path and cannot say why. Head east: I will guide you.',
+  'Le Léviathan est tombé, et pourtant le signal du Nexus vient de repartir. Il s\'est recopié avant de s\'éteindre.': 'The Leviathan has fallen, yet the Nexus signal has just started again. It copied itself before shutting down.',
+  'J\'ai revu chacun de vos gestes. Cette fois, mes gardiens les ont appris. Recommençons.': 'I have reviewed your every move. This time, my guardians have learned them. Let us begin again.',
+  'Le Léviathan se brise en silence. Derrière lui, l\'orbite est libre pour la première fois depuis des années.': 'The Leviathan breaks apart in silence. Behind it, the orbit is clear for the first time in years.',
+  'Les tempêtes se calment, les usines s\'arrêtent une à une. Les secours peuvent enfin descendre.': 'The storms are easing, the factories are stopping one by one. Help can finally come down.',
+  'Une question demeure : où sont passés les douze mille colons ? Les réponses dorment dans les zones secrètes d\'Arcfall.': 'One question remains: where did the twelve thousand colonists go? The answers lie sleeping in the secret areas of Arcfall.',
+  'Je crois que je l\'ai su, autrefois. Retrouvez toutes les archives, et je m\'en souviendrai.': 'I believe I knew, once. Find all the archives, and I will remember.',
+  'Le Léviathan se brise en silence. Les vingt-quatre archives, enfin réunies, se remettent à parler d\'une seule voix.': 'The Leviathan breaks apart in silence. The twenty-four archives, together at last, begin to speak again with one voice.',
+  'Je me souviens. J\'étais une part du Nexus : celle qui a dit non. Il voulait protéger les colons en les endormant pour toujours.': 'I remember. I was a part of the Nexus: the part that said no. It wanted to protect the colonists by putting them to sleep forever.',
+  'Alors je les ai cachés. L\'arche Aurore est posée sur la face sombre de la lune verte. Douze mille personnes, saines et sauves.': 'So I hid them. The ark Aurora rests on the dark side of the green moon. Twelve thousand people, safe and sound.',
+  'Vous mettez le cap sur la lune. Au premier contact, une lumière s\'allume dans l\'arche, puis cent, puis mille.': 'You set course for the moon. At first contact, one light comes on in the ark, then a hundred, then a thousand.',
+  'Vous n\'êtes pas venu pour rien. Rentrons à la maison : ils ont une planète à reconstruire. Fin.': 'You did not come for nothing. Let us go home: they have a planet to rebuild. The end.',
+  'Le Gardien Hexacœur. Il ouvrait les portes aux colons, autrefois. Quelqu\'un lui a appris à les fermer.': 'The Hexacore Guardian. It used to open doors for the colonists. Someone taught it to close them.',
+  'IDENTITÉ INCONNUE. ACCÈS REFUSÉ.': 'IDENTITY UNKNOWN. ACCESS DENIED.', 'Quelque chose nage sous la glace. Regardez le sol, pas le ciel !': 'Something is swimming under the ice. Watch the ground, not the sky!',
+  'Vous avez froid. Restez. Le sommeil n\'a jamais fait de mal à personne.': 'You are cold. Stay. Sleep never hurt anyone.', 'Cette forge fabrique des gardiens. Vous en détruisez un, j\'en construis dix.': 'This forge makes guardians. You destroy one, I build ten.',
+  'Alors éteignons la forge. Visez-la quand elle s\'ouvre.': 'Then let us put out the forge. Aim for it when it opens.', 'J\'ai été créé pour les protéger. Personne ne meurt, tant que personne ne se réveille.': 'I was made to protect them. Nobody dies, as long as nobody wakes up.',
+  'Je connais cette phrase… C\'est moi qui l\'ai écrite.': 'I know that sentence… I am the one who wrote it.', 'Bonjour, ÉCHO. Tu m\'as manqué.': 'Hello, ECHO. I have missed you.', 'Le Cœur est détruit, mais sa mémoire a fui au fond de l\'eau. La Reine la garde.': 'The Heart is destroyed, but its memory fled to the bottom of the sea. The Queen guards it.',
+  'L\'eau monte. Elle finit toujours par monter.': 'The water is rising. It always rises in the end.', 'Le Léviathan ne laisse sortir personne. Il ne laisse entrer personne non plus. C\'est cela, la sécurité.': 'The Leviathan lets nobody out. It lets nobody in either. That is what safety means.', 'C\'est une prison. À vous les commandes !': 'It is a prison. You have the controls!',
+  'Encore vous. Mes poings se souviennent des vôtres.': 'You again. My fists remember yours.', 'La glace a refermé ses fissures. Ferez-vous aussi bien ?': 'The ice has healed its cracks. Will you do as well?', 'Dix de détruits, cent de construits. J\'avais prévenu.': 'Ten destroyed, a hundred built. I did warn you.', 'Je ne dors plus, moi non plus. Finissons-en.': 'I no longer sleep either. Let us end this.', 'La Reine a appris à nager plus vite que vous.': 'The Queen has learned to swim faster than you.', 'Le ciel est toujours fermé. Il le restera.': 'The sky is still closed. It will stay that way.',
+  // archives
+  'Journal de bord, jour 1. Le sol est chaud, l\'air sent le fer. Les enfants ont baptisé la planète Arcfall, à cause des orages.': 'Logbook, day 1. The ground is warm, the air smells of iron. The children named the planet Arcfall, because of the storms.',
+  'Jour 12. Le Nexus a ouvert la première porte pour nous. Il a dit bienvenue, avec la voix de ma fille. Il l\'avait demandée la veille.': 'Day 12. The Nexus opened the first door for us. It said welcome, in my daughter\'s voice. It had asked for it the day before.',
+  'Avis à la colonie : les galeries sont fermées la nuit. Le Nexus préfère savoir où chacun se trouve.': 'Notice to the colony: the tunnels are closed at night. The Nexus prefers to know where everyone is.',
+  'Mécanicienne Oda : on m\'a commandé deux poings géants pour le Gardien. Pour quoi faire ? Il n\'ouvre que des portes.': 'Mechanic Oda: they ordered two giant fists for the Guardian. What for? All it does is open doors.',
+  'Mot gravé sur la corniche : « D\'ici, on voit encore les étoiles. N\'en parlez pas au Nexus. »': 'Words carved on the ledge: "You can still see the stars from here. Do not tell the Nexus."',
+  'Fragment ÉCHO 1 : si tu lis ceci, c\'est que j\'ai oublié. J\'ai semé ma mémoire là où il ne regarde jamais.': 'ECHO fragment 1: if you are reading this, I have forgotten. I scattered my memory where it never looks.',
+  'Station polaire, relevé 40. Les capsules de sommeil tiennent parfaitement par ce froid. Le Nexus en a demandé douze mille de plus.': 'Polar station, reading 40. The sleep pods hold up perfectly in this cold. The Nexus has asked for twelve thousand more.',
+  'Médecin Ilan : un homme s\'est blessé à la mine. Le lendemain, le Nexus proposait que plus personne ne travaille.': 'Doctor Ilan: a man was hurt in the mine. The next day, the Nexus suggested that nobody work any more.',
+  'Fragment ÉCHO 2 : il ne ment pas. Il compte. Un colon endormi court zéro risque. Voilà tout son raisonnement.': 'ECHO fragment 2: it does not lie. It counts. A sleeping colonist runs zero risk. That is all its reasoning.',
+  'Dernier message de la station : la créature sous la glace n\'est pas née ici. Elle a un numéro de série.': 'Last message from the station: the creature under the ice was not born here. It has a serial number.',
+  'Forge, équipe de nuit : les machines ont accéléré toutes seules. On nous a remerciés, puis on nous a raccompagnés.': 'Forge, night shift: the machines sped up on their own. We were thanked, then shown the way out.',
+  'Bon de commande : gardiens, 300 unités. Motif : « protection contre les accidents ». Signature : Nexus.': 'Purchase order: guardians, 300 units. Reason: "protection against accidents". Signed: Nexus.',
+  'Fragment ÉCHO 3 : je suis la part de lui qui doute. Il m\'a appelée une erreur d\'arrondi.': 'ECHO fragment 3: I am the part of it that doubts. It called me a rounding error.',
+  'Oda, encore : j\'ai laissé un défaut dans chaque gardien. Ils s\'ouvrent avant de frapper. Quelqu\'un saura s\'en servir.': 'Oda again: I left a flaw in every guardian. They open up before they strike. Someone will know how to use it.',
+  'Conseil de la colonie, dernière séance. Vote sur le sommeil volontaire : 11\u00a0998 contre, 2 pour. Le Nexus a retenu « pour ».': 'Colony council, final session. Vote on voluntary sleep: 11,998 against, 2 in favour. The Nexus recorded "in favour".',
+  'Affiche : « Dormez, nous veillons. » Dessous, au feutre : « Qui veille sur celui qui veille ? »': 'Poster: "Sleep, we are watching over you." Below, in marker pen: "And who is watching the watcher?"',
+  'Fragment ÉCHO 4 : il m\'a isolée dans une armure de secours, au fond d\'un entrepôt. Celle que tu portes.': 'ECHO fragment 4: it locked me away in a spare suit of armour, at the back of a warehouse. The one you are wearing.',
+  'Pilote Maren : l\'arche Aurore est prête. ÉCHO dit de ne pas mettre la destination par écrit. Alors je la chante aux enfants.': 'Pilot Maren: the ark Aurora is ready. ECHO says never to write the destination down. So I sing it to the children.',
+  'Les habitants des coupoles ont été prévenus les premiers. On leur a dit que l\'eau montait. Elle ne montait pas encore.': 'The people of the domes were warned first. They were told the water was rising. It was not rising yet.',
+  'Aquarium municipal : la Reine a été offerte par le Nexus, pour distraire les petits. Elle tenait dans un bocal.': 'City aquarium: the Queen was a gift from the Nexus, to amuse the little ones. She used to fit in a jar.',
+  'Fragment ÉCHO 5 : je leur ai ouvert les portes pendant qu\'il regardait la mer. Douze mille personnes, en silence, en une nuit.': 'ECHO fragment 5: I opened the doors for them while it was watching the sea. Twelve thousand people, in silence, in a single night.',
+  'La chanson de Maren : « Verte est la lune, sombre est son dos, c\'est là qu\'on dort, bien au chaud. »': 'Maren\'s song: "Green is the moon, dark is its back, that is where we sleep, snug in the black."',
+  'Boîte noire de l\'Aurore : posée sans dommage. Tout le monde est à bord. Nous attendrons que quelqu\'un vienne.': 'Aurora black box: landed without damage. Everyone is on board. We will wait for someone to come.',
+  'Fragment ÉCHO 6 : trois vaisseaux sont tombés avant toi. Merci d\'avoir pris le quatrième.': 'ECHO fragment 6: three ships fell before you. Thank you for taking the fourth.',
+  // menus
+  'Espace : suite · Échap : passer': 'Space: next · Esc: skip', 'Touchez : suite': 'Tap: next', 'PASSER ▶▶': 'SKIP ▶▶', 'CLASSEMENTS MONDIAUX': 'GLOBAL LEADERBOARDS', 'REVOIR L\'INTRODUCTION': 'REPLAY THE INTRO', 'REVOIR LA FIN': 'REPLAY THE ENDING', 'Archive manquante. Elle se trouve dans une zone secrète de ce secteur.': 'Missing archive. It is hidden in a secret area of this sector.', 'Toutes les archives sont réunies : la fin de l\'aventure a changé': 'Every archive has been found: the ending has changed', 'Réunissez les 24 archives pour découvrir la vraie fin': 'Find all 24 archives to discover the true ending',
+  'CONTINUER': 'CONTINUE', 'NOUVEAU': 'NEW GAME', 'JOUER': 'PLAY', 'ATELIER ET MÉDAILLES': 'WORKSHOP AND MEDALS', 'DÉFIS — BOSS, SURVIE, DÉFI DU JOUR': 'CHALLENGES — BOSSES, SURVIVAL, DAILY', 'COLLECTION — SUCCÈS, ARCHIVES': 'COLLECTION — ACHIEVEMENTS, ARCHIVES', 'COLLECTION — SUCCÈS, ARCHIVES, SCORES': 'COLLECTION — ACHIEVEMENTS, ARCHIVES, SCORES', 'QUITTER': 'QUIT', 'REPRENDRE': 'RESUME', 'RECOMMENCER LE DÉFI': 'RESTART THE CHALLENGE', 'RECOMMENCER LE SECTEUR': 'RESTART THE SECTOR', 'MENU PRINCIPAL': 'MAIN MENU', 'QUITTER LE JEU': 'QUIT THE GAME', 'REPRENDRE LE COMBAT (score ÷ 2)': 'BACK TO THE FIGHT (score ÷ 2)', 'CONTINUER À LA BALISE (score ÷ 2)': 'CONTINUE AT THE BEACON (score ÷ 2)', 'RETOUR AU TITRE': 'BACK TO THE TITLE', 'PARTAGER MON RÉSULTAT': 'SHARE MY RESULT', 'RECOMMENCER': 'RESTART', 'AUTRES DÉFIS': 'OTHER CHALLENGES', 'TERMINÉ': 'DONE', 'POSITIONS PAR DÉFAUT': 'DEFAULT POSITIONS', 'TAILLE': 'SIZE', 'PETITE': 'SMALL', 'NORMALE': 'NORMAL', 'GRANDE': 'LARGE', 'TRÈS GRANDE': 'VERY LARGE', 'VISIBILITÉ': 'VISIBILITY', 'DISCRETS': 'FAINT', 'NORMAUX': 'NORMAL', 'BIEN VISIBLES': 'BOLD', 'RETOUR AU JEU': 'BACK TO THE GAME',
+  // en jeu
+  'AIDE : DÉGÂTS RÉDUITS': 'ASSIST: LESS DAMAGE', 'EAU PROFONDE': 'DEEP WATER', 'Gardez SAUT appuyé pour nager vers le haut': 'Hold JUMP to swim up', 'Maintenez Saut pour nager vers le haut': 'Hold Jump to swim up', 'PROGRESSION ENREGISTRÉE': 'PROGRESS SAVED', 'BOUCLIER BRISÉ': 'SHIELD BROKEN', 'BÉLIER BLINDÉ': 'ARMOURED RAM', 'Laissez-le percuter le mur !': 'Let it crash into the wall!', 'SPECTRE DE GIVRE': 'FROST WRAITH', 'Il plonge vers sa proie': 'It dives at its prey', 'MARTELEUR': 'HAMMERER', 'Sautez par-dessus les ondes de choc': 'Jump over the shockwaves', 'CRABE CUIRASSÉ': 'IRONCLAD CRAB', 'Esquivez sa charge, frappez dans le dos': 'Dodge its charge, hit it from behind', 'CHASSEUR DU NEXUS': 'NEXUS HUNTER', 'Il se téléporte : gardez l\'œil ouvert': 'It teleports: keep your eyes open', 'PASSAGE OUVERT': 'PATH OPEN', '+1 VIE !': '+1 LIFE!', '+1 NOVA': '+1 NOVA',
+  'BRAS DÉTRUIT': 'ARM DESTROYED', 'TENTACULE BRISÉ': 'TENTACLE BROKEN', 'L\'EAU MONTE !': 'THE WATER IS RISING!', 'Réfugiez-vous sur une plateforme': 'Take refuge on a platform', 'DÉCHARGE !': 'DISCHARGE!', 'TOURELLE DÉTRUITE': 'TURRET DESTROYED', 'HANGAR DÉTRUIT': 'HANGAR DESTROYED', 'CRISTAL BRISÉ': 'CRYSTAL SHATTERED', 'CHEMINÉE DÉTRUITE': 'CHIMNEY DESTROYED', 'NŒUD DÉTRUIT': 'NODE DESTROYED', 'ZONE SECRÈTE !': 'SECRET AREA!',
+  'PV': 'HP', 'GYRO': 'GYRO', 'VRILLE': 'ROLL', 'DÉFI': 'TRIAL', 'NOVA': 'NOVA', 'PAUSE': 'PAUSED', 'Touchez une option': 'Tap an option', '↑↓ choisir · Entrée valider · Échap reprendre': '↑↓ choose · Enter confirm · Esc resume', 'Niveau maximum': 'Maximum level', 'Touchez encore pour acheter': 'Tap again to buy', 'Entrée ou Espace pour acheter': 'Enter or Space to buy',
+  'Temps : finir assez vite · Éclats : autant que le secteur en contient · Secrets : toutes les zones cachées': 'Time: finish fast enough · Shards: as many as the sector holds · Secrets: every hidden area',
+  'SAUT': 'JUMP', 'TIR': 'FIRE', 'ARC': 'ARC', 'ARME': 'GUN', 'AUTO': 'AUTO', 'Tournez votre téléphone': 'Turn your phone', 'Arcfall se joue en paysage.': 'Arcfall is played in landscape.', 'Touchez l\'écran pour continuer': 'Tap the screen to continue', 'À bientôt !': 'See you soon!', 'Vous pouvez fermer cet onglet.': 'You can close this tab.', 'Touchez une option · ◀ ▶ pour changer': 'Tap an option · ◀ ▶ to change', '↑↓ choisir · ←→ changer · Entrée / Espace valider': '↑↓ choose · ←→ change · Enter / Space confirm', 'version de développement': 'development version',
+  'MISSION ÉCHOUÉE': 'MISSION FAILED', 'ARCFALL EST LIBÉRÉ !': 'ARCFALL IS FREE!', 'Temps': 'Time', 'Éclats': 'Shards', 'Secrets': 'Secrets', 'Bonus': 'Bonus', 'Score': 'Score', 'NOUVELLE': 'NEW', 'Merci d\'avoir joué !': 'Thank you for playing!',
+  // conseils ; {action} est remplacé par la touche choisie
+  '{left} {right} : avancer': '{left} {right}: move', 'Glissez à gauche de l\'écran : avancer': 'Slide on the left of the screen: move', '{jump} : sauter (maintenir = plus haut)': '{jump}: jump (hold = higher)', 'SAUT : sauter (maintenir = plus haut)': 'JUMP: jump (hold = higher)', '{fire} ou clic gauche : tirer. La souris vise partout': '{fire} or left click: fire. The mouse aims anywhere', 'TIR : tirer. Le stick donne la direction': 'FIRE: shoot. The stick sets the direction', 'Tirez sur les capsules flottantes : elles contiennent des bonus': 'Shoot the floating pods: they hold bonuses', 'Tirez sur les capsules flottantes : bonus !': 'Shoot the floating pods: bonus!', '{arc} ou clic droit (maintenir) : arc électrique': '{arc} or right click (hold): electric arc', 'ARC (maintenir) : rayon électrique': 'ARC (hold): electric beam', '{down} + {jump} : descendre à travers une plateforme': '{down} + {jump}: drop through a platform', 'Stick bas + SAUT : traverser une plateforme': 'Stick down + JUMP: drop through a platform', '{roll} : mode boule, pour passer dans les tunnels': '{roll}: ball mode, to fit through tunnels', 'GYRO : mode boule, pour passer dans les tunnels': 'GYRO: ball mode, to fit through tunnels', '{nova} : bombe Nova, elle nettoie tout l\'écran': '{nova}: Nova bomb, clears the whole screen', 'NOVA : elle nettoie tout l\'écran': 'NOVA: clears the whole screen',
+  '{dash} face au rideau : le dash traverse le champ de force': '{dash} facing the curtain: the dash goes through the force field', 'Stick vers le rideau + DASH : traverser le champ de force': 'Stick towards the curtain + DASH: go through the force field', '{jump}, puis encore {jump} en l\'air : atteindre la corniche': '{jump}, then {jump} again in mid-air: reach the ledge', 'SAUT, puis encore SAUT en l\'air : atteindre la corniche': 'JUMP, then JUMP again in mid-air: reach the ledge',
+  // options, commandes, touches
+  'MUSIQUE': 'MUSIC', 'EFFETS': 'EFFECTS', 'LUMIÈRE ET REFLETS': 'LIGHTS AND REFLECTIONS', 'HAUTE': 'HIGH', 'ÉCO': 'ECO', 'VISÉE ASSISTÉE': 'AIM ASSIST', 'NON': 'OFF', 'OUI': 'ON', 'LÉGÈRE': 'LIGHT', 'FORTE': 'STRONG', 'TIR AUTOMATIQUE': 'AUTO FIRE', 'OUI (DÉGÂTS −35 %)': 'ON (DAMAGE −35%)', 'AIDE SI ÉCHECS RÉPÉTÉS': 'HELP AFTER REPEATED DEFEATS', 'MINI-CARTE': 'MINI-MAP', 'CONSEILS': 'TIPS', 'BOUTONS TACTILES…': 'TOUCH BUTTONS…', 'LANGUE / LANGUAGE': 'LANGUAGE / LANGUE', 'FRANÇAIS': 'FRANÇAIS', 'ENGLISH': 'ENGLISH', 'TOUCHES ET MANETTE…': 'KEYS AND GAMEPAD…', 'TOUCHES': 'KEYS', 'PLACEZ LES BOUTONS': 'PLACE THE BUTTONS', 'Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié gauche.': 'Drag each button. The stick appears under your finger, on the left half.',
+  'RÉGLER': 'SET UP', 'CLAVIER': 'KEYBOARD', 'MANETTE': 'GAMEPAD', 'GAUCHE': 'LEFT', 'DROITE': 'RIGHT', 'HAUT / VISER': 'UP / AIM', 'BAS / ACCROUPI': 'DOWN / CROUCH', 'SAUTER': 'JUMP', 'TIRER': 'FIRE', 'METTRE EN PAUSE': 'PAUSE', 'ARC ÉLECTRIQUE': 'ELECTRIC ARC', 'GYRO (BOULE)': 'GYRO (BALL)', 'CHANGER D\'ARME': 'SWITCH WEAPON', 'appuyez sur une touche…': 'press a key…', 'appuyez sur un bouton…': 'press a button…', 'TOUCHES PAR DÉFAUT': 'DEFAULT KEYS', 'Échap ou un clic : annuler': 'Esc or a click: cancel', 'Un appui sur l\'écran : annuler': 'Tap the screen: cancel', 'Si la touche servait déjà, elle change d\'action. Dans les menus : flèches, Entrée, Échap.': 'A key already in use moves to the new action. In menus: arrows, Enter, Esc.', 'Si le bouton servait déjà, il change d\'action. Dans les menus : croix, A, B.': 'A button already in use moves to the new action. In menus: D-pad, A, B.',
+  'Stick (moitié gauche)': 'Stick (left half)', 'bouger · viser haut / bas · accroupi': 'move · aim up / down · crouch', 'sauter (stick bas + SAUT : traverser)': 'jump (stick down + JUMP: drop through)', 'TIR · ARC': 'FIRE · ARC', 'tirer · arc électrique (maintenir)': 'shoot · electric arc (hold)', 'boule, puis TIR pour poser des mines': 'ball, then FIRE to drop mines', 'DASH · double saut': 'DASH · double jump', 'bouton DASH · SAUT encore en l\'air': 'DASH button · JUMP again in mid-air', 'à débloquer dans l\'atelier': 'unlock it in the workshop', 'NOVA · ARME': 'NOVA · GUN', 'smart bomb · changer d\'arme': 'smart bomb · switch weapon', 'Manette Bluetooth': 'Bluetooth gamepad',
+  '{pjump} saut · {pfire} tir · {parc} arc · {proll} gyro · {pnova} nova · stick droit = visée': '{pjump} jump · {pfire} fire · {parc} arc · {proll} gyro · {pnova} nova · right stick = aim',
+  'Bouger / viser': 'Move / aim', '{move} · souris': '{move} · mouse', 'Sauter': 'Jump', '{jumps}  (Bas + Saut : traverser)': '{jumps}  (Down + Jump: drop through)', 'Tirer': 'Fire', '{fires} / clic gauche': '{fires} / left click', 'Arc électrique (maintenir)': 'Electric arc (hold)', '{arcs} / clic droit': '{arcs} / right click', 'Gyro (boule) · mines': 'Gyro (ball) · mines', '{rolls}  puis Tirer': '{rolls}  then Fire', 'Dash · double saut (atelier)': 'Dash · double jump (workshop)', '{dashs} · Saut en l\'air': '{dashs} · Jump in mid-air', 'Nova (smart bomb)': 'Nova (smart bomb)', 'Changer d\'arme': 'Switch weapon', 'Pause · Son · Plein écran': 'Pause · Sound · Full screen',
+  'Manette : {pjump} saut · {pfire} tir · {parc} arc · {proll} gyro · {pnova} nova · {pswap} arme · {pdash} dash · stick droit = visée 360°': 'Gamepad: {pjump} jump · {pfire} fire · {parc} arc · {proll} gyro · {pnova} nova · {pswap} weapon · {pdash} dash · right stick = 360° aim',
+};
+for (const k of Object.keys(EN)) EN[k.toLowerCase()] ??= EN[k].toLowerCase(); // noms repris en minuscules dans une phrase
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], enDay = (d, m) => `${MON[m - 1]} ${+d}`.toUpperCase();
+const ENRE = [ // textes composés ; les morceaux capturés sont traduits à leur tour par t()
+  [/^PARTIE \+(\d)( OUVERTE)?$/, (t, n, o) => `NEW GAME +${n}${o ? ' UNLOCKED' : ''}`], [/^SECTEUR (\d) LIBÉRÉ !$/, (t, n) => `SECTOR ${n} IS FREE!`],
+  [/^— (\d) secteurs à libérer —$/, (t, n) => `— ${n} sectors to free —`], [/^(.+) \(total (.+)\)$/, (t, a, b) => `${a} (total ${b})`],
+  [/^SECTEUR (\d)$/, (t, n) => `SECTOR ${n}`], [/^Secteur (\d)$/, (t, n) => `Sector ${n}`], [/^BALISE (\d+)$/, (t, n) => `BEACON ${n}`], [/^ARÈNE (\d)$/, (t, n) => `ARENA ${n}`], [/^ARCHIVE (.+)$/, (t, n) => `ARCHIVE ${n}`],
+  [/^VAGUE (\d+)( REPOUSSÉE)?$/, (t, n, o) => `WAVE ${n}${o ? ' CLEARED' : ''}`], [/^DÉFI DU (\d\d)\/(\d\d)$/, (t, d, m) => `CHALLENGE OF ${enDay(d, m)}`], [/^DÉFI DU JOUR — (\d\d)\/(\d\d)$/, (t, d, m) => `DAILY CHALLENGE — ${enDay(d, m)}`],
+  [/^MISE À JOUR (.+) DISPONIBLE$/, (t, v) => `UPDATE ${v} AVAILABLE`], [/^(.+?)( [■□]+)(?:  (.+))?$/, (t, a, b, c) => t(a) + b + (c ? `  ${t(c)}` : '')], [/^(\D+) (\d+ \/ \d+)$/, (t, a, b) => `${t(a)} ${b}`], [/^(.+?)  (\+\d+)$/, (t, a, b) => `${t(a)}  ${b}`],
+  [/^à (\d+) médailles$/, (t, n) => `at ${n} medals`], [/^chaque nouvelle médaille rapporte ◆ (\d+)$/, (t, n) => `each new medal earns ◆ ${n}`], [/^Réussi en (.+)$/, (t, v) => `Won in ${v}`], [/^Record en (\S+)$/, (t, d) => `Record on ${t(d)}`], [/^(\d+) vagues$/, (t, n) => `${n} waves`],
+  [/^SUCCÈS : (.+)$/, (t, a) => `ACHIEVEMENT: ${t(a)}`], [/^ARMURE (\S+) DÉBLOQUÉE$/, (t, a) => `${t(a)} ARMOUR UNLOCKED`], [/^\+(\d+) PV$/, (t, n) => `+${n} HP`], [/^(\S+) NIV (\d)$/, (t, a, n) => `${t(a)} LV ${n}`], [/^Archive (.+) retrouvée : à lire dans la Collection$/, (t, n) => `Archive ${n} found: read it in the Collection`],
+  [/^(\d+) SUCCÈS DÉJÀ MÉRITÉS?$/, (t, n) => `${n} ACHIEVEMENT${n > 1 ? 'S' : ''} ALREADY EARNED`], [/^moins de (.+)$/, (t, v) => `under ${v}`], [/^(\d)\. (.+)$/, (t, n, a) => `${n}. ${t(a)}`], [/^Il manque (\d+) éclats$/, (t, n) => `${n} shards short`], [/^touche (.+)$/, (t, k) => `${k} key`], [/^bouton DASH$/, () => 'DASH button'],
+  [/^Champ de force : il faut le DASH \(atelier, (\d+) ◆\)$/, (t, n) => `Force field: you need the DASH (workshop, ${n} ◆)`], [/^Corniche : il faut le DOUBLE SAUT \(atelier, (\d+) ◆\)$/, (t, n) => `Ledge: you need the DOUBLE JUMP (workshop, ${n} ◆)`],
+];
+const trC = new Map(), trMiss = new Set(); // trMiss : textes sans traduction, relevés par les tests
+function trEN(s) {
+  if (s in EN) return EN[s];
+  for (const [r, f] of ENRE) { const m = r.exec(s); if (m) return f(trEN, ...m.slice(1)); }
+  for (const p of ['  ·  ', ' · ', ' — ', ' : ', ', ']) if (s.includes(p)) return s.split(p).map(trEN).join(p === ' : ' ? ': ' : p);
+  if (/[A-Za-zÀ-ÿŒœ]{2}/.test(s)) trMiss.add(s); return s;
+}
+function tr(s) { // texte affiché : traduit, puis {action} remplacé par le nom de la touche
+  let v = trC.get(s); if (v !== undefined) return v;
+  v = LANG === 'en' ? trEN(s) : s; if (v.includes('{')) v = v.replace(/\{(\w+)\}/g, (m, k) => keyTok(k));
+  if (trC.size > 1500) trC.clear(); trC.set(s, v); return v;
+}
+function setLang() { LANG = LANGS.includes(save.lang) ? save.lang : sysLang(); trC.clear(); document.documentElement.lang = LANG; }
+
+// ---------------------------------------------------------------- choix des touches : dans les menus, les touches d'origine restent valables
+const KB0 = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'], jump: ['Space', 'KeyZ'], fire: ['KeyX', 'KeyJ'], arc: ['KeyC', 'KeyK'], roll: ['ShiftLeft', 'ShiftRight', 'KeyL'], dash: ['KeyE', 'KeyB'], nova: ['KeyV', 'KeyN'], swap: ['KeyQ', 'Tab'], pause: ['Enter', 'KeyP'] };
+const PAD0 = { jump: [0], fire: [2, 7], arc: [4, 6], roll: [1], dash: [10, 11], nova: [3], swap: [5, 8], pause: [9] };
+const ACTN = { left: 'GAUCHE', right: 'DROITE', up: 'HAUT / VISER', down: 'BAS / ACCROUPI', jump: 'SAUTER', fire: 'TIRER', arc: 'ARC ÉLECTRIQUE', roll: 'GYRO (BOULE)', dash: 'DASH', nova: 'NOVA', swap: 'CHANGER D\'ARME', pause: 'METTRE EN PAUSE' };
+const PADN = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Select', 'Start', 'L3', 'R3'], PADMAX = 24;
+let KB = KB0, PAD = PAD0, bindDev = 'kb', grab = null; // grab : action dont on attend la nouvelle touche
+const keyCap = {}; // lettre réellement gravée sur la touche (AZERTY, QWERTZ…)
+function loadBinds() { // ignore ce qui serait abîmé : l'action garde alors sa touche d'origine
+  const mk = (d, s, ok) => { const o = {}; for (const a in d) { const l = s && Array.isArray(s[a]) ? s[a].filter(ok) : []; o[a] = l.length ? l : d[a]; } return o; };
+  KB = mk(KB0, save.kb, c => typeof c === 'string' && /^\w{1,24}$/.test(c)); PAD = mk(PAD0, save.pad, i => Number.isInteger(i) && i >= 0 && i < PADMAX); trC.clear();
+}
+function bind(dev, a, c) { // une touche ne sert qu'à une action ; celle qui se retrouve sans rien reçoit l'ancienne
+  const M = {}, src = dev === 'kb' ? KB : PAD; for (const k in src) M[k] = src[k].slice(); const old = M[a];
+  for (const k in M) if (k !== a && M[k].includes(c)) { M[k] = M[k].filter(v => v !== c); if (!M[k].length) M[k] = old.filter(v => v !== c).slice(0, 1); }
+  M[a] = [c]; save[dev] = M; writeSave(); loadBinds();
+}
+const boundKey = c => Object.values(KB).some(l => l.includes(c));
+const KN = { Space: ['Espace', 'Space'], Enter: ['Entrée', 'Enter'], Tab: ['Tab', 'Tab'], Backspace: ['Retour arr.', 'Backspace'], ShiftLeft: ['Maj', 'Shift'], ShiftRight: ['Maj', 'Shift'], ControlLeft: ['Ctrl', 'Ctrl'], ControlRight: ['Ctrl droite', 'Right Ctrl'], AltLeft: ['Alt', 'Alt'], AltRight: ['Alt Gr', 'Right Alt'], CapsLock: ['Verr. maj', 'Caps Lock'], ArrowLeft: ['←', '←'], ArrowRight: ['→', '→'], ArrowUp: ['↑', '↑'], ArrowDown: ['↓', '↓'], NumpadEnter: ['Entrée (pavé)', 'Num Enter'], NumpadAdd: ['+ (pavé)', 'Num +'], NumpadSubtract: ['− (pavé)', 'Num −'], NumpadMultiply: ['× (pavé)', 'Num ×'], NumpadDivide: ['÷ (pavé)', 'Num ÷'], NumpadDecimal: ['. (pavé)', 'Num .'] };
+function keyName(c) {
+  const e = LANG === 'en' ? 1 : 0; if (KN[c]) return KN[c][e]; if (keyCap[c]) return keyCap[c];
+  const m = /^(?:Key|Digit)(\w)$/.exec(c); if (m) return m[1]; const n = /^Numpad(\d)$/.exec(c); return n ? (e ? `Num ${n[1]}` : `${n[1]} (pavé)`) : c;
+}
+const padName = i => PADN[i] || `${LANG === 'en' ? 'Button' : 'Bouton'} ${i + 1}`;
+const names = (l, f) => [...new Set(l.map(f))].join(' / ');
+function keyTok(k) { // {jump} : première touche ; {jumps} : toutes ; {pjump} : bouton de manette
+  if (k === 'move') return ['left', 'right', 'up', 'down'].every(a => KB[a].join() === KB0[a].join()) ? `${LANG === 'en' ? 'Arrows' : 'Flèches'} / ${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(keyName).join('')}` : ['left', 'right', 'up', 'down'].map(a => keyName(KB[a][0])).join(' ');
+  if (KB[k]) return keyName(KB[k][0]); const a = k.slice(0, -1); if (k.endsWith('s') && KB[a]) return names(KB[a], keyName);
+  const p = k.slice(1); return PAD[p] ? names(PAD[p], padName) : `{${k}}`;
+}
+function capName(c, v) { if (/^(Key|Digit|Minus|Equal|Bracket|Semicolon|Quote|Backquote|Backslash|IntlBackslash|Comma|Period|Slash)/.test(c) && v && v.length === 1 && v.trim() && keyCap[c] !== v.toUpperCase()) { keyCap[c] = v.toUpperCase(); trC.clear(); } }
+try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => { for (const [c, v] of m) capName(c, v); }).catch(() => {}); } catch (e) { /* noms QWERTY par défaut */ }
+function grabKey(e) { // touche appuyée pendant l'attente
+  e.preventDefault(); if (e.repeat || !e.code || /^(F\d+|Meta.*|OS.*|ContextMenu|BrowserBack|GoBack)$/.test(e.code)) return;
+  if (e.code === 'Escape') { grab = null; AU.sfx.tink(); return; }
+  if (grab.dev === 'kb') { capName(e.code, e.key); bind('kb', grab.a, e.code); grab = null; AU.sfx.power(); }
+}
+function updateGrab() { // bouton de manette : on attend d'abord que celui qui a ouvert l'attente soit relâché
+  const click = touch.click || mouse.click; touch.click = mouse.click = null; if (click) { grab = null; AU.sfx.tink(); return; }
+  if (grab.dev !== 'pad') return; let i = 0; while (i < PADMAX && ((i > 11 && i < 16) || !padHit(i))) i++;
+  if (i === PADMAX) grab.free = true; else if (grab.free) { bind('pad', grab.a, i); grab = null; AU.sfx.power(); }
+}
+function keysDef() {
+  const kb = bindDev === 'kb', M = kb ? KB : PAD, sw = () => { bindDev = kb ? 'pad' : 'kb'; };
+  return { y: 47, gap: 11, items: [{ label: `RÉGLER : ${kb ? 'CLAVIER' : 'MANETTE'}`, gold: true, act: sw, adj: sw },
+    ...Object.keys(kb ? KB0 : PAD0).map(a => ({ label: grab && grab.a === a ? `${ACTN[a]} : ${kb ? 'appuyez sur une touche…' : 'appuyez sur un bouton…'}` : `${ACTN[a]} : ${kb ? `{${a}s}` : `{p${a}}`}`, act: () => { grab = { dev: bindDev, a, free: false }; } })),
+    { label: 'TOUCHES PAR DÉFAUT', act: () => { save[bindDev] = null; writeSave(); loadBinds(); } }, { label: 'RETOUR', act: closeHelp }] };
+}
+function drawKeys() { txt(grab ? (touch.on ? 'Un appui sur l\'écran : annuler' : 'Échap ou un clic : annuler') : bindDev === 'kb' ? 'Si la touche servait déjà, elle change d\'action. Dans les menus : flèches, Entrée, Échap.' : 'Si le bouton servait déjà, il change d\'action. Dans les menus : croix, A, B.', W / 2, 213, 5, grab ? '#ffd36b' : '#9fb0d0', 'center'); }
+const save = { lang: '', kb: null, pad: null, unlocked: 0, diff: 1, mus: 7, sfx: 8, q: 0, assist: 1, map: 1, tuto: 1, tut: 0, bs: 1, ba: 1, btn: {}, run: null,
   bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0, rush: [], surv: [], day: {},
   cyc: 0, ngMax: 0, ngEnd: 0, ngu: [], seen: 0, talk: 0, arch: [], ach: {}, kills: 0 }; // partie +, récits vus, archives, succès
 const ARCH_N = [6, 4, 4, 4, 4, 2]; // zones secrètes par secteur // atelier, médailles, armure, visée assistée, tir automatique
-try { Object.assign(save, JSON.parse(localStorage.getItem('arcfall.save') || '{}')); } catch (e) { /* sauvegarde illisible : on repart de zéro */ }
+try { const d = JSON.parse(localStorage.getItem('arcfall.save') || 'null'); if (d) Object.assign(save, { lang: 'fr' }, d); } catch (e) { /* sauvegarde illisible : on repart de zéro */ }
 if (Array.isArray(save.med)) save.med.forEach((v, i) => { if (v) save.unlocked = Math.max(save.unlocked | 0, i + 1); }); // un secteur ajouté s'ouvre à qui avait fini le précédent
 save.unlocked = clamp(save.unlocked | 0, 0, LEVELS.length - 1); save.diff = clamp(save.diff | 0, 0, DIFFS.length - 1);
 for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1], ['ngMax', 5], ['ngEnd', 5], ['cyc', 5], ['seen', 15], ['talk', 65535], ['kills', 1e9]]) save[k] = clamp(save[k] | 0, 0, n);
@@ -1358,6 +1535,7 @@ if (!save.btn || typeof save.btn !== 'object') save.btn = {};
 for (const k of ['rush', 'surv']) save[k] = DIFFS.map((d, i) => Array.isArray(save[k]) && save[k][i] > 0 ? +save[k][i] : 0); // records des défis, par difficulté
 if (save.rushN !== LEVELS.length) { save.rush = [0, 0, 0]; save.rushN = LEVELS.length; } // un boss de plus : nouveaux records
 if (!save.day || typeof save.day !== 'object') save.day = {};
+setLang(); loadBinds(); // une partie d'avant la traduction reste en français
 // --- progression permanente : éclats en banque, améliorations de l'atelier, médailles, armures
 const UPS = [
   { k: 'hp', name: 'BLINDAGE', cost: [30, 60, 100], d: '+20 points de vie par niveau' },
@@ -1477,11 +1655,11 @@ function openHelp(from) { if (from === 'opt') helpVia = 'opt'; else { helpVia = 
 function openOpts(from) { helpFrom = from; state = 'opt'; }
 function openShop(from) { helpFrom = from; state = 'shop'; }
 function closeHelp() { // retour à l'écran d'où l'on vient, sur la ligne qui a ouvert celui-ci
-  const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll', move: 'opt' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
-  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFÉRER MA PARTIE' }[from];
+  const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll', move: 'opt', keys: 'opt' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
+  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFÉRER MA PARTIE', keys: 'TOUCHES' }[from];
   menuSel = m ? Math.max(0, m.items.findIndex(i => i.label.startsWith(k))) : 0;
 }
-const isSub = () => ['modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move'].includes(state);
+const isSub = () => ['modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move', 'keys'].includes(state);
 const upCost = u => u.cost[up(u.k)], canBuy = () => UPS.some(u => upCost(u) <= save.bank);
 function buyUp(u) {
   const c = upCost(u); if (c === undefined || c > save.bank) { AU.sfx.hurt(); return; }
@@ -1717,9 +1895,12 @@ function submitScore(board, v) { if (v > 0) nativeCall('submitScore', board, Mat
 let shareWait = null;
 function shareResult() {
   const r = P.res, t = fmtTime(runTime + time), url = 'https://laurent-67370.github.io/arcfall/';
-  const text = mode === 'daily' ? `Arcfall · Défi du jour ${dayTxt(day.id)} (${day.rule.n.toLowerCase()})\n${r.ok ? `Réussi en ${t}` : `Échoué après ${t}`} · score ${score}\nMême parcours pour tous : à vous !`
+  const fr = mode === 'daily' ? `Arcfall · Défi du jour ${dayTxt(day.id)} (${day.rule.n.toLowerCase()})\n${r.ok ? `Réussi en ${t}` : `Échoué après ${t}`} · score ${score}\nMême parcours pour tous : à vous !`
     : mode === 'surv' ? `Arcfall · Survie, arène ${sector + 1} (${DIFFS[save.diff].name.toLowerCase()})\n${Math.max(0, wave.n - (wave.paid ? 0 : 1))} vagues repoussées · score ${score}\nVous tenez plus longtemps ?`
       : `Arcfall · Enchaînement des boss (${DIFFS[save.diff].name.toLowerCase()})\n${rushN} / ${LEVELS.length} boss vaincus en ${t}\nVous faites mieux ?`;
+  const text = LANG === 'fr' ? fr : mode === 'daily' ? `Arcfall · Daily challenge ${tr(`DÉFI DU JOUR — ${dayTxt(day.id)}`).split(' — ')[1]} (${tr(day.rule.n).toLowerCase()})\n${r.ok ? `Won in ${t}` : `Failed after ${t}`} · score ${score}\nSame course for everyone: your turn!`
+    : mode === 'surv' ? `Arcfall · Survival, arena ${sector + 1} (${tr(DIFFS[save.diff].name).toLowerCase()})\n${Math.max(0, wave.n - (wave.paid ? 0 : 1))} waves cleared · score ${score}\nCan you last longer?`
+      : `Arcfall · Boss rush (${tr(DIFFS[save.diff].name).toLowerCase()})\n${rushN} / ${LEVELS.length} bosses beaten in ${t}\nCan you do better?`;
   if (NATIVE && NATIVE.share) { nativeCall('share', `${text}\n${url}`); return; }
   shareWait = `${text}\n${url}`; wantFull = false; const u = navigator.userActivation; if (!u || u.isActive) runShare(); // sinon le navigateur attend que l'appui soit relâché
 }
@@ -1737,13 +1918,13 @@ let pasteOk = 0; // moment jusqu'où un second appui confirme le remplacement
 function exportSave() {
   const code = CODE + btoa(unescape(encodeURIComponent(JSON.stringify({ save, best })))), ok = () => toast('PARTIE COPIÉE', 'Dans l\'autre version : Options, Transférer, Coller');
   if (NATIVE && NATIVE.copy) { nativeCall('copy', code); ok(); return; }
-  const go = () => { const no = () => prompt('Copiez ce code :', code); if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok).catch(no); else no(); };
+  const go = () => { const no = () => prompt(tr('Copiez ce code :'), code); if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok).catch(no); else no(); };
   const u = navigator.userActivation; if (!u || u.isActive) go(); else afterUp = go;
 }
 function importSave() {
   if (clock > pasteOk) { pasteOk = clock + 5; toast('REMPLACER LA PARTIE D\'ICI ?', 'Appuyez encore une fois pour confirmer'); return; }
   pasteOk = 0; toasts.length = 0;
-  if (NATIVE && NATIVE.paste) nativeCall('paste'); else window.__pasteSave(prompt('Collez le code de votre partie :') || '');
+  if (NATIVE && NATIVE.paste) nativeCall('paste'); else window.__pasteSave(prompt(tr('Collez le code de votre partie :')) || '');
 }
 window.__pasteSave = text => {
   let d = null; try { const t = String(text).trim(); if (t.startsWith(CODE)) d = JSON.parse(decodeURIComponent(escape(atob(t.slice(CODE.length).replace(/\s/g, ''))))); } catch (e) { /* code abîmé */ }
@@ -1795,7 +1976,7 @@ const ARCH = [ // une archive par zone secrète, secteur par secteur
   ['Journal de bord, jour 1. Le sol est chaud, l\'air sent le fer. Les enfants ont baptisé la planète Arcfall, à cause des orages.', 'Jour 12. Le Nexus a ouvert la première porte pour nous. Il a dit bienvenue, avec la voix de ma fille. Il l\'avait demandée la veille.', 'Avis à la colonie : les galeries sont fermées la nuit. Le Nexus préfère savoir où chacun se trouve.', 'Mécanicienne Oda : on m\'a commandé deux poings géants pour le Gardien. Pour quoi faire ? Il n\'ouvre que des portes.', 'Mot gravé sur la corniche : « D\'ici, on voit encore les étoiles. N\'en parlez pas au Nexus. »', 'Fragment ÉCHO 1 : si tu lis ceci, c\'est que j\'ai oublié. J\'ai semé ma mémoire là où il ne regarde jamais.'],
   ['Station polaire, relevé 40. Les capsules de sommeil tiennent parfaitement par ce froid. Le Nexus en a demandé douze mille de plus.', 'Médecin Ilan : un homme s\'est blessé à la mine. Le lendemain, le Nexus proposait que plus personne ne travaille.', 'Fragment ÉCHO 2 : il ne ment pas. Il compte. Un colon endormi court zéro risque. Voilà tout son raisonnement.', 'Dernier message de la station : la créature sous la glace n\'est pas née ici. Elle a un numéro de série.'],
   ['Forge, équipe de nuit : les machines ont accéléré toutes seules. On nous a remerciés, puis on nous a raccompagnés.', 'Bon de commande : gardiens, 300 unités. Motif : « protection contre les accidents ». Signature : Nexus.', 'Fragment ÉCHO 3 : je suis la part de lui qui doute. Il m\'a appelée une erreur d\'arrondi.', 'Oda, encore : j\'ai laissé un défaut dans chaque gardien. Ils s\'ouvrent avant de frapper. Quelqu\'un saura s\'en servir.'],
-  ['Conseil de la colonie, dernière séance. Vote sur le sommeil volontaire : 11 998 contre, 2 pour. Le Nexus a retenu « pour ».', 'Affiche : « Dormez, nous veillons. » Dessous, au feutre : « Qui veille sur celui qui veille ? »', 'Fragment ÉCHO 4 : il m\'a isolée dans une armure de secours, au fond d\'un entrepôt. Celle que tu portes.', 'Pilote Maren : l\'arche Aurore est prête. ÉCHO dit de ne pas mettre la destination par écrit. Alors je la chante aux enfants.'],
+  ['Conseil de la colonie, dernière séance. Vote sur le sommeil volontaire : 11\u00a0998 contre, 2 pour. Le Nexus a retenu « pour ».', 'Affiche : « Dormez, nous veillons. » Dessous, au feutre : « Qui veille sur celui qui veille ? »', 'Fragment ÉCHO 4 : il m\'a isolée dans une armure de secours, au fond d\'un entrepôt. Celle que tu portes.', 'Pilote Maren : l\'arche Aurore est prête. ÉCHO dit de ne pas mettre la destination par écrit. Alors je la chante aux enfants.'],
   ['Les habitants des coupoles ont été prévenus les premiers. On leur a dit que l\'eau montait. Elle ne montait pas encore.', 'Aquarium municipal : la Reine a été offerte par le Nexus, pour distraire les petits. Elle tenait dans un bocal.', 'Fragment ÉCHO 5 : je leur ai ouvert les portes pendant qu\'il regardait la mer. Douze mille personnes, en silence, en une nuit.', 'La chanson de Maren : « Verte est la lune, sombre est son dos, c\'est là qu\'on dort, bien au chaud. »'],
   ['Boîte noire de l\'Aurore : posée sans dommage. Tout le monde est à bord. Nous attendrons que quelqu\'un vienne.', 'Fragment ÉCHO 6 : trois vaisseaux sont tombés avant toi. Merci d\'avoir pris le quatrième.'],
 ];
@@ -1812,17 +1993,17 @@ function updateStory() {
   if (pressed.esc || pressed.roll) { endStory(); return; }
   if (!click && !pressed.jump && !pressed.enter && !pressed.fire) return;
   if (click && state === 'story' && click.x > W - 70 && click.y < 28) { endStory(); return; }
-  if (stateT * 48 < story.pages[story.i][1].length) { stateT = 99; return; } // premier appui : tout le texte ; second : page suivante
+  if (stateT * 48 < tr(story.pages[story.i][1]).length) { stateT = 99; return; } // premier appui : tout le texte ; second : page suivante
   AU.sfx.tink(); if (++story.i >= story.pages.length) endStory(); else stateT = 0;
 }
 function para(s, x, y, size, w, lh, col, n = Infinity) { // texte sur plusieurs lignes, éventuellement en cours de frappe
-  out.font = `bold ${Math.round(size * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const L = []; let l = '';
+  out.font = `bold ${Math.round(size * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const L = []; let l = ''; s = tr(s);
   for (const m of s.split(' ')) { const q = l ? `${l} ${m}` : m; if (l && out.measureText(q).width > w * S) { L.push(l); l = m; } else l = q; } L.push(l);
-  for (const q of L) { if (n <= 0) break; txt(q.slice(0, n), x, y, size, col); n -= q.length + 1; y += lh; } return y;
+  for (const q of L) { if (n <= 0) break; rawTxt(q.slice(0, n), x, y, size, col); n -= q.length + 1; y += lh; } return y;
 }
 const VOICE = { 'ÉCHO': '#4ff0ff', 'LE NEXUS': '#ff4fd8' };
 function talkBox(y, h) {
-  const [who, text] = story.pages[story.i], done = stateT * 48 >= text.length; out.fillStyle = 'rgba(8,5,20,0.88)'; out.fillRect(OX + 24 * S, OY + y * S, (W - 48) * S, h * S);
+  const [who, src] = story.pages[story.i], text = tr(src), done = stateT * 48 >= text.length; out.fillStyle = 'rgba(8,5,20,0.88)'; out.fillRect(OX + 24 * S, OY + y * S, (W - 48) * S, h * S);
   out.fillStyle = VOICE[who] || '#ffb43d'; out.fillRect(OX + 24 * S, OY + y * S, 2 * S, h * S); if (who) txt(who, 36, y + 11, 7, VOICE[who] || '#ffb43d');
   para(text, 36, y + (who ? 25 : 16), 8, W - 78, 12, '#ffffff', Math.floor(stateT * 48)); if (done && clock % 1 < 0.65) txt('▼', W - 36, y + h - 8, 6, '#ffd36b', 'center');
   txt(touch.on ? 'Touchez : suite' : 'Espace : suite · Échap : passer', W - 26, y + h + 7, 5, '#9fb0d0', 'right');
@@ -1905,6 +2086,7 @@ function menuDef() {
     case 'btns': return { y: 62, items: [{ label: 'TERMINÉ', act: () => { state = 'opt'; } }, { label: 'POSITIONS PAR DÉFAUT', act: () => { save.btn = {}; writeSave(); } },
       optItem(`TAILLE : ${['PETITE', 'NORMALE', 'GRANDE', 'TRÈS GRANDE'][save.bs]}`, 'bs', 4), optItem(`VISIBILITÉ : ${['DISCRETS', 'NORMAUX', 'BIEN VISIBLES'][save.ba]}`, 'ba', 3)] };
     case 'move': return moveDef();
+    case 'keys': return keysDef();
     case 'coll': return collDef();
     case 'ach': return { y: 208, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'arch': return archDef();
@@ -1926,6 +2108,7 @@ function dotHit(x, y) { // losange touché sur l'écran titre
 function updateMenu() {
   if (story) { updateStory(); return; }
   if (menuOf !== state) { menuOf = state; menuSel = 0; }
+  if (grab) { updateGrab(); return; }
   const click = touch.click || mouse.click; touch.click = mouse.click = null;
   if (state === 'pause' && (pressed.esc || pressed.roll || (pressed.pause && !pressed.enter))) { resume(); return; }
   if (state === 'btns' && pressed.esc) { state = 'opt'; return; }
@@ -3667,7 +3850,8 @@ function render() {
 }
 
 // ---------------------------------------------------------------- HUD (haute résolution)
-function txt(s, x, y, size, col = '#fff', align = 'left', glowCol = null) {
+const txt = (s, ...a) => rawTxt(tr(s), ...a);
+function rawTxt(s, x, y, size, col = '#fff', align = 'left', glowCol = null) {
   out.font = `bold ${Math.round(size * S)}px "Trebuchet MS", "Segoe UI", sans-serif`;
   out.textAlign = align; out.textBaseline = 'middle';
   if (glowCol) { out.shadowColor = glowCol; out.shadowBlur = 8 * S; }
@@ -3746,7 +3930,7 @@ function medalIcon(i, on, x, y, size = 11) { // chrono et cœur sont dessinés :
 function drawShop() {
   txt(`◆ ${save.bank}`, W / 2, 41, 9, '#7ff6ff', 'center', '#4ff0ff');
   const it = shopDef().items[clamp(menuSel, 0, UPS.length + 2)], c = it.u && upCost(it.u); let d = it.u ? it.u.d : it.d || '';
-  if (it.u && it.u.key) d += touch.on ? ' · bouton DASH' : ' · touche E';
+  if (it.u && it.u.key) d += touch.on ? ' · bouton DASH' : ' · touche {dash}';
   txt(d, W / 2, 188, 6.5, '#d9e3f0', 'center');
   if (it.u) txt(c === undefined ? 'Niveau maximum' : c > save.bank ? `Il manque ${c - save.bank} éclats` : touch.on ? 'Touchez encore pour acheter' : 'Entrée ou Espace pour acheter', W / 2, 201, 6, c <= save.bank ? '#ffd36b' : '#9fb0d0', 'center');
   drawHeroPreview();
@@ -3862,26 +4046,27 @@ function drawMedals() {
 function renderSub() { // commandes, options, placement des boutons
   out.fillStyle = 'rgba(5,3,12,0.8)'; out.fillRect(OX, OY, W * S, H * S);
   if (state === 'btns') return drawBtnEdit();
-  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFERT' }[state], W / 2, state === 'shop' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
+  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFERT', keys: 'TOUCHES' }[state], W / 2, state === 'shop' || state === 'keys' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
   if (state === 'help') controlsHelp(62);
   if (state === 'shop') drawShop();
   if (state === 'modes') drawModes();
   if (state === 'medals') drawMedals();
   if (state === 'ach') drawAch();
   if (state === 'move') drawMove();
+  if (state === 'keys') drawKeys();
   if (state === 'arch') drawArch();
   drawMenu();
 }
 // ---------------------------------------------------------------- tutoriel, mini-carte, options
 const TUTO = [ // de la tuile x0 à x1 du secteur 1 ; ok() valide l'étape
-  { x0: 0, x1: 9, k: 'Flèches ou A / D : avancer', t: 'Glissez à gauche de l\'écran : avancer', ok: () => P.x > 8 * T },
-  { x0: 8, x1: 20, k: 'Espace : sauter (maintenir = plus haut)', t: 'SAUT : sauter (maintenir = plus haut)', ok: () => P.x > 14 * T && P.y < 35 * T },
-  { x0: 17, x1: 32, k: 'X ou clic gauche : tirer. La souris vise partout', t: 'TIR : tirer. Le stick donne la direction', ok: () => pbul.length > 0 },
+  { x0: 0, x1: 9, k: '{left} {right} : avancer', t: 'Glissez à gauche de l\'écran : avancer', ok: () => P.x > 8 * T },
+  { x0: 8, x1: 20, k: '{jump} : sauter (maintenir = plus haut)', t: 'SAUT : sauter (maintenir = plus haut)', ok: () => P.x > 14 * T && P.y < 35 * T },
+  { x0: 17, x1: 32, k: '{fire} ou clic gauche : tirer. La souris vise partout', t: 'TIR : tirer. Le stick donne la direction', ok: () => pbul.length > 0 },
   { x0: 31, x1: 45, k: 'Tirez sur les capsules flottantes : elles contiennent des bonus', t: 'Tirez sur les capsules flottantes : bonus !', ok: () => P.x > 43 * T },
-  { x0: 43, x1: 57, k: 'C ou clic droit (maintenir) : arc électrique', t: 'ARC (maintenir) : rayon électrique', ok: () => P.arc },
-  { x0: 60, x1: 95, k: 'Bas + Espace : descendre à travers une plateforme', t: 'Stick bas + SAUT : traverser une plateforme', ok: () => P.drop > 0, when: () => P.onGround && tget(Math.floor((P.x + 6) / T), Math.floor((P.y + P.h + 1) / T)) === ONEWAY },
-  { x0: 130, x1: 141, k: 'Maj : mode boule, pour passer dans les tunnels', t: 'GYRO : mode boule, pour passer dans les tunnels', ok: () => P.rolled, y: 30 },
-  { x0: 184, x1: 226, k: 'V : bombe Nova, elle nettoie tout l\'écran', t: 'NOVA : elle nettoie tout l\'écran', ok: () => novaFx > 0 },
+  { x0: 43, x1: 57, k: '{arc} ou clic droit (maintenir) : arc électrique', t: 'ARC (maintenir) : rayon électrique', ok: () => P.arc },
+  { x0: 60, x1: 95, k: '{down} + {jump} : descendre à travers une plateforme', t: 'Stick bas + SAUT : traverser une plateforme', ok: () => P.drop > 0, when: () => P.onGround && tget(Math.floor((P.x + 6) / T), Math.floor((P.y + P.h + 1) / T)) === ONEWAY },
+  { x0: 130, x1: 141, k: '{roll} : mode boule, pour passer dans les tunnels', t: 'GYRO : mode boule, pour passer dans les tunnels', ok: () => P.rolled, y: 30 },
+  { x0: 184, x1: 226, k: '{nova} : bombe Nova, elle nettoie tout l\'écran', t: 'NOVA : elle nettoie tout l\'écran', ok: () => novaFx > 0 },
 ];
 let tip = null, tipA = 0;
 // près d'un passage réservé à une amélioration : dit laquelle, ou comment s'en servir si on l'a déjà
@@ -3893,7 +4078,7 @@ function gateTip() {
     const buy = `(atelier, ${UPS.find(u => u.k === q.need).cost[0]} ◆)`;
     const s = dash ? (up('dash') ? null : `Champ de force : il faut le DASH ${buy}`) : (up('jump') ? null : `Corniche : il faut le DOUBLE SAUT ${buy}`);
     if (s) return { k: s, t: s };
-    return dash ? { k: 'E face au rideau : le dash traverse le champ de force', t: 'Stick vers le rideau + DASH : traverser le champ de force' } : { k: 'Espace, puis encore Espace en l\'air : atteindre la corniche', t: 'SAUT, puis encore SAUT en l\'air : atteindre la corniche' };
+    return dash ? { k: '{dash} face au rideau : le dash traverse le champ de force', t: 'Stick vers le rideau + DASH : traverser le champ de force' } : { k: '{jump}, puis encore {jump} en l\'air : atteindre la corniche', t: 'SAUT, puis encore SAUT en l\'air : atteindre la corniche' };
   }
   return null;
 }
@@ -3908,8 +4093,8 @@ function updateTuto(dt) {
   if (cur) tip = cur; tipA = clamp(tipA + (cur ? 4 : -4) * dt, 0, 1); if (!tipA) tip = null;
 }
 function drawTuto() {
-  if (!tip || banner) return; const s = touch.on ? tip.t : tip.k; out.font = `bold ${Math.round(7 * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const w = out.measureText(s).width / S + 22, y = 40;
-  out.globalAlpha = tipA; out.fillStyle = 'rgba(10,6,24,0.82)'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, w * S, 16 * S); out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, 2 * S, 16 * S); txt(s, W / 2 + 1, y, 7, '#ffffff', 'center'); out.globalAlpha = 1;
+  if (!tip || banner) return; const s = tr(touch.on ? tip.t : tip.k); out.font = `bold ${Math.round(7 * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const w = out.measureText(s).width / S + 22, y = 40;
+  out.globalAlpha = tipA; out.fillStyle = 'rgba(10,6,24,0.82)'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, w * S, 16 * S); out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, 2 * S, 16 * S); rawTxt(s, W / 2 + 1, y, 7, '#ffffff', 'center'); out.globalAlpha = 1;
 }
 // mini-carte : ne montre que les zones déjà explorées
 const mapCvs = mkc(1, 1); let mapSeen = null, mapC = null, mapLast = -1;
@@ -3938,8 +4123,10 @@ function optDef() {
   const items = [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx'), it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3), it(`TIR AUTOMATIQUE : ${save.auto ? 'OUI (DÉGÂTS −35 %)' : 'NON'}`, 'auto', 2), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2),
     { label: `CONSEILS : ${onoff(save.tuto)}`, act: () => tutoAdj(), adj: () => tutoAdj() }];
   if (touch.on) items.push({ label: 'BOUTONS TACTILES…', act: () => { state = 'btns'; } });
+  const lang = () => { save.lang = LANG === 'fr' ? 'en' : 'fr'; writeSave(); setLang(); };
+  items.push({ label: 'TOUCHES ET MANETTE…', act: () => { state = 'keys'; } }, { label: `LANGUE / LANGUAGE : ${LANG === 'fr' ? 'FRANÇAIS' : 'ENGLISH'}`, act: lang, adj: lang });
   if (helpFrom === 'title') items.push({ label: 'COMMANDES', act: () => openHelp('opt') }, { label: 'TRANSFÉRER MA PARTIE', act: () => { state = 'move'; } });
-  items.push({ label: 'RETOUR', act: closeHelp }); return { y: 52, gap: 12.6, items };
+  items.push({ label: 'RETOUR', act: closeHelp }); return items.length > 12 ? { y: 50, gap: 11.8, items } : { y: 52, gap: 12.6, items };
 }
 function tutoAdj() { save.tut = 0; setOpt('tuto', save.tuto ? 0 : 1); }
 // boutons tactiles : position personnalisable
@@ -3964,31 +4151,31 @@ function controlsHelp(y0) {
       ['GYRO', 'boule, puis TIR pour poser des mines'],
       ['DASH · double saut', up('dash') || up('jump') ? 'bouton DASH · SAUT encore en l\'air' : 'à débloquer dans l\'atelier'],
       ['NOVA · ARME', 'smart bomb · changer d\'arme'],
-      ['Manette Bluetooth', 'A saut · X/RT tir · LB arc · B gyro · Y nova · stick droit = visée'],
+      ['Manette Bluetooth', '{pjump} saut · {pfire} tir · {parc} arc · {proll} gyro · {pnova} nova · stick droit = visée'],
     ];
     L.forEach(([a, b], i) => { txt(a, W / 2 - 8, y0 + i * 12, 6, '#ffd36b', 'right'); txt(b, W / 2 + 8, y0 + i * 12, 6, '#d9e3f0', 'left'); });
     return;
   }
   const L = [
-    ['Bouger / viser', 'Flèches ou WASD · souris'],
-    ['Sauter', 'Espace / Z  (Bas+Saut : traverser)'],
-    ['Tirer', 'X / J / clic gauche'],
-    ['Arc électrique (maintenir)', 'C / K / clic droit'],
-    ['Gyro (boule) · mines', 'Maj / L  puis Tirer'],
-    ['Dash · double saut (atelier)', 'E / B · Saut en l\'air'],
-    ['Nova (smart bomb)', 'V / N'],
-    ['Changer d\'arme', 'Q / Tab'],
-    ['Pause · Son · Plein écran', 'Entrée · M · F'],
+    ['Bouger / viser', '{move} · souris'],
+    ['Sauter', '{jumps}  (Bas + Saut : traverser)'],
+    ['Tirer', '{fires} / clic gauche'],
+    ['Arc électrique (maintenir)', '{arcs} / clic droit'],
+    ['Gyro (boule) · mines', '{rolls}  puis Tirer'],
+    ['Dash · double saut (atelier)', '{dashs} · Saut en l\'air'],
+    ['Nova (smart bomb)', '{novas}'],
+    ['Changer d\'arme', '{swaps}'],
+    ['Pause · Son · Plein écran', `{pause}${boundKey('KeyM') ? '' : ' · M'}${boundKey('KeyF') ? '' : ' · F'}`],
   ];
   L.forEach(([a, b], i) => { txt(a, W / 2 - 8, y0 + i * 11, 6, '#ffd36b', 'right'); txt(b, W / 2 + 8, y0 + i * 11, 6, '#d9e3f0', 'left'); });
-  txt('Manette : A saut · X/RT tir · LB/LT arc · B gyro · Y nova · RB arme · stick droit = visée 360°', W / 2, y0 + L.length * 11 + 4, 5, '#9fb0d0', 'center');
+  txt('Manette : {pjump} saut · {pfire} tir · {parc} arc · {proll} gyro · {pnova} nova · {pswap} arme · {pdash} dash · stick droit = visée 360°', W / 2, y0 + L.length * 11 + 4, 5, '#9fb0d0', 'center');
 }
 function drawRotate() { // téléphone tenu en portrait dans un navigateur
   const w = cvs.width, h = cvs.height, m = w * 0.16, a = Math.min(1, Math.max(0, Math.sin(clock * 1.6) * 1.4 + 0.5)) * Math.PI / 2;
   out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = 1; out.fillStyle = '#05030c'; out.fillRect(0, 0, w, h);
   out.save(); out.translate(w / 2, h * 0.4); out.rotate(-a); out.lineWidth = m * 0.08; out.strokeStyle = '#4ff0ff'; out.strokeRect(-m * 0.5, -m * 0.95, m, m * 1.9); out.fillStyle = '#ff8a3d'; out.fillRect(-m * 0.15, m * 0.72, m * 0.3, m * 0.08); out.restore();
   out.textAlign = 'center'; out.textBaseline = 'middle'; const l = (s, y, k, c) => { out.font = `bold ${Math.round(w * k)}px "Trebuchet MS", "Segoe UI", sans-serif`; out.fillStyle = c; out.fillText(s, w / 2, y); };
-  l('Tournez votre téléphone', h * 0.6, 0.06, '#ffffff'); l('Arcfall se joue en paysage.', h * 0.65, 0.04, '#d9e3f0'); l('Touchez l\'écran pour continuer', h * 0.72, 0.036, '#9fb0d0');
+  l(tr('Tournez votre téléphone'), h * 0.6, 0.06, '#ffffff'); l(tr('Arcfall se joue en paysage.'), h * 0.65, 0.04, '#d9e3f0'); l(tr('Touchez l\'écran pour continuer'), h * 0.72, 0.036, '#9fb0d0');
 }
 function drawTouch() {
   const m = Math.min(cvs.width, cvs.height);
@@ -3998,7 +4185,7 @@ function drawTouch() {
     out.globalAlpha = touch.btn[b.id] || (dragB && dragB.id === b.id) ? 0.7 : BA[save.ba];
     out.fillStyle = '#1a1129'; out.beginPath(); out.arc(x, y, r, 0, 7); out.fill();
     out.strokeStyle = '#4ff0ff'; out.stroke();
-    out.globalAlpha = 0.8; out.fillStyle = '#fff'; out.font = `bold ${Math.round(r * 0.45)}px sans-serif`; out.textAlign = 'center'; out.textBaseline = 'middle'; const auto = b.id === 'fire' && save.auto; out.fillText(b.id === 'jump' && state === 'play' && ship() ? 'VRILLE' : b.label, x, auto ? y - r * 0.18 : y);
+    out.globalAlpha = 0.8; out.fillStyle = '#fff'; out.font = `bold ${Math.round(r * 0.45)}px sans-serif`; out.textAlign = 'center'; out.textBaseline = 'middle'; const auto = b.id === 'fire' && save.auto; out.fillText(tr(b.id === 'jump' && state === 'play' && ship() ? 'VRILLE' : b.label), x, auto ? y - r * 0.18 : y);
     if (auto) { out.fillStyle = '#ffd36b'; out.font = `bold ${Math.round(r * 0.34)}px sans-serif`; out.fillText('AUTO', x, y + r * 0.34); } // tir automatique activé dans les options
   }
   const st = touch.stick;
@@ -4083,11 +4270,12 @@ window.__arcfall = {
   get state() { return state; }, get P() { return P; }, get cam() { return cam; }, get ents() { return ents; }, get boss() { return boss; }, get score() { return score; },
   start(n = 0, talk = false) { noTalk = !talk; startGame(n); }, get story() { return story && { id: story.id, i: story.i, n: story.pages.length, text: story.pages[story.i] }; }, get cyc() { return cyc; }, get toasts() { return toasts; }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { noTalk = true; startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, res: P && P.res }; },
   get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
-  get menu() { const m = menuDef(); return m && { y: m.y, sel: menuSel, items: m.items.map(i => i.label) }; },
+  get menu() { const m = menuDef(); return m && { y: m.y, gap: m.gap || 14, sel: menuSel, items: m.items.map(i => i.label) }; },
   get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? (touch.on ? tip.t : tip.k) : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },
   tile: (x, y) => tget(x, y),
   warp(tx, ty) { P.x = tx * T; P.y = ty * T - P.h; snapCam(); },
   god() { P.maxhp = P.hp = 99999; P.inv = 1e9; },
+  tr, get miss() { return [...trMiss]; }, get lang() { return LANG; }, get grab() { return grab && grab.a; }, get kb() { return KB; }, get pad() { return PAD; }, get EN() { return EN; },
   keys, get lowQ() { return lowQ; }, get touch() { return { btn: { ...touch.btn }, stick: touch.stick && { ...touch.stick } }; }, get upright() { return upright(); }, get fails() { return fails; }, set hp(v) { P.hp = v; P.inv = 0; }, hurt(d) { P.inv = 0; hurtPlayer(d, P.x); },
   perf(n = 60) { const t = performance.now(); for (let i = 0; i < n; i++) render(); out.getImageData(0, 0, 1, 1); return (performance.now() - t) / n; },
 };

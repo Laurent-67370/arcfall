@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">Arcfall</string>
-    <string name="scores_unavailable">Classements indisponibles. Vérifiez la connexion et Google Play Jeux.</string>
+    <string name="scores_unavailable">Leaderboards unavailable. Check your connection and Google Play Games.</string>
 </resources>
