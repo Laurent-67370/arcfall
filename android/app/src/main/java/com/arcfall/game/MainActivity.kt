@@ -30,7 +30,7 @@ import kotlin.math.abs
 import org.json.JSONObject
 
 /**
- * Arcfall pour Android.
+ * Hexacœur (d'abord nommé Arcfall) pour Android.
  *
  * Le jeu (arcfall/index.html + game.js) est embarqué dans l'APK et servi en
  * local : il tourne hors ligne (Internet ne sert qu'aux mises à jour et aux classements). Cette activité fournit la couche
@@ -234,7 +234,7 @@ class MainActivity : Activity() {
         /** Copie le code de la partie, pour la transférer vers une autre édition du jeu. */
         @JavascriptInterface
         fun copy(text: String) {
-            runOnUiThread { clipboard().setPrimaryClip(ClipData.newPlainText("Arcfall", text)) }
+            runOnUiThread { clipboard().setPrimaryClip(ClipData.newPlainText("Hexacœur", text)) }
         }
 
         /** Rend au jeu le texte copié, seulement quand le joueur choisit « Coller une partie ». */
