@@ -53,8 +53,18 @@ le questionnaire « Sécurité des données » restent à remplir pour une sorti
 
 ## 5. Succès (facultatif)
 
-Google demande une icône par succès : on peut les ajouter plus tard. Un succès sans identifiant attend sur le
-téléphone et part dès que l'identifiant est renseigné.
+Les 24 succès s'importent d'un coup, avec leurs icônes et leur traduction anglaise. Les fichiers sont dans
+`store/succes/` ; `node store/succes/generer.cjs` (Playwright) les reconstruit.
+
+1. Faites un `.zip` **sans sous-dossier** avec les trois `.csv` et les images de `icones/` :
+   `cd store/succes && zip -j succes.zip *.csv icones/*.png`
+2. L'anglais (`en-US`) doit déjà être une langue du projet Play Jeux ; sinon, retirez `AchievementsLocalizations.csv`.
+   L'import n'ajoute pas de traduction à un succès qui existe déjà.
+3. **Play Jeux → Configuration et gestion → Succès → Importer des succès**, puis enregistrez en brouillon.
+4. Inscrivez les identifiants dans `play_games.xml`, publiez la configuration, puis la nouvelle version du jeu.
+
+Une fois publié, un succès ne peut plus être supprimé. Un succès sans identifiant attend sur le téléphone et part
+dès que l'identifiant est renseigné.
 
 | Succès | Condition | Identifiant à remplir |
 |---|---|---|
