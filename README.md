@@ -38,6 +38,13 @@ python3 -m http.server 8000   # puis http://localhost:8000/
 | Pause · son · plein écran | Entrée / Échap · M · F | Start |
 | Menus : choisir · régler · valider · retour | ↑↓ · ←→ · Entrée / Espace · Échap | Croix · A · B |
 
+Deux situations changent les commandes :
+
+- **dans l'eau** (secteur 5) : *Saut* maintenu fait monter, *Bas* fait descendre, un appui à la surface
+  fait bondir hors du bassin ;
+- **en vaisseau** (secteur 6) : il avance seul et se dirige dans toutes les directions ; *Saut*, *Dash* ou *Gyro*
+  déclenche une **vrille**, une esquive brève et invincible.
+
 Sur écran tactile, un stick virtuel et des boutons s'affichent ; dans les menus, on touche
 directement l'option (ou les flèches ◀ ▶ pour régler). Dans un navigateur mobile, le premier appui passe
 en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
@@ -46,14 +53,15 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 
 - **Écran titre** : *Continuer* (s'il y a une partie enregistrée), *Jouer* ou *Nouveau*,
   *Difficulté* (Facile, Normal, Difficile), *Atelier et médailles*, *Défis*, *Commandes*, *Options*,
-  *Quitter*. Les
-  losanges représentent les secteurs : toucher un losange plein (secteur débloqué) le
+  *Quitter*.
+  Les losanges représentent les secteurs : toucher un losange plein (secteur débloqué) le
   sélectionne. Battre un boss débloque le secteur suivant.
 - **Défis**, sans effet sur la partie enregistrée, avec des éclats à gagner :
   - *Défi du jour* : un parcours tiré de la date, identique pour tous, avec une règle particulière
     (une seule arme, dégâts doublés, une seule vie…) et le même équipement quel que soit l'atelier ;
-  - *Survie* : des vagues de plus en plus fortes dans l'arène choisie, un mini-boss toutes les cinq ;
-  - *Enchaînement des boss* : tous les boss contre la montre, une fois le dernier secteur atteint.
+  - *Survie* : des vagues de plus en plus fortes dans l'arène choisie (secteurs 1 à 5), un mini-boss
+    toutes les cinq ;
+  - *Enchaînement des boss* : les six boss contre la montre, dès le secteur 4 débloqué.
 - **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Options*,
   *Menu principal*, *Quitter le jeu*.
 - **Options** : volume de la musique et des effets, qualité de la lumière et des reflets, visée
@@ -103,7 +111,7 @@ en local, donc il tourne **hors ligne** (Internet ne sert qu'à signaler une mis
 
 - plein écran immersif en paysage, écran maintenu allumé ;
 - commandes tactiles : stick virtuel sur la moitié gauche, boutons SAUT, TIR, ARC, GYRO,
-  NOVA, ARME, DASH (une fois débloqué) et pause ; on touche directement les options des menus ;
+  NOVA, ARME, DASH (une fois débloqué) et pause ; en vaisseau, SAUT devient VRILLE et remplace GYRO et DASH ; on touche directement les options des menus ;
 - manettes Bluetooth : A saut, X/RT tir, LB/LT arc, B gyro, Y nova, RB/Select arme,
   Start pause, **stick droit pour viser à 360°** ;
 - vibrations (coup reçu, écrasement du boss, nova, mort) ;
@@ -148,20 +156,20 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
   | 5. La Cité engloutie | bassins où l'on nage, passages sous l'eau, méduses électriques | Reine abyssale (méduse géante qui inonde l'arène) |
   | 6. L'Orbite brisée | niveau en vaisseau à défilement : escadrilles, mines, canonnières, croiseur, tunnels secrets | Léviathan (cuirassé aux tourelles et hangars destructibles) |
 
-  Dans le vaisseau, *Saut*, *Dash* ou *Gyro* déclenche une **vrille** : une esquive brève et invincible.
-
   Le score, les vies et les armes passent d'un secteur à l'autre. Chaque secteur terminé est
   débloqué dans le menu ; en commençant directement à un secteur avancé, on reçoit un
   équipement adapté. Les ennemis gagnent 25 % de résistance par secteur.
-- **Un mini-boss à mi-parcours** de chaque secteur (Bélier blindé, Spectre de Givre, Marteleur,
+- **Un mini-boss à mi-parcours** des secteurs 1 à 5 (Bélier blindé, Spectre de Givre, Marteleur,
   Chasseur du Nexus, Crabe cuirassé), dans une salle qui se referme ; la seconde moitié du secteur s'ouvre
-  ensuite.
+  ensuite. Dans le secteur 6, un croiseur arrête le défilement tant qu'il n'est pas détruit.
 - **Des chemins secondaires** : passerelles à plusieurs étages, galeries souterraines (Bas + Saut
   sur la trappe), corniches accessibles en **double saut** et abris derrière un champ de force que
   seul le **dash** traverse. Un conseil indique sur place l'amélioration qui manque.
 - **Trois ennemis tactiques** : le *Porte-bouclier* (à contourner, à user ou à toucher à l'arc), le
   *Tireur d'élite* (trait de visée rouge, puis tir rapide) et le *Kamikaze* (clignote, fonce et
   explose, y compris sur ses voisins).
+- **Ennemis propres aux derniers secteurs** : *méduse* électrique, qui brille avant sa décharge ; *chasseurs*
+  en escadrille, *mines* de proximité et *canonnières* dans l'espace.
 - **4 armes améliorables** (niveaux 1 à 3) : Traqueur (missiles guidés), Éventail (tir dispersé), Lance (laser perçant),
   Ricochet (boules rebondissantes). Les capsules d'arme changent de type toutes les 1,4 s :
   on choisit en les attrapant au bon moment.
@@ -170,7 +178,7 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
   et encaisse moitié moins de dégâts. Jauge d'énergie qui se recharge.
 - **6 types d'ennemis** (rampant, drone, tourelle, sauteur, stalactite, bombardier) et
   **6 boss en deux phases** : salves visées, anneaux de projectiles, drones, écrasement au sol
-  avec ondes de choc, pluie de glace, éventails de tirs.
+  avec ondes de choc, pluie de glace, éventails de tirs, inondation électrifiée, charge à travers l'écran.
 - **Éclats** à ramasser dans chaque secteur (50 = une vie), **salles secrètes** (murs
   friables, plateformes cachées, tunnel gyro), capsules de soin, nova et vie.
 - **3 niveaux de difficulté** : Facile (5 vies, dégâts réduits), Normal, Difficile
@@ -196,7 +204,9 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
 
 ![Les secteurs 2 à 4 et leurs boss](docs/secteurs2-4.jpg)
 
-- **Décors** : chaque secteur a ses matières, ses accessoires et ses plans de profondeur : jungle en ruine, montagnes sous une aurore, usines et volcans, mégapole néon.
+![La Cité engloutie, l'Orbite brisée et leurs boss](docs/secteurs5-6.jpg)
+
+- **Décors** : chaque secteur a ses matières, ses accessoires et ses plans de profondeur : jungle en ruine, montagnes sous une aurore, usines et volcans, mégapole néon, coupoles sous l'océan, épaves en orbite.
 - **Lumière** : lampes, cristaux, lave, tirs et explosions éclairent le décor, avec ombres portées et reflets sur l'eau et la glace. Elle s'allège toute seule sur un appareil lent.
 - **Boss géants**, chacun avec ses parties destructibles. Leur point faible subit tous les dégâts quand il s'ouvre, et leurs grosses attaques sont annoncées :
   - **Gardien Hexacœur** : deux poings articulés, balayage et rayon ;
@@ -214,14 +224,16 @@ tactile), niveaux, thèmes et secteurs (`LEVELS`), parties et menus, physique, j
 ennemis, boss, projectiles, caméra, rendu et HUD.
 
 - La première moitié du secteur 1 est construite à la main par des appels `rect()` lisibles.
-- La seconde moitié et les secteurs 2 à 4 sont assemblés avec un petit **kit de sections** (`kit()` : `flat`,
-  `pit`, `bridge`, `climb`, `vault`, `wall`, `up`, `down`, `end`) dont chaque pièce reste
+- La seconde moitié et les secteurs 2 à 5 sont assemblés avec un petit **kit de sections** (`kit()` : `flat`,
+  `pit`, `bridge`, `climb`, `vault`, `wall`, `pool`, `siphon`, `up`, `down`, `end`…) dont chaque pièce reste
   franchissable d'un saut (marches de 3 tuiles, fosses de 5 au plus). Ajouter un secteur,
   c'est écrire une fonction de construction et une entrée dans `LEVELS` (thème, musique, boss).
+- Le secteur 6 a son propre assemblage (`buildVoid`) : des tronçons définis par l'épaisseur du plafond et du
+  sol, et l'indicateur `ship: true` dans `LEVELS`, qui active le vaisseau et le défilement.
 - Le kit note aussi un chemin de référence (`ROUTE`) que les tests automatisés suivent.
 
 Pour les tests automatisés, `window.__arcfall` expose `start(secteur)`, `warp(x, y)` (en
-tuiles), `god()`, `route`, `menu` et `tile(x, y)`.
+tuiles), `god()`, `mode(défi)`, `route`, `menu` et `tile(x, y)`.
 
 ## Pistes pour la suite
 
@@ -263,7 +275,7 @@ partie du jeu.
 - **Secteurs agrandis** : environ 75 % plus longs, avec un mini-boss, des chemins secondaires,
   trois nouveaux ennemis et une quatrième arme, le Traqueur.
 - **Héros en haute définition** (1.40) : armure détaillée, éclairée par le décor.
-- **Défis** : défi du jour, survie et enchaînement des boss, avec leurs records.
-- **La Cité engloutie** : cinquième secteur, avec la nage, les méduses, le Crabe cuirassé et la
+- **Défis** (1.42) : défi du jour, survie et enchaînement des boss, avec leurs records.
+- **La Cité engloutie** (1.44) : cinquième secteur, avec la nage, les méduses, le Crabe cuirassé et la
   Reine abyssale. Il s'ouvre tout de suite à ceux qui avaient déjà vaincu le Cœur du Nexus.
-- **L'Orbite brisée** : sixième et dernier secteur, aux commandes d'un vaisseau.
+- **L'Orbite brisée** (1.46) : sixième et dernier secteur, aux commandes d'un vaisseau, et le Léviathan.
