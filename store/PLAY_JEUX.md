@@ -1,7 +1,7 @@
 # Arcfall sur le Play Store et classements mondiaux
 
-Le jeu envoie ses scores à **Google Play Jeux**. L'ID du projet et les six classements sont renseignés dans
-`android/app/src/store/res/values/play_games.xml` ; les succès (partie 5) restent à créer. Si l'ID du projet est
+Le jeu envoie ses scores à **Google Play Jeux**. L'ID du projet, les six classements et les 24 succès sont renseignés dans
+`android/app/src/store/res/values/play_games.xml`. Si l'ID du projet est
 vide, la ligne « Classements mondiaux » est masquée et le jeu ne contacte pas Play Jeux.
 
 Les libellés de la Play Console changent parfois : cherchez le plus proche.

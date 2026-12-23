@@ -4261,7 +4261,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 applyOpts(); Music.play('title');
-{ const n = checkAch(true); if (n) toast(`${n} SUCCÈS DÉJÀ MÉRITÉ${n > 1 ? 'S' : ''}`, `+ ◆ ${n * ACH_PAY} · à voir dans la Collection`); }
+{ const n = checkAch(true), got = ACH.filter(a => save.ach[a.k]).map(a => a.k); if (got.length) nativeCall('unlock', got.join(',')); // une partie transférée arrive avec des succès que Google ne connaît pas
+  if (n) toast(`${n} SUCCÈS DÉJÀ MÉRITÉ${n > 1 ? 'S' : ''}`, `+ ◆ ${n * ACH_PAY} · à voir dans la Collection`); }
 checkUpdate();
 requestAnimationFrame(frame);
 

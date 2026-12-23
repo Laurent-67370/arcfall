@@ -52,8 +52,9 @@ internal class PlayScores(private val activity: Activity) {
         flush()
     }
 
-    fun unlock(achievement: String) {
-        prefs.edit().putStringSet(WAITING, waiting() + achievement).apply()
+    /** Un ou plusieurs succès, séparés par des virgules. En renvoyer un déjà obtenu est sans effet. */
+    fun unlock(achievements: String) {
+        prefs.edit().putStringSet(WAITING, waiting() + achievements.split(',')).apply()
         flush()
     }
 
