@@ -45,10 +45,15 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 ### Menus
 
 - **Écran titre** : *Continuer* (s'il y a une partie enregistrée), *Jouer* ou *Nouveau*,
-  *Difficulté* (Facile, Normal, Difficile), *Atelier et médailles*, *Commandes*, *Options*,
+  *Difficulté* (Facile, Normal, Difficile), *Atelier et médailles*, *Défis*, *Commandes*, *Options*,
   *Quitter*. Les quatre
   losanges représentent les secteurs : toucher un losange plein (secteur débloqué) le
   sélectionne. Battre un boss débloque le secteur suivant.
+- **Défis**, sans effet sur la partie enregistrée, avec des éclats à gagner :
+  - *Défi du jour* : un parcours tiré de la date, identique pour tous, avec une règle particulière
+    (une seule arme, dégâts doublés, une seule vie…) et le même équipement quel que soit l'atelier ;
+  - *Survie* : des vagues de plus en plus fortes dans l'arène choisie, un mini-boss toutes les cinq ;
+  - *Enchaînement des boss* : tous les boss contre la montre, une fois le dernier secteur atteint.
 - **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Options*,
   *Menu principal*, *Quitter le jeu*.
 - **Options** : volume de la musique et des effets, qualité de la lumière et des reflets, visée
@@ -252,3 +257,5 @@ partie du jeu.
   secteur, couleurs d'armure, visée assistée et tir automatique.
 - **Secteurs agrandis** : environ 75 % plus longs, avec un mini-boss, des chemins secondaires,
   trois nouveaux ennemis et une quatrième arme, le Traqueur.
+- **Héros en haute définition** (1.40) : armure détaillée, éclairée par le décor.
+- **Défis** : défi du jour, survie et enchaînement des boss, avec leurs records.

@@ -29,6 +29,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle # évite de tout retélécharger (le serveur Maven refuse parfois)
       # La clé de signature est fournie par le secret ARCFALL_KEYSTORE (keystore en base64).
       - name: Load the signing key
         id: key

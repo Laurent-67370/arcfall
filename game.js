@@ -495,6 +495,7 @@ function kit(x0 = 0) {
   const wp = (x, y) => ROUTE.push([x, y]);
   const put = list => { for (const [type, dx, dy = 0, extra] of list) NEWE.includes(type) ? late.push([type, cx + dx, gy - 1 + dy, extra]) : E(type, cx + dx, gy - 1 + dy, extra); };
   const K = {
+    get gy() { return gy; },
     surf(t) { surf = t; return K; },
     up(k = 3) { gy -= k; return K; },
     down(k = 3) { gy += k; return K; },
@@ -1207,11 +1208,13 @@ const DIFFS = [
   { name: 'DIFFICILE', dmg: 1.4, lives: 2 },
 ];
 const save = { unlocked: 0, diff: 1, mus: 7, sfx: 8, q: 0, assist: 1, map: 1, tuto: 1, tut: 0, bs: 1, ba: 1, btn: {}, run: null,
-  bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0 }; // atelier, médailles, armure, visée assistée, tir automatique
+  bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0, rush: [], surv: [], day: {} }; // atelier, médailles, armure, visée assistée, tir automatique
 try { Object.assign(save, JSON.parse(localStorage.getItem('arcfall.save') || '{}')); } catch (e) { /* sauvegarde illisible : on repart de zéro */ }
 save.unlocked = clamp(save.unlocked | 0, 0, LEVELS.length - 1); save.diff = clamp(save.diff | 0, 0, DIFFS.length - 1);
 for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1]]) save[k] = clamp(save[k] | 0, 0, n);
 if (!save.btn || typeof save.btn !== 'object') save.btn = {};
+for (const k of ['rush', 'surv']) save[k] = DIFFS.map((d, i) => Array.isArray(save[k]) && save[k][i] > 0 ? +save[k][i] : 0); // records des défis, par difficulté
+if (!save.day || typeof save.day !== 'object') save.day = {};
 // --- progression permanente : éclats en banque, améliorations de l'atelier, médailles, armures
 const UPS = [
   { k: 'hp', name: 'BLINDAGE', cost: [30, 60, 100], d: '+20 points de vie par niveau' },
@@ -1233,7 +1236,7 @@ if (!save.up || typeof save.up !== 'object') save.up = {};
 for (const u of UPS) save.up[u.k] = clamp(save.up[u.k] | 0, 0, u.cost.length);
 save.med = LEVELS.map((l, i) => (Array.isArray(save.med) ? save.med[i] | 0 : 0) & 15);
 save.bank = save.bank < 0 || !(save.bank >= 0) ? save.unlocked * 30 : save.bank | 0; // ancienne sauvegarde : prime pour les secteurs déjà libérés
-const up = k => save.up[k], bits = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3 & 1), medals = () => save.med.reduce((a, v) => a + bits(v), 0);
+const up = k => mode === 'daily' ? DAY_UP[k] | 0 : save.up[k], bits = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3 & 1), medals = () => save.med.reduce((a, v) => a + bits(v), 0);
 save.skin = clamp(save.skin | 0, 0, SKINS.length - 1); if (SKINS[save.skin].need > medals()) save.skin = 0;
 let deaths = 0, runLive = false; // morts dans le secteur ; la partie enregistrée est-elle celle qu'on joue ?
 const maxHp = () => 100 + 20 * up('hp');
@@ -1250,6 +1253,7 @@ const WLIST = ['spread', 'laser', 'bounce', 'homing'];
 
 // nouvelle partie : à partir du secteur 1, ou d'un secteur déjà débloqué avec un équipement adapté
 function startGame(sec) {
+  mode = null;
   score = 0; runTime = 0;
   P = makePlayer(0, 0);
   P.lives = DIFFS[save.diff].lives + up('kit'); runLive = false;
@@ -1258,8 +1262,8 @@ function startGame(sec) {
   startSector(sec);
   state = 'play';
 }
-function startSector(sec) {
-  sector = sec; LV = LEVELS[sec]; applyTheme(LV.theme);
+function startSector(sec, lv = LEVELS[sec]) {
+  sector = sec; LV = lv; applyTheme(LV.theme);
   buildLevel(); renderLevel(); resetMap(); if (sector !== lastSec) { fails = 0; lastSec = sector; }
   if (bkOf !== LV) { bkOf = LV; buildBack(); }
   computeAmbient();
@@ -1285,6 +1289,7 @@ function startSector(sec) {
 // partie en cours, enregistrée à chaque balise (et à l'entrée d'un nouveau secteur : ck = -1)
 const equip = () => ({ lives: P.lives, wl: { ...P.wl }, weapon: P.weapon, novas: P.novas });
 function saveRun(ck) {
+  if (mode) return; // les défis ne touchent pas à la partie enregistrée
   const once = id => ['shard', 'pod'].includes(SPAWNS[id].type), left = new Set(ents.map(e => e.id));
   runLive = true;
   save.run = { sec: sector, ck, score, ...equip(), deaths, time, runTime, shards, mini: !!ROOM && ROOM.st === 'done', snap: sectorSnap, on: ents.filter(e => e.type === 'check' && e.on).map(e => e.ck),
@@ -1293,6 +1298,7 @@ function saveRun(ck) {
 }
 const hasRun = () => { const r = save.run; return !!r && LEVELS[r.sec] !== undefined && typeof r.score === 'number' && !!r.wl; };
 function loadRun() {
+  mode = null;
   const r = save.run; score = r.score; runTime = r.runTime || 0;
   P = makePlayer(0, 0); Object.assign(P, { lives: Math.max(r.lives, DIFFS[save.diff].lives), wl: { homing: 0, ...r.wl }, weapon: r.weapon, novas: r.novas });
   startSector(r.sec); state = 'play'; runLive = true;
@@ -1320,10 +1326,10 @@ function openOpts(from) { helpFrom = from; state = 'opt'; }
 function openShop(from) { helpFrom = from; state = 'shop'; }
 function closeHelp() { // retour à l'écran d'où l'on vient, sur la ligne qui a ouvert celui-ci
   const from = state; state = from === 'medals' ? 'shop' : helpFrom; menuOf = state;
-  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES' }[from];
+  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS' }[from];
   menuSel = m ? Math.max(0, m.items.findIndex(i => i.label.startsWith(k))) : 0;
 }
-const isSub = () => ['help', 'opt', 'btns', 'shop', 'medals'].includes(state);
+const isSub = () => ['modes', 'help', 'opt', 'btns', 'shop', 'medals'].includes(state);
 const upCost = u => u.cost[up(u.k)], canBuy = () => UPS.some(u => upCost(u) <= save.bank);
 function buyUp(u) {
   const c = upCost(u); if (c === undefined || c > save.bank) { AU.sfx.hurt(); return; }
@@ -1353,6 +1359,7 @@ async function checkUpdate() {
   } catch (e) { lastCheck = -Infinity; /* hors ligne : nouvel essai au prochain retour au titre */ }
 }
 function goTitle() {
+  mode = null;
   checkUpdate();
   state = 'title'; stateT = 0; AU.arc(false);
   selSector = Math.min(selSector, save.unlocked); applyTheme(LEVELS[selSector].theme);
@@ -1364,6 +1371,8 @@ function quitGame() {
   try { window.close(); } catch (e) { /* l'onglet ne peut pas se fermer tout seul */ }
 }
 function sectorClear() {
+  if (mode === 'rush' && ++rushN < LEVELS.length) { runTime += time; rushNext(); return; }
+  if (mode) { modeEnd(true); return; }
   const last = sector === LEVELS.length - 1;
   const bonus = Math.max(0, Math.floor((900 - time) * 20)) + secretsFound * 3000 + (last ? Math.max(0, P.lives) * 2000 : 0);
   score += bonus; P.bonus = bonus; P.record = false; runTime += time;
@@ -1377,17 +1386,122 @@ function sectorClear() {
   state = 'win'; stateT = 0; Music.play('win');
 }
 
+// ---------------------------------------------------------------- défis : boss en chaîne, survie, défi du jour
+let mode = null, wave = null, day = null, rushN = 0, survSel = 0; // mode : null (aventure) | 'rush' | 'surv' | 'daily'
+const MODES = { rush: 'ENCHAÎNEMENT DES BOSS', surv: 'SURVIE', daily: 'DÉFI DU JOUR' };
+const DAY_UP = { hp: 1, jump: 1, dash: 1, arc: 1 }; // même équipement pour tous, quel que soit l'atelier
+const RULES = [
+  { n: 'ARSENAL COMPLET', d: 'Les quatre armes, trois novas', wl: [2, 2, 2, 2], novas: 3 },
+  { n: 'LANCE SEULE', d: 'Une seule arme, au niveau maximum', wl: [0, 3, 0, 0], novas: 2 },
+  { n: 'RICOCHET SEUL', d: 'Une seule arme, au niveau maximum', wl: [0, 0, 3, 0], novas: 2 },
+  { n: 'TRAQUEUR SEUL', d: 'Une seule arme, au niveau maximum', wl: [0, 0, 0, 3], novas: 2 },
+  { n: 'VERRE', d: 'Dégâts doublés, donnés comme reçus', wl: [2, 2, 1, 1], novas: 2, glass: 2 },
+  { n: 'SANS FILET', d: 'Une seule vie, cinq novas', wl: [3, 2, 1, 1], novas: 5, lives: 0 },
+];
+const dif = () => mode === 'daily' ? DIFFS[1] : DIFFS[save.diff];
+const glass = () => mode === 'daily' && day.rule.glass || 1;
+const rushOpen = () => save.unlocked >= LEVELS.length - 1;
+const todayId = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const dayTxt = id => `${String(id % 100).padStart(2, '0')}/${String(Math.floor(id / 100) % 100).padStart(2, '0')}`;
+const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function makeDay(id) { // tout découle de la date : même parcours pour tous les joueurs
+  const r = rng(id), pickR = a => a[Math.floor(r() * a.length)], th = 1 + Math.floor(r() * 3), bs = Math.floor(r() * 4);
+  return { id, th, rule: pickR(RULES), lv: { ...LEVELS[th], name: `DÉFI DU ${dayTxt(id)}`, boss: LEVELS[bs].boss, bossSong: LEVELS[bs].bossSong, build: () => buildDay(id, th) } };
+}
+function buildDay(id, th) { // assemble des morceaux de parcours tirés au sort
+  const r = rng(id * 7 + 1), n = (a, b) => a + Math.floor(r() * (b - a + 1)), pickR = a => a[Math.floor(r() * a.length)], only = day.rule.wl.filter(v => v).length === 1;
+  const hz = th === 1 ? SPIKE : LAVA, W1 = only ? 'nova' : 'weapon', gr = () => pickR(['crawler', 'hopper', 'shield', 'turret', 'crawler']), air = () => pickR(['drone', 'kami', 'bomber', 'drone']);
+  const k = kit(); let last = -1;
+  const bits = [
+    () => k.pit(n(4, 5), pickR([SPIKE, hz])).flat(n(8, 11), [[gr(), 5]]),
+    () => k.bridge(n(2, 4), hz).flat(8, [[gr(), 5]]),
+    () => { if (k.gy - 12 < 20) return k.flat(12, [[gr(), 5], ['sniper', 9]]); const l = n(3, 4); return k.climb(l, [[air(), 5, -3 * l + 1]]).flat(n(10, 13), [[gr(), 6], [air(), 9, -5]], { sh: 4 }); },
+    () => k.tiers(n(20, 25), [[gr(), 13], ['sniper', 18, -4], [air(), 10, -11]]),
+    () => { if (k.gy > 35) k.up(); return k.cave(n(26, 29), [[gr(), 11], ['hopper', 17]], pickR(['nova', 'health', W1]), [[air(), 11, -7]]); },
+    () => k.flat(6).wall().flat(9, [[gr(), 5]]),
+    () => { k.surf(th === 1 ? ICE : ROCK).flat(n(14, 17), [[gr(), 6], ['crawler', 10]], { roof: 7, icicles: [3, 7, 11] }); return k.surf(ROCK); },
+    () => k.flat(5).vault(8, pickR(['health', 'nova'])).flat(6, [[air(), 3, -6]]),
+    () => k.flat(5).field(9, 'health').flat(6, [[gr(), 4]]),
+    () => k.flat(4).loft(13, W1).flat(6, [[gr(), 4]]),
+  ];
+  const run = c => { for (let i = 0; i < c; i++) { let q; do q = Math.floor(r() * bits.length); while (q === last); last = q; if (r() < 0.55 && k.gy > 29) k.up(); else if (r() < 0.6 && k.gy < 36) k.down(); bits[q](); } };
+  const rest = c => { if (k.gy < 38) k.down(38 - k.gy); k.flat(10, [['pod', 5, -3, { content: 'health' }], ['pod', 8, -3, { content: W1 }]], { check: 2 }); };
+  k.flat(14, [['crawler', 10], ['pod', 7, -3, { content: W1 }]], { sh: 4, shx: 5 }); run(4); rest(); k.mini(pickR(Object.keys(MINIS))); k.flat(8, [], { check: 3 }); run(4); rest(); k.end();
+}
+function lockArena() { // ferme la porte de l'arène
+  const gx = ARENA - 1; bossLocked = true; rect(gx, 25, 1, 13, METAL); for (let y = 24; y < 39; y++) tileHD(gx, y), tileHD(gx - 1, y), tileHD(gx + 1, y);
+}
+function startMode(m, id) {
+  mode = m; score = 0; runTime = 0; rushN = 0; runLive = false; wave = null; if (m === 'daily') day = makeDay(id || todayId());
+  P = makePlayer(0, 0); fails = 0;
+  const R0 = m === 'daily' ? day.rule : { wl: [2, 1, 1, 1], novas: 3 };
+  P.lives = m === 'surv' ? 0 : R0.lives ?? dif().lives; WLIST.forEach((w, i) => { P.wl[w] = R0.wl[i]; }); P.weapon = WLIST[Math.max(0, R0.wl.findIndex(v => v >= Math.max(...R0.wl)))]; P.novas = R0.novas;
+  if (m === 'daily') { startSector(day.th, day.lv); showBanner(`DÉFI DU ${dayTxt(day.id)} — ${day.rule.n}`, 4, day.rule.d); } else if (m === 'surv') { startSector(survSel); inArena(11); lockArena(); wave = { n: 0, t: 2.2, q: [] }; showBanner('SURVIE', 2, 'Une seule vie : tenez le plus de vagues possible'); } else rushNext();
+  state = 'play';
+}
+function inArena(tx) { ents = []; ROOM = null; P.x = tx * T + ARENA * T; P.y = 38 * T - P.h; checkpoint = { x: P.x, y: P.y }; cam.x = ARENA * T; cam.y = 38 * T + 26 - H; }
+function rushNext() { const hp = P.hp; startSector(rushN); inArena(4); if (rushN) { P.hp = Math.min(P.maxhp, hp + P.maxhp * 0.5); P.novas = Math.min(5, P.novas + 1); } }
+const FOES = [['crawler', 1, 1], ['drone', 1.4, 1], ['hopper', 1.8, 2], ['kami', 1.6, 3], ['shield', 2.4, 4], ['bomber', 2, 6], ['sniper', 2.8, 7]]; // type, coût, première vague
+function updateWave(dt) {
+  if (P.dead) return; const w = wave, foes = ents.filter(e => e.alive && isEnemy(e) && e.type !== 'wave' && e.type !== 'icicle').length;
+  for (const q of w.q) if ((q.d -= dt) < 0.7) {
+    if (Math.random() < 0.6) part(q.x + R(-9, 9), q.y + R(-9, 9), R(-15, 15), R(-50, -10), 0.35, '#ff4fd8', 2, true);
+    if (q.d <= 0 && foes < 8) { const e = makeEnt(q.k, 0, 0, {}); e.x = q.x - e.w / 2; e.y = q.y - e.h / 2; e.hx = q.x; e.hy = e.y; e.hp = Math.ceil(e.hp * (1 + 0.07 * w.n)); if (e.type === 'crawler') e.dir = P.x > e.x ? 1 : -1; ents.push(e); spark(q.x, q.y, '#ff4fd8'); q.done = true; }
+  }
+  w.q = w.q.filter(q => !q.done); if (foes || w.q.length || (w.t -= dt) > 0) return;
+  if (w.n && !w.paid) { // vague terminée : prime et ravitaillement
+    w.paid = true; w.t = 1.6; score += 250 * w.n; AU.sfx.power(); ROOM = null; const at = (ARENA + 12) * T; showBanner(`VAGUE ${w.n} REPOUSSÉE`, 1.5);
+    if (w.n % 2 === 0) dropPickup(at - 30, 30 * T, 'health'); if (w.n % 3 === 0) dropPickup(at + 30, 30 * T, 'weapon'); if (w.n % 4 === 0) dropPickup(at, 30 * T, 'nova'); return;
+  }
+  w.n++; w.paid = false; w.t = 0.4; const ax = ARENA * T;
+  if (w.n % 5 === 0) {
+    const kind = Object.keys(MINIS)[(w.n / 5 - 1) % 4], m = makeEnt('mini', ARENA + (P.x > ax + 12 * T ? 5 : 19), 37, { kind }); ROOM = { x0: ARENA, x1: ARENA + 25, gy: 38, kind, st: 'fight' };
+    m.hp = m.max = Math.ceil(m.hp * (0.8 + 0.05 * w.n)); m.st = 'in'; m.s0 = 0; ents.push(m); AU.sfx.slam(); addShake(5); Music.play(LV.bossSong); showBanner(`VAGUE ${w.n} — ${MINIS[kind].name}`, 2, MINIS[kind].sub); return;
+  }
+  showBanner(`VAGUE ${w.n}`, 1.4); const can = FOES.filter(f => f[2] <= w.n); let b = 2.5 + w.n * 1.15, d = 1.2;
+  while (b > 0 && w.q.length < 18) { const f = can[Math.floor(Math.random() * can.length)], fly = ['drone', 'kami', 'bomber'].includes(f[0]); b -= f[1]; let x; do x = ax + R(2, 23) * T; while (Math.abs(x - P.x) < 90); w.q.push({ k: f[0], x, y: fly ? R(27, 30) * T : 38 * T - 10, d }); d += Math.max(0.25, 0.9 - w.n * 0.03); }
+}
+function modeEnd(ok) { // bilan, record et prime d'éclats
+  const t = runTime + time, k = save.diff, L = [], res = { ok, rec: false, pay: 0 };
+  if (mode === 'rush') { L.push(['Boss vaincus', `${rushN} / ${LEVELS.length}`], ['Temps', fmtTime(t)]); if (ok) { res.pay = 40; if (!save.rush[k] || t < save.rush[k]) { save.rush[k] = t; res.rec = true; } } else res.pay = rushN * 5; if (save.rush[k]) L.push(['Meilleur temps', fmtTime(save.rush[k])]); }
+  else if (mode === 'surv') { const n = Math.max(0, wave.n - (wave.paid ? 0 : 1)); res.pay = n * 2; if (n > save.surv[k]) { save.surv[k] = n; res.rec = true; } L.push(['Vagues repoussées', n], ['Temps', fmtTime(t)], ['Meilleure série', save.surv[k]]); }
+  else { const D = save.day; if (D.d !== day.id) Object.assign(D, { d: day.id, t: 0 }); if (ok) { if (!D.t) { res.pay = 30; D.n = (D.n | 0) + 1; } if (!D.t || t < D.t) { D.t = t; res.rec = true; } } L.push(['Épreuve', day.rule.n], ['Temps', fmtTime(t)]); if (D.t) L.push(['Meilleur temps du jour', fmtTime(D.t)]); L.push(['Défis réussis', D.n | 0]); }
+  L.push(['Score', score]); save.bank += res.pay; writeSave(); P.res = Object.assign(res, { L }); AU.arc(false); state = 'mend'; stateT = 0; Music.play(ok ? 'win' : null);
+}
+function renderModeEnd() {
+  const r = P.res, ok = r.ok || (mode === 'surv' && r.rec); out.fillStyle = 'rgba(5,3,12,0.78)'; out.fillRect(OX, OY, W * S, H * S);
+  txt(MODES[mode], W / 2, 34, 8, '#ffd36b', 'center'); txt(r.ok ? 'DÉFI RÉUSSI !' : mode === 'surv' ? 'FIN DE LA SURVIE' : 'DÉFI ÉCHOUÉ', W / 2, 54, 18, ok ? '#ffffff' : '#ff3d6a', 'center', ok ? '#ff8a3d' : '#ff3d6a');
+  r.L.forEach(([a, b], i) => { txt(a, W / 2 - 6, 80 + i * 13, 7.5, '#ffd36b', 'right'); txt(String(b), W / 2 + 6, 80 + i * 13, 7.5, '#fff', 'left'); });
+  const news = [r.pay ? `+ ◆ ${r.pay}` : '', r.rec ? 'NOUVEAU RECORD !' : ''].filter(Boolean).join('  ·  '); if (news) txt(news, W / 2, 153, 8, '#4ff0ff', 'center', '#4ff0ff');
+  drawMenu();
+}
+function survAdj(d) { survSel = clamp(survSel + d, 0, save.unlocked); }
+function modesDef() {
+  const id = todayId(), D = save.day, done = D.d === id && D.t, k = save.diff, nd = DIFFS[k].name.toLowerCase(), t = makeDay(id);
+  return { y: 72, items: [
+    { label: `DÉFI DU JOUR — ${dayTxt(id)}`, gold: !done, act: () => startMode('daily'), d: `${t.rule.n} : ${t.rule.d.toLowerCase()}`, e: done ? `Réussi en ${fmtTime(D.t)} · défis réussis : ${D.n | 0}` : 'Même parcours pour tous · ◆ 30 à la première réussite' },
+    { label: `SURVIE — ARÈNE ${survSel + 1} : ${LEVELS[survSel].name}`, act: () => startMode('surv'), adj: save.unlocked ? survAdj : null, d: 'Des vagues sans fin, un mini-boss toutes les cinq vagues', e: save.surv[k] ? `Record en ${nd} : ${save.surv[k]} vagues` : 'Une seule vie · ◆ 2 par vague repoussée' },
+    { label: rushOpen() ? MODES.rush : `${MODES.rush} (VERROUILLÉ)`, act: () => { if (rushOpen()) startMode('rush'); else AU.sfx.hurt(); }, d: 'Tous les boss à la suite, contre la montre', e: !rushOpen() ? `Atteignez le secteur ${LEVELS.length} pour l'ouvrir` : save.rush[k] ? `Record en ${nd} : ${fmtTime(save.rush[k])}` : '◆ 40 à chaque réussite' },
+    { label: `DIFFICULTÉ : ${DIFFS[k].name}`, act: () => diffAdj(1), adj: diffAdj, d: 'Pour la survie et les boss ; un record par difficulté', e: 'Le défi du jour se joue toujours en normal' },
+    { label: 'RETOUR', act: closeHelp }] };
+}
+function drawModes() {
+  const it = modesDef().items[clamp(menuSel, 0, 4)]; txt('Votre aventure enregistrée n\'est pas modifiée', W / 2, 50, 6, '#9fb0d0', 'center');
+  if (it.d) { txt(it.d, W / 2, 164, 7, '#d9e3f0', 'center'); txt(it.e, W / 2, 178, 6.5, '#ffd36b', 'center'); }
+}
+
 // ---------------------------------------------------------------- menus
 let menuSel = 0, menuOf = '';
 function diffAdj(d) { save.diff = (save.diff + d + DIFFS.length) % DIFFS.length; writeSave(); }
 function sectorAdj(d) { const n = clamp(selSector + d, 0, save.unlocked); if (n !== selSector) { selSector = n; applyTheme(LEVELS[n].theme); } }
 function menuDef() {
   switch (state) {
-    case 'title': return { y: 92, items: [
+    case 'title': return { y: 92, gap: hasRun() && newVersion ? 12.6 : 14, items: [
       ...(hasRun() ? [{ label: `CONTINUER — SECTEUR ${save.run.sec + 1}${save.run.ck >= 0 ? `, BALISE ${save.run.ck + 1}` : ''}`, act: loadRun }] : []),
       { label: `${hasRun() ? 'NOUVEAU' : 'JOUER'} — SECTEUR ${selSector + 1} : ${LEVELS[selSector].name}`, act: () => startGame(selSector), adj: save.unlocked > 0 ? sectorAdj : null },
       { label: `DIFFICULTÉ : ${DIFFS[save.diff].name}`, act: () => diffAdj(1), adj: diffAdj },
       { label: `ATELIER ET MÉDAILLES — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('title') },
+      { label: 'DÉFIS — BOSS, SURVIE, DÉFI DU JOUR', act: () => { helpFrom = 'title'; state = 'modes'; survSel = Math.min(survSel, save.unlocked); } },
       { label: 'COMMANDES', act: () => openHelp('title') },
       { label: 'OPTIONS', act: () => openOpts('title') },
       { label: 'QUITTER', act: quitGame },
@@ -1395,7 +1509,7 @@ function menuDef() {
     ] };
     case 'pause': return { y: 82, items: [
       { label: 'REPRENDRE', act: resume },
-      { label: 'RECOMMENCER LE SECTEUR', act: restartSector },
+      mode ? { label: 'RECOMMENCER LE DÉFI', act: () => startMode(mode, day && day.id) } : { label: 'RECOMMENCER LE SECTEUR', act: restartSector },
       { label: 'COMMANDES', act: () => openHelp('pause') },
       { label: 'OPTIONS', act: () => openOpts('pause') },
       { label: 'MENU PRINCIPAL', act: goTitle },
@@ -1411,6 +1525,12 @@ function menuDef() {
       { label: `ATELIER — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('win') },
       { label: 'MENU PRINCIPAL', act: goTitle },
     ] : [{ label: `ATELIER — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('win') }, { label: 'RETOUR AU TITRE', act: goTitle }] };
+    case 'modes': return modesDef();
+    case 'mend': return stateT < 1 ? null : { y: 172, items: [
+      { label: 'RECOMMENCER', act: () => startMode(mode, day && day.id) },
+      { label: 'AUTRES DÉFIS', act: () => { goTitle(); helpFrom = 'title'; state = 'modes'; } },
+      { label: 'MENU PRINCIPAL', act: goTitle },
+    ] };
     case 'opt': return optDef();
     case 'shop': return shopDef();
     case 'medals': return { y: 200, items: [{ label: 'RETOUR', act: closeHelp }] };
@@ -1423,7 +1543,7 @@ function menuDef() {
 }
 function menuHit(m, x, y) {
   if (Math.abs(x - W / 2) > 105) return -1;
-  const i = Math.floor((y - m.y + 7) / 14);
+  const i = Math.floor((y - m.y + 7) / (m.gap || 14));
   return i >= 0 && i < m.items.length ? i : -1;
 }
 const DOT_Y = 77, dotX = i => W / 2 + (i - (LEVELS.length - 1) / 2) * 26;
@@ -1459,7 +1579,7 @@ function updateMenu() {
 function drawMenu() {
   const m = menuDef(); if (!m) return;
   m.items.forEach((it, i) => {
-    const y = m.y + i * 14, sel = i === menuSel;
+    const y = m.y + i * (m.gap || 14), sel = i === menuSel;
     if (sel) {
       out.fillStyle = 'rgba(79,240,255,0.14)'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - 6) * S, 210 * S, 12 * S);
       out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - 6) * S, 2 * S, 12 * S);
@@ -1565,7 +1685,7 @@ function setHeight(p, h) {
 function hurtPlayer(dmg, fromX) {
   const p = P; if (p.inv > 0 || p.dead || state !== 'play') return;
   if (p.rolled) dmg = Math.ceil(dmg * 0.5);
-  dmg = Math.max(1, Math.round(dmg * DIFFS[save.diff].dmg * (save.assist ? Math.max(0.6, 1 - 0.1 * fails) : 1)));
+  dmg = Math.max(1, Math.round(dmg * dif().dmg * glass() * (save.assist && !mode ? Math.max(0.6, 1 - 0.1 * fails) : 1)));
   p.hp -= dmg; p.inv = 1.2; AU.sfx.hurt(); vibrate(60); addShake(5); hitstop = 0.06; flash = 0.15;
   p.vx = (p.x + p.w / 2 < fromX ? -1 : 1) * 170; p.vy = -280;
   for (let i = 0; i < 8; i++) part(p.x + 6, p.y + 10, R(-120, 120), R(-160, 20), 0.4, '#ff3d6a', 2, true);
@@ -1580,6 +1700,7 @@ function respawn() {
   const p = P;
   p.lives--; fails++; deaths++;
   if (runLive && save.run && save.run.sec === sector) { save.run.deaths = deaths; writeSave(); } // quitter ne fait pas oublier une mort
+  if (p.lives < 0 && mode) { modeEnd(false); return; }
   if (p.lives < 0) { state = 'over'; stateT = 0; Music.play(null); return; }
   Object.assign(p, { x: checkpoint.x, y: checkpoint.y, vx: 0, vy: 0, hp: p.maxhp, dead: false, inv: 2.5, rolled: false, w: 12, h: 22, rollE: 100, arc: false });
   ebul.length = 0;
@@ -1588,8 +1709,8 @@ function respawn() {
     ents = ents.filter(e => e.type !== 'wave');
   }
   roomReset();
-  if (boss && boss.alive && !(save.assist && fails > 2)) { boss.hp = Math.min(boss.max, boss.hp + boss.max * 0.15); }
-  if (save.assist && fails >= 2) { p.novas = Math.max(p.novas, 1); popup(p.x + 6, p.y - 8, 'AIDE : DÉGÂTS RÉDUITS', '#7dff8a'); }
+  if (boss && boss.alive && !(save.assist && !mode && fails > 2)) { boss.hp = Math.min(boss.max, boss.hp + boss.max * 0.15); }
+  if (save.assist && !mode && fails >= 2) { p.novas = Math.max(p.novas, 1); popup(p.x + 6, p.y - 8, 'AIDE : DÉGÂTS RÉDUITS', '#7dff8a'); }
   if (!bossLocked) snapCam();
 }
 // juste au-dessus du sol : l'appui est gardé pour rebondir au lieu de dépenser le double saut
@@ -1758,6 +1879,9 @@ function gunOrigin(p) {
   return [cx + p.aimX * 9, cy + p.aimY * 9];
 }
 function fireWeapon(p) {
+  const n0 = pbul.length; fireShots(p); if (glass() > 1) for (let i = n0; i < pbul.length; i++) pbul[i].dmg *= glass();
+}
+function fireShots(p) {
   const lv = p.wl[p.weapon];
   const [ox, oy] = gunOrigin(p);
   const a = Math.atan2(p.aimY, p.aimX);
@@ -1962,11 +2086,11 @@ function makeMini(base, kind, tx, ty) {
   const M = MINIS[kind]; return Object.assign(base(M.w, M.h, { hp: M.hp, score: 3000, dmg: 18, kind, dir: -1, st: 'wait', s0: 0, n: 0, k: 0 }), { x: tx * T - M.w / 2, y: (ty + 1) * T - M.h - (M.fly ? 60 : 0) });
 }
 const roomDoor = (left, t) => { const x = left ? ROOM.x0 - 1 : ROOM.x1; rect(x, ROOM.gy - 5, 1, 5, t); if (!left) rect(x + 1, ROOM.gy - 5, 1, 5, t); for (let i = x - 1; i < x + 3; i++) for (let y = ROOM.gy - 6; y <= ROOM.gy; y++) tileHD(i, y); };
-function roomOpen() { ROOM.st = 'done'; roomDoor(true, EMPTY); roomDoor(false, EMPTY); mapLast = -1; }
+function roomOpen() { ROOM.st = 'done'; if (mode === 'surv') return; roomDoor(true, EMPTY); roomDoor(false, EMPTY); mapLast = -1; }
 function roomReset() { // après une mort : le mini-boss attend de nouveau
-  if (!ROOM || ROOM.st !== 'fight') return; ROOM.st = 'wait'; roomDoor(true, EMPTY); Music.play(LV.song);
+  if (!ROOM || ROOM.st !== 'fight' || mode === 'surv') return; ROOM.st = 'wait'; roomDoor(true, EMPTY); Music.play(LV.song);
   const m = ents.find(e => e.type === 'mini'); ents = ents.filter(e => e.type !== 'mini' && !e.summon && e.type !== 'wave'); if (!m) return;
-  const s = SPAWNS.find(q => q.type === 'mini'), n = makeEnt('mini', s.tx, s.ty, s); n.max = m.max; n.hp = save.assist && fails > 1 ? Math.max(m.hp, n.max * 0.3) : n.max; ents.push(n);
+  const s = SPAWNS.find(q => q.type === 'mini'), n = makeEnt('mini', s.tx, s.ty, s); n.max = m.max; n.hp = save.assist && !mode && fails > 1 ? Math.max(m.hp, n.max * 0.3) : n.max; ents.push(n);
 }
 function updateRoom() {
   if (!ROOM || ROOM.st !== 'wait' || P.dead || P.x < (ROOM.x0 + 2) * T || P.x > ROOM.x1 * T || P.y < (ROOM.gy - 10) * T || P.y > ROOM.gy * T) return;
@@ -1976,7 +2100,7 @@ function updateRoom() {
 function miniDead(e) {
   const x = e.x + e.w / 2, y = e.y + e.h / 2; roomOpen(); ebul.length = 0; ents.forEach(o => { if (o.summon || o.type === 'wave') o.alive = false; });
   for (let i = 0; i < 4; i++) explode(x + R(-20, 20), y + R(-16, 16), 22, i === 0); hitstop = 0.15; vibrate(150); AU.sfx.power(); Music.play(LV.song);
-  for (let i = 0; i < 8; i++) dropPickup(x + R(-16, 16), y, 'shard'); dropPickup(x, y, 'health'); showBanner('PASSAGE OUVERT', 2);
+  for (let i = 0; i < 8; i++) dropPickup(x + R(-16, 16), y, 'shard'); dropPickup(x, y, 'health'); if (mode !== 'surv') showBanner('PASSAGE OUVERT', 2);
 }
 function updateMini(e, dt) {
   if (e.st === 'wait') return; const M = MINIS[e.kind], L = ROOM.x0 * T, Rr = ROOM.x1 * T, F = ROOM.gy * T, px = P.x + 6, py = P.y + P.h / 2, cx = e.x + e.w / 2, cy = e.y + e.h / 2, hot = e.hp < e.max / 2, sp = hot ? 1.3 : 1;
@@ -2603,11 +2727,10 @@ function update(dt) {
   for (const s of SECRETS) if (!s.found && overlap({ x: s.x * T, y: s.y * T, w: s.w * T, h: s.h * T }, P)) {
     s.found = true; secretsFound++; score += 1000; AU.sfx.power(); showBanner('ZONE SECRÈTE !', 2, `${secretsFound} / ${SECRETS.length}`);
   }
-  updateRoom();
+  updateRoom(); if (wave && mode === 'surv') updateWave(dt);
   // déclenchement du boss
   if (!bossLocked && P.x > (ARENA + 2) * T && P.y > 24 * T && !P.dead) { // pas depuis le toit, accessible en double saut
-    const gx = ARENA - 1;
-    bossLocked = true; rect(gx, 25, 1, 13, METAL); for (let y = 24; y < 39; y++) tileHD(gx, y), tileHD(gx - 1, y), tileHD(gx + 1, y);
+    lockArena();
     addShake(6); AU.sfx.slam(); spawnBoss();
   }
   // bulles de lave
@@ -2935,6 +3058,7 @@ function renderHUD(cx, cy) {
   for (const p of pops) txt(p.txt, p.x - cx, p.y - cy, 6, p.col, 'center');
   if (state === 'over') return renderOver();
   if (state === 'win') return renderWin();
+  if (state === 'mend') return renderModeEnd();
   const p = P;
   // PV
   txt('PV', 8, 10, 6, '#9fb0d0');
@@ -2946,8 +3070,8 @@ function renderHUD(cx, cy) {
   txt('GYRO', 8, 19, 5, '#9fb0d0'); bar(26, 17, 40, 3, p.rollE / 100, p.rolled ? '#ff8a3d' : '#8a97b8');
   // score
   txt(String(score).padStart(7, '0'), W / 2, 10, 9, '#fff', 'center', '#ff8a3d');
-  txt(`◆ ${Math.min(shards, shardsTotal)}/${shardsTotal}`, W - 8, 9, 7, '#7ff6ff', 'right');
-  txt(`S${sector + 1} · ${fmtTime(time)}`, W - 8, 19, 6, '#9fb0d0', 'right');
+  txt(mode === 'surv' ? `VAGUE ${wave.n}` : mode === 'rush' ? `BOSS ${Math.min(rushN + 1, LEVELS.length)}/${LEVELS.length}` : `◆ ${Math.min(shards, shardsTotal)}/${shardsTotal}`, W - 8, 9, 7, '#7ff6ff', 'right');
+  txt(`${mode ? 'DÉFI' : `S${sector + 1}`} · ${fmtTime(mode ? runTime + time : time)}`, W - 8, 19, 6, '#9fb0d0', 'right');
   // arme
   const w = WEAPONS[p.weapon];
   txt(w.name, 8, H - 12, 7, w.col, 'left', w.col);
@@ -2969,7 +3093,7 @@ function renderHUD(cx, cy) {
   if (state === 'pause') {
     out.fillStyle = 'rgba(5,3,12,0.75)'; out.fillRect(OX, OY, W * S, H * S);
     txt('PAUSE', W / 2, 42, 18, '#fff', 'center', '#4ff0ff');
-    txt(`Secteur ${sector + 1} : ${LV.name}`, W / 2, 62, 6, '#ffd36b', 'center');
+    txt(mode ? MODES[mode] + (mode === 'daily' ? ` : ${day.rule.n}` : '') : `Secteur ${sector + 1} : ${LV.name}`, W / 2, 62, 6, '#ffd36b', 'center');
     drawMenu();
     txt(touch.on ? 'Touchez une option' : '↑↓ choisir · Entrée valider · Échap reprendre', W / 2, H - 14, 5, '#9fb0d0', 'center');
   }
@@ -3110,9 +3234,10 @@ function drawMedals() {
 function renderSub() { // commandes, options, placement des boutons
   out.fillStyle = 'rgba(5,3,12,0.8)'; out.fillRect(OX, OY, W * S, H * S);
   if (state === 'btns') return drawBtnEdit();
-  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES' }[state], W / 2, state === 'shop' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
+  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS' }[state], W / 2, state === 'shop' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
   if (state === 'help') controlsHelp(62);
   if (state === 'shop') drawShop();
+  if (state === 'modes') drawModes();
   if (state === 'medals') drawMedals();
   drawMenu();
 }
@@ -3143,7 +3268,7 @@ function gateTip() {
 }
 function updateTuto(dt) {
   let cur = null;
-  if (save.tuto && sector === 0 && !bossLocked && !P.dead) TUTO.forEach((q, i) => {
+  if (save.tuto && !mode && sector === 0 && !bossLocked && !P.dead) TUTO.forEach((q, i) => {
     if (save.tut >> i & 1) return; const x = P.x / T;
     if (q.ok()) { if (x >= q.x0 - 1 || i > 1) { save.tut |= 1 << i; writeSave(); } return; }
     if (!cur && x >= q.x0 && x <= q.x1 && (!q.y || P.y > q.y * T) && (!q.when || q.when())) cur = q;
@@ -3323,7 +3448,7 @@ requestAnimationFrame(frame);
 // accès pour les tests automatisés
 window.__arcfall = {
   get state() { return state; }, get P() { return P; }, get cam() { return cam; }, get ents() { return ents; }, get boss() { return boss; }, get score() { return score; },
-  start(n = 0) { startGame(n); },
+  start(n = 0) { startGame(n); }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, res: P && P.res }; },
   get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
   get menu() { const m = menuDef(); return m && { y: m.y, sel: menuSel, items: m.items.map(i => i.label) }; },
   get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? (touch.on ? tip.t : tip.k) : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },
