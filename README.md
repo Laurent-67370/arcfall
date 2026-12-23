@@ -129,7 +129,8 @@ dans l'axe, avec une portée plus courte, un temps de réaction et 35 % de dég�
 
 - **Histoire** : une introduction, un court dialogue avant chaque boss (la première fois) et une fin, que l'on peut passer.
 - **24 archives**, une par zone secrète : elles racontent ce qui est arrivé aux colons. Les réunir toutes change la fin.
-- **24 succès**, qui rapportent 10 éclats chacun.
+- **24 succès**, qui rapportent 10 éclats chacun ; dans l'édition du Play Store, ils
+  apparaissent aussi dans le profil Google Play Jeux.
 - **Six classements mondiaux** (Google Play Jeux), dans l'édition du Play Store, en cours de test. Leur
   configuration est décrite dans [store/PLAY_JEUX.md](store/PLAY_JEUX.md).
 
@@ -319,3 +320,4 @@ partie du jeu.
   défis, tir automatique moins puissant et classements mondiaux prêts à être activés.
 - **Anglais et choix des touches** : tout le jeu, récit et archives compris, existe en anglais ; touches du
   clavier et boutons de la manette personnalisables, avec les noms réels des touches (AZERTY, QWERTY…) dans les conseils.
+- **Succès Google Play Jeux** : les 24 succès sont reliés au profil du joueur, y compris ceux déjà gagnés.

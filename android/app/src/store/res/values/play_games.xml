@@ -15,28 +15,28 @@
     <string name="leaderboard_rush" translatable="false">CgkI2J_yrJofEAIQBQ</string> <!-- Enchaînement des boss (temps) -->
     <string name="leaderboard_daily" translatable="false">CgkI2J_yrJofEAIQBg</string> <!-- Défi du jour (temps) -->
 
-    <string name="achievement_s1" translatable="false"></string> <!-- PREMIER GARDIEN -->
-    <string name="achievement_s4" translatable="false"></string> <!-- CŒUR BRISÉ -->
-    <string name="achievement_end" translatable="false"></string> <!-- ARCFALL LIBÉRÉ -->
-    <string name="achievement_hard" translatable="false"></string> <!-- SANG-FROID -->
-    <string name="achievement_alive" translatable="false"></string> <!-- INCREVABLE -->
-    <string name="achievement_fast" translatable="false"></string> <!-- ÉCLAIR -->
-    <string name="achievement_shards" translatable="false"></string> <!-- GLANEUR -->
-    <string name="achievement_med12" translatable="false"></string> <!-- MÉDAILLÉ -->
-    <string name="achievement_med24" translatable="false"></string> <!-- COLLECTIONNEUR -->
-    <string name="achievement_arch1" translatable="false"></string> <!-- PREMIÈRE PAGE -->
-    <string name="achievement_arch24" translatable="false"></string> <!-- TOUTE LA VÉRITÉ -->
-    <string name="achievement_ng1" translatable="false"></string> <!-- ENCORE ! -->
-    <string name="achievement_ng5" translatable="false"></string> <!-- LÉGENDE -->
-    <string name="achievement_surv10" translatable="false"></string> <!-- REMPART -->
-    <string name="achievement_surv20" translatable="false"></string> <!-- FORTERESSE -->
-    <string name="achievement_rush" translatable="false"></string> <!-- SIX D'UN COUP -->
-    <string name="achievement_day1" translatable="false"></string> <!-- AU QUOTIDIEN -->
-    <string name="achievement_day7" translatable="false"></string> <!-- HABITUÉ -->
-    <string name="achievement_shop" translatable="false"></string> <!-- ARMURERIE -->
-    <string name="achievement_arms" translatable="false"></string> <!-- ARSENAL -->
-    <string name="achievement_kills" translatable="false"></string> <!-- EXTERMINATEUR -->
-    <string name="achievement_nova" translatable="false"></string> <!-- GRAND NETTOYAGE -->
-    <string name="achievement_mini0" translatable="false"></string> <!-- DANSEUR -->
-    <string name="achievement_boss0" translatable="false"></string> <!-- INTOUCHABLE -->
+    <string name="achievement_s1" translatable="false">CgkI2J_yrJofEAIQFg</string> <!-- PREMIER GARDIEN -->
+    <string name="achievement_s4" translatable="false">CgkI2J_yrJofEAIQBw</string> <!-- CŒUR BRISÉ -->
+    <string name="achievement_end" translatable="false">CgkI2J_yrJofEAIQDA</string> <!-- ARCFALL LIBÉRÉ -->
+    <string name="achievement_hard" translatable="false">CgkI2J_yrJofEAIQHQ</string> <!-- SANG-FROID -->
+    <string name="achievement_alive" translatable="false">CgkI2J_yrJofEAIQCQ</string> <!-- INCREVABLE -->
+    <string name="achievement_fast" translatable="false">CgkI2J_yrJofEAIQFw</string> <!-- ÉCLAIR -->
+    <string name="achievement_shards" translatable="false">CgkI2J_yrJofEAIQCg</string> <!-- GLANEUR -->
+    <string name="achievement_med12" translatable="false">CgkI2J_yrJofEAIQHg</string> <!-- MÉDAILLÉ -->
+    <string name="achievement_med24" translatable="false">CgkI2J_yrJofEAIQGQ</string> <!-- COLLECTIONNEUR -->
+    <string name="achievement_arch1" translatable="false">CgkI2J_yrJofEAIQEA</string> <!-- PREMIÈRE PAGE -->
+    <string name="achievement_arch24" translatable="false">CgkI2J_yrJofEAIQEg</string> <!-- TOUTE LA VÉRITÉ -->
+    <string name="achievement_ng1" translatable="false">CgkI2J_yrJofEAIQDw</string> <!-- ENCORE ! -->
+    <string name="achievement_ng5" translatable="false">CgkI2J_yrJofEAIQCA</string> <!-- LÉGENDE -->
+    <string name="achievement_surv10" translatable="false">CgkI2J_yrJofEAIQDQ</string> <!-- REMPART -->
+    <string name="achievement_surv20" translatable="false">CgkI2J_yrJofEAIQGg</string> <!-- FORTERESSE -->
+    <string name="achievement_rush" translatable="false">CgkI2J_yrJofEAIQFQ</string> <!-- SIX D'UN COUP -->
+    <string name="achievement_day1" translatable="false">CgkI2J_yrJofEAIQEw</string> <!-- AU QUOTIDIEN -->
+    <string name="achievement_day7" translatable="false">CgkI2J_yrJofEAIQCw</string> <!-- HABITUÉ -->
+    <string name="achievement_shop" translatable="false">CgkI2J_yrJofEAIQGw</string> <!-- ARMURERIE -->
+    <string name="achievement_arms" translatable="false">CgkI2J_yrJofEAIQGA</string> <!-- ARSENAL -->
+    <string name="achievement_kills" translatable="false">CgkI2J_yrJofEAIQDg</string> <!-- EXTERMINATEUR -->
+    <string name="achievement_nova" translatable="false">CgkI2J_yrJofEAIQHA</string> <!-- GRAND NETTOYAGE -->
+    <string name="achievement_mini0" translatable="false">CgkI2J_yrJofEAIQEQ</string> <!-- DANSEUR -->
+    <string name="achievement_boss0" translatable="false">CgkI2J_yrJofEAIQFA</string> <!-- INTOUCHABLE -->
 </resources>
