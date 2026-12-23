@@ -6,14 +6,14 @@
   Procédure complète : store/PLAY_JEUX.md
 -->
 <resources>
-    <string name="game_services_project_id" translatable="false"></string>
+    <string name="game_services_project_id" translatable="false">1072225357784</string>
 
-    <string name="leaderboard_adv0" translatable="false"></string> <!-- Aventure · Facile -->
-    <string name="leaderboard_adv1" translatable="false"></string> <!-- Aventure · Normal -->
-    <string name="leaderboard_adv2" translatable="false"></string> <!-- Aventure · Difficile -->
-    <string name="leaderboard_surv" translatable="false"></string> <!-- Survie (vagues) -->
-    <string name="leaderboard_rush" translatable="false"></string> <!-- Enchaînement des boss (temps) -->
-    <string name="leaderboard_daily" translatable="false"></string> <!-- Défi du jour (temps) -->
+    <string name="leaderboard_adv0" translatable="false">CgkI2J_yrJofEAIQAQ</string> <!-- Aventure · Facile -->
+    <string name="leaderboard_adv1" translatable="false">CgkI2J_yrJofEAIQAg</string> <!-- Aventure · Normal -->
+    <string name="leaderboard_adv2" translatable="false">CgkI2J_yrJofEAIQAw</string> <!-- Aventure · Difficile -->
+    <string name="leaderboard_surv" translatable="false">CgkI2J_yrJofEAIQBA</string> <!-- Survie (vagues) -->
+    <string name="leaderboard_rush" translatable="false">CgkI2J_yrJofEAIQBQ</string> <!-- Enchaînement des boss (temps) -->
+    <string name="leaderboard_daily" translatable="false">CgkI2J_yrJofEAIQBg</string> <!-- Défi du jour (temps) -->
 
     <string name="achievement_s1" translatable="false"></string> <!-- PREMIER GARDIEN -->
     <string name="achievement_s4" translatable="false"></string> <!-- CŒUR BRISÉ -->

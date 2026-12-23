@@ -1,8 +1,8 @@
 # Arcfall sur le Play Store et classements mondiaux
 
-Le jeu sait déjà envoyer ses scores et ses succès à **Google Play Jeux**. Il manque les identifiants, que
-seule la Play Console peut créer. Tant que `android/app/src/store/res/values/play_games.xml` est vide, la ligne
-« Classements mondiaux » reste masquée et le jeu ne contacte pas Play Jeux.
+Le jeu envoie ses scores à **Google Play Jeux**. L'ID du projet et les six classements sont renseignés dans
+`android/app/src/store/res/values/play_games.xml` ; les succès (partie 5) restent à créer. Si l'ID du projet est
+vide, la ligne « Classements mondiaux » est masquée et le jeu ne contacte pas Play Jeux.
 
 Les libellés de la Play Console changent parfois : cherchez le plus proche.
 
@@ -34,8 +34,8 @@ Les classements n'existent que dans l'édition du Play Store.
 | Aventure · Normal | numérique, sans décimale | plus élevé = meilleur | 1 à 9 999 999 | `leaderboard_adv1` |
 | Aventure · Difficile | numérique, sans décimale | plus élevé = meilleur | 1 à 9 999 999 | `leaderboard_adv2` |
 | Survie (vagues) | numérique, sans décimale | plus élevé = meilleur | 1 à 999 | `leaderboard_surv` |
-| Enchaînement des boss | **temps** | **moins élevé = meilleur** | minimum 1 minute | `leaderboard_rush` |
-| Défi du jour | **temps** | **moins élevé = meilleur** | minimum 20 secondes | `leaderboard_daily` |
+| Enchaînement des boss | **temps** | **moins élevé = meilleur** | minimum `60000` (1 minute, en millisecondes) | `leaderboard_rush` |
+| Défi du jour | **temps** | **moins élevé = meilleur** | minimum `20000` (20 secondes, en millisecondes) | `leaderboard_daily` |
 
 Le défi change chaque jour : son classement se lit dans l'onglet **« Aujourd'hui »** de Google. La survie et
 l'enchaînement des boss ne comptent pas en Facile. Les scores viennent du téléphone et ne sont pas vérifiés
