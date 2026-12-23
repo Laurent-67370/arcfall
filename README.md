@@ -80,7 +80,8 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
   dans l'arène.
 - Il n'y a qu'une partie enregistrée : la première balise d'une nouvelle partie remplace
   l'ancienne. Les secteurs débloqués, les réglages et le record sont conservés à part.
-- La sauvegarde reste sur l'appareil : celles du navigateur et de l'application sont séparées.
+- La sauvegarde reste sur l'appareil : celles du navigateur, de l'APK et de l'édition Play Store sont séparées.
+  *Options → Transférer ma partie* copie la partie sous forme de code, à coller dans l'autre version.
 
 ## Atelier et médailles
 

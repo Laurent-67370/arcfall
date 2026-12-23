@@ -1,23 +1,19 @@
 # Arcfall sur le Play Store et classements mondiaux
 
 Le jeu sait déjà envoyer ses scores et ses succès à **Google Play Jeux**. Il manque les identifiants, que
-seule la Play Console peut créer. Tant que `android/app/src/main/res/values/play_games.xml` est vide, la ligne
+seule la Play Console peut créer. Tant que `android/app/src/store/res/values/play_games.xml` est vide, la ligne
 « Classements mondiaux » reste masquée et le jeu ne contacte pas Play Jeux.
 
 Les libellés de la Play Console changent parfois : cherchez le plus proche.
 
 ## 1. Créer l'application
 
-1. Play Console → **Créer une application** : nom `Arcfall`, français, **Jeu**, gratuit.
+1. Play Console → **Créer une application** : nom du package `io.github.laurent67370.arcfall` (**définitif** ;
+   `com.arcfall.game`, celui de l'APK GitHub, est déjà pris sur le Play Store), français, **Jeu**, gratuit.
 2. Importez `arcfall-play-store.aab` (release [arcfall-apk](https://github.com/Laurent-67370/arcfall/releases/tag/arcfall-apk))
-   dans **Tests → Test interne**. Le nom du paquet, `com.arcfall.game`, est **définitif** dès cet envoi.
-3. **Choisissez la clé de signature avant de valider ce premier envoi** (« Signature d'application ») :
-
-| Choix | Conséquence |
-|---|---|
-| **Votre clé actuelle** (fichier `cle-arcfall.txt`, option « utiliser une clé existante », à transmettre avec l'outil PEPK de Google) | Le jeu du Play Store s'installe par-dessus l'APK GitHub, la progression est conservée. |
-| **Clé créée par Google** (proposée par défaut) | Rien à faire, mais il faudra désinstaller l'APK GitHub, donc perdre sa progression, pour passer à la version du Play Store. |
-
+   dans **Tests → Test interne**, avec la clé de signature proposée par Google.
+3. Pour Android, c'est une autre application que l'APK GitHub : les deux peuvent être installées ensemble. Pour y
+   reprendre sa partie : *Options → Transférer ma partie → Copier* dans l'ancienne, puis *Coller* dans la nouvelle.
 4. Politique de confidentialité : `https://laurent-67370.github.io/arcfall/confidentialite.html`
 
 ## 2. Créer le projet Play Jeux
@@ -25,10 +21,10 @@ Les libellés de la Play Console changent parfois : cherchez le plus proche.
 1. **Play Jeux → Configuration et gestion → Configuration** : « utilise déjà des API Google ? » → **Non** → **Créer**.
 2. Notez l'**ID du projet** (un nombre) : c'est `game_services_project_id`.
 3. Configurez l'**écran de consentement OAuth** (type externe), puis passez-le **en production**.
-4. **Identifiants → Ajouter → Android**, paquet `com.arcfall.game`, avec l'empreinte SHA-1 de la **clé de
+4. **Identifiants → Ajouter → Android**, paquet `io.github.laurent67370.arcfall`, avec l'empreinte SHA-1 de la **clé de
    signature de l'application** affichée par la Play Console.
-5. Si Google a créé sa propre clé, ajoutez un **second** identifiant pour l'APK GitHub, avec l'empreinte de la clé actuelle :
-   `EF:FF:B2:43:8C:84:35:1B:E4:4B:CE:32:4E:11:9B:1D:1E:F7:D0:97`
+
+Les classements n'existent que dans l'édition du Play Store.
 
 ## 3. Créer les six classements
 

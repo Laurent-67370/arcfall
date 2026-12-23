@@ -1477,11 +1477,11 @@ function openHelp(from) { if (from === 'opt') helpVia = 'opt'; else { helpVia = 
 function openOpts(from) { helpFrom = from; state = 'opt'; }
 function openShop(from) { helpFrom = from; state = 'shop'; }
 function closeHelp() { // retour à l'écran d'où l'on vient, sur la ligne qui a ouvert celui-ci
-  const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
-  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES' }[from];
+  const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll', move: 'opt' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
+  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFÉRER MA PARTIE' }[from];
   menuSel = m ? Math.max(0, m.items.findIndex(i => i.label.startsWith(k))) : 0;
 }
-const isSub = () => ['modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch'].includes(state);
+const isSub = () => ['modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move'].includes(state);
 const upCost = u => u.cost[up(u.k)], canBuy = () => UPS.some(u => upCost(u) <= save.bank);
 function buyUp(u) {
   const c = upCost(u); if (c === undefined || c > save.bank) { AU.sfx.hurt(); return; }
@@ -1728,7 +1728,33 @@ function runShare() {
   const copy = () => navigator.clipboard ? navigator.clipboard.writeText(text).then(() => toast('RÉSULTAT COPIÉ', 'Collez-le dans un message')).catch(() => toast('PARTAGE IMPOSSIBLE ICI')) : toast('PARTAGE IMPOSSIBLE ICI');
   if (navigator.share) navigator.share({ title: 'Arcfall', text }).catch(e => { if (e.name !== 'AbortError') copy(); }); else copy();
 }
-for (const n of ['touchend', 'mouseup', 'keyup']) window.addEventListener(n, () => { if (shareWait) runShare(); });
+let afterUp = null; // copie en attente du relâchement, comme le partage
+for (const n of ['touchend', 'mouseup', 'keyup']) window.addEventListener(n, () => { if (shareWait) runShare(); if (afterUp) { const f = afterUp; afterUp = null; f(); } });
+
+// ---------------------------------------------------------------- transfert de la partie d'un appareil ou d'une édition à l'autre, par un code à copier
+const CODE = 'ARCFALL1.';
+let pasteOk = 0; // moment jusqu'où un second appui confirme le remplacement
+function exportSave() {
+  const code = CODE + btoa(unescape(encodeURIComponent(JSON.stringify({ save, best })))), ok = () => toast('PARTIE COPIÉE', 'Dans l\'autre version : Options, Transférer, Coller');
+  if (NATIVE && NATIVE.copy) { nativeCall('copy', code); ok(); return; }
+  const go = () => { const no = () => prompt('Copiez ce code :', code); if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok).catch(no); else no(); };
+  const u = navigator.userActivation; if (!u || u.isActive) go(); else afterUp = go;
+}
+function importSave() {
+  if (clock > pasteOk) { pasteOk = clock + 5; toast('REMPLACER LA PARTIE D\'ICI ?', 'Appuyez encore une fois pour confirmer'); return; }
+  pasteOk = 0; toasts.length = 0;
+  if (NATIVE && NATIVE.paste) nativeCall('paste'); else window.__pasteSave(prompt('Collez le code de votre partie :') || '');
+}
+window.__pasteSave = text => {
+  let d = null; try { const t = String(text).trim(); if (t.startsWith(CODE)) d = JSON.parse(decodeURIComponent(escape(atob(t.slice(CODE.length).replace(/\s/g, ''))))); } catch (e) { /* code abîmé */ }
+  if (!d || !d.save || typeof d.save !== 'object' || !Number.isInteger(d.save.unlocked)) { toast('AUCUNE PARTIE À COLLER', 'Copiez d\'abord le code dans l\'autre version'); return false; }
+  try { localStorage.setItem('arcfall.save', JSON.stringify(d.save)); localStorage.setItem('arcfall.best', +d.best || 0); } catch (e) { return false; }
+  location.reload(); return true;
+};
+const moveDef = () => ({ y: 128, items: [{ label: 'COPIER MA PARTIE', act: exportSave }, { label: 'COLLER UNE PARTIE', act: importSave }, { label: 'RETOUR', act: closeHelp }] });
+function drawMove() {
+  ['Copiez la partie dans la version où vous jouez, puis collez-la dans l\'autre.', 'La partie collée remplace celle qui s\'y trouve : secteurs, médailles, atelier, réglages.'].forEach((l, i) => txt(l, W / 2, 72 + i * 14, 6.5, '#d9e3f0', 'center'));
+}
 
 // ---------------------------------------------------------------- histoire
 const STORY = { // th : secteur dont le décor sert de fond
@@ -1878,6 +1904,7 @@ function menuDef() {
     case 'medals': return { y: 200, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'btns': return { y: 62, items: [{ label: 'TERMINÉ', act: () => { state = 'opt'; } }, { label: 'POSITIONS PAR DÉFAUT', act: () => { save.btn = {}; writeSave(); } },
       optItem(`TAILLE : ${['PETITE', 'NORMALE', 'GRANDE', 'TRÈS GRANDE'][save.bs]}`, 'bs', 4), optItem(`VISIBILITÉ : ${['DISCRETS', 'NORMAUX', 'BIEN VISIBLES'][save.ba]}`, 'ba', 3)] };
+    case 'move': return moveDef();
     case 'coll': return collDef();
     case 'ach': return { y: 208, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'arch': return archDef();
@@ -3835,12 +3862,13 @@ function drawMedals() {
 function renderSub() { // commandes, options, placement des boutons
   out.fillStyle = 'rgba(5,3,12,0.8)'; out.fillRect(OX, OY, W * S, H * S);
   if (state === 'btns') return drawBtnEdit();
-  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES' }[state], W / 2, state === 'shop' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
+  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFERT' }[state], W / 2, state === 'shop' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
   if (state === 'help') controlsHelp(62);
   if (state === 'shop') drawShop();
   if (state === 'modes') drawModes();
   if (state === 'medals') drawMedals();
   if (state === 'ach') drawAch();
+  if (state === 'move') drawMove();
   if (state === 'arch') drawArch();
   drawMenu();
 }
@@ -3910,8 +3938,8 @@ function optDef() {
   const items = [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx'), it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3), it(`TIR AUTOMATIQUE : ${save.auto ? 'OUI (DÉGÂTS −35 %)' : 'NON'}`, 'auto', 2), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2),
     { label: `CONSEILS : ${onoff(save.tuto)}`, act: () => tutoAdj(), adj: () => tutoAdj() }];
   if (touch.on) items.push({ label: 'BOUTONS TACTILES…', act: () => { state = 'btns'; } });
-  if (helpFrom === 'title') items.push({ label: 'COMMANDES', act: () => openHelp('opt') });
-  items.push({ label: 'RETOUR', act: closeHelp }); return { y: 56, gap: 13, items };
+  if (helpFrom === 'title') items.push({ label: 'COMMANDES', act: () => openHelp('opt') }, { label: 'TRANSFÉRER MA PARTIE', act: () => { state = 'move'; } });
+  items.push({ label: 'RETOUR', act: closeHelp }); return { y: 52, gap: 12.6, items };
 }
 function tutoAdj() { save.tut = 0; setOpt('tuto', save.tuto ? 0 : 1); }
 // boutons tactiles : position personnalisable

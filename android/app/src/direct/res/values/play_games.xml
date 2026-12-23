@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les classements mondiaux sont réservés à l'édition Google Play : ici, ils restent désactivés. -->
+<resources>
+    <string name="game_services_project_id" translatable="false"></string>
+</resources>

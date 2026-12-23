@@ -25,7 +25,10 @@ android {
     flavorDimensions += "edition"
     productFlavors {
         create("direct") { dimension = "edition"; buildConfigField("boolean", "STORE", "false") }
-        create("store") { dimension = "edition"; buildConfigField("boolean", "STORE", "true") }
+        create("store") {
+            // com.arcfall.game est déjà pris sur le Play Store : cette édition est une application à part.
+            applicationId = "io.github.laurent67370.arcfall"
+            dimension = "edition"; buildConfigField("boolean", "STORE", "true") }
     }
 
     // Clé fixe fournie par le secret GitHub ARCFALL_KEYSTORE (voir README) : c'est elle qui
