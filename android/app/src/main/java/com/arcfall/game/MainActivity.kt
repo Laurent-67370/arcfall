@@ -3,6 +3,8 @@ package com.arcfall.game
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -25,6 +27,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import kotlin.math.abs
+import org.json.JSONObject
 
 /**
  * Arcfall pour Android.
@@ -227,6 +230,23 @@ class MainActivity : Activity() {
         fun showScores() {
             runOnUiThread { scores.showAll() }
         }
+
+        /** Copie le code de la partie, pour la transférer vers une autre édition du jeu. */
+        @JavascriptInterface
+        fun copy(text: String) {
+            runOnUiThread { clipboard().setPrimaryClip(ClipData.newPlainText("Arcfall", text)) }
+        }
+
+        /** Rend au jeu le texte copié, seulement quand le joueur choisit « Coller une partie ». */
+        @JavascriptInterface
+        fun paste() {
+            runOnUiThread {
+                val text = clipboard().primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@MainActivity)
+                web.evaluateJavascript("window.__pasteSave(${JSONObject.quote(text?.toString().orEmpty())})", null)
+            }
+        }
+
+        private fun clipboard() = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
 
         /** Ouvre le menu de partage d'Android avec le résultat d'un défi. */
         @JavascriptInterface
