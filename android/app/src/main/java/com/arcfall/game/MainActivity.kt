@@ -43,6 +43,8 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var scores: PlayScores
     private val pad = mutableMapOf<String, Boolean>()
+    private val padDown = HashMap<Int, Boolean>()
+    private val axisDown = HashMap<Int, Boolean>()
     private var aimX = 0f
     private var aimY = 0f
 
@@ -122,14 +124,23 @@ class MainActivity : Activity() {
         KeyEvent.KEYCODE_DPAD_DOWN -> "down"
         KeyEvent.KEYCODE_DPAD_LEFT -> "left"
         KeyEvent.KEYCODE_DPAD_RIGHT -> "right"
-        KeyEvent.KEYCODE_BUTTON_A -> "jump"
-        KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_R2 -> "fire"
-        KeyEvent.KEYCODE_BUTTON_B -> "roll"
-        KeyEvent.KEYCODE_BUTTON_Y -> "nova"
-        KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2 -> "arc"
-        KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_SELECT -> "swap"
-        KeyEvent.KEYCODE_BUTTON_THUMBL, KeyEvent.KEYCODE_BUTTON_THUMBR -> "dash"
-        KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MENU -> "start"
+        else -> null
+    }
+
+    /** Numéro du bouton, comme dans l'API Gamepad du navigateur : le jeu décide de l'action, que le joueur peut changer. */
+    private fun padIndex(keyCode: Int): Int? = when (keyCode) {
+        KeyEvent.KEYCODE_BUTTON_A -> 0
+        KeyEvent.KEYCODE_BUTTON_B -> 1
+        KeyEvent.KEYCODE_BUTTON_X -> 2
+        KeyEvent.KEYCODE_BUTTON_Y -> 3
+        KeyEvent.KEYCODE_BUTTON_L1 -> 4
+        KeyEvent.KEYCODE_BUTTON_R1 -> 5
+        KeyEvent.KEYCODE_BUTTON_L2 -> 6
+        KeyEvent.KEYCODE_BUTTON_R2 -> 7
+        KeyEvent.KEYCODE_BUTTON_SELECT -> 8
+        KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MENU -> 9
+        KeyEvent.KEYCODE_BUTTON_THUMBL -> 10
+        KeyEvent.KEYCODE_BUTTON_THUMBR -> 11
         else -> null
     }
 
@@ -146,10 +157,14 @@ class MainActivity : Activity() {
             if (event.action == KeyEvent.ACTION_UP) js("window.__nativeBack ? window.__nativeBack() : (window.__nativePause && window.__nativePause())")
             return true
         }
-        val b = if (isGamepad(event)) buttonFor(event.keyCode) else null
-        if (b != null) {
-            if (event.repeatCount == 0) send(b, event.action == KeyEvent.ACTION_DOWN)
-            return true
+        if (isGamepad(event)) {
+            val down = event.action == KeyEvent.ACTION_DOWN
+            val b = buttonFor(event.keyCode)
+            val i = padIndex(event.keyCode)
+            if (b != null || i != null) {
+                if (event.repeatCount == 0) { if (b != null) send(b, down) else if (i != null) sendPad(i, down) }
+                return true
+            }
         }
         return super.dispatchKeyEvent(event) // les claviers passent par la WebView
     }
@@ -161,8 +176,8 @@ class MainActivity : Activity() {
             val y = event.getAxisValue(MotionEvent.AXIS_Y) + event.getAxisValue(MotionEvent.AXIS_HAT_Y)
             send("left", x < -0.4f); send("right", x > 0.4f)
             send("up", y < -0.5f); send("down", y > 0.5f)
-            send("fire", event.getAxisValue(MotionEvent.AXIS_RTRIGGER) > 0.5f || event.getAxisValue(MotionEvent.AXIS_GAS) > 0.5f)
-            send("arc", event.getAxisValue(MotionEvent.AXIS_LTRIGGER) > 0.5f || event.getAxisValue(MotionEvent.AXIS_BRAKE) > 0.5f)
+            sendTrigger(7, event.getAxisValue(MotionEvent.AXIS_RTRIGGER) > 0.5f || event.getAxisValue(MotionEvent.AXIS_GAS) > 0.5f)
+            sendTrigger(6, event.getAxisValue(MotionEvent.AXIS_LTRIGGER) > 0.5f || event.getAxisValue(MotionEvent.AXIS_BRAKE) > 0.5f)
             // stick droit : visée libre à 360°
             val rx = event.getAxisValue(MotionEvent.AXIS_Z)
             val ry = event.getAxisValue(MotionEvent.AXIS_RZ)
@@ -179,6 +194,19 @@ class MainActivity : Activity() {
         if (pad[button] == down) return
         pad[button] = down
         js("window.__nativeKey && window.__nativeKey('$button', $down)")
+    }
+
+    private fun sendPad(index: Int, down: Boolean) {
+        if (padDown[index] == down) return
+        padDown[index] = down
+        js("window.__nativePad && window.__nativePad($index, $down)")
+    }
+
+    /** Gâchette analogique : ne parle que lorsqu'elle change, pour ne pas relâcher le même bouton tenu comme une touche. */
+    private fun sendTrigger(index: Int, down: Boolean) {
+        if ((axisDown[index] ?: false) == down) return
+        axisDown[index] = down
+        sendPad(index, down)
     }
 
     private fun js(code: String) {
