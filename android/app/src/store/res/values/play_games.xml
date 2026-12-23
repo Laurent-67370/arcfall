@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Identifiants Google Play Jeux d'Arcfall (Play Console → Play Jeux). Ce ne sont pas des secrets :
+  Identifiants Google Play Jeux d'Hexacœur (Play Console → Play Jeux). Ce ne sont pas des secrets :
   ils sont lisibles dans l'APK. Tant que game_services_project_id est vide, les classements mondiaux
   sont désactivés. Un classement ou un succès sans identifiant attend sur le téléphone.
   Procédure complète : store/PLAY_JEUX.md
@@ -17,7 +17,7 @@
 
     <string name="achievement_s1" translatable="false"></string> <!-- PREMIER GARDIEN -->
     <string name="achievement_s4" translatable="false"></string> <!-- CŒUR BRISÉ -->
-    <string name="achievement_end" translatable="false"></string> <!-- ARCFALL LIBÉRÉ -->
+    <string name="achievement_end" translatable="false"></string> <!-- HEXACŒUR LIBÉRÉ -->
     <string name="achievement_hard" translatable="false"></string> <!-- SANG-FROID -->
     <string name="achievement_alive" translatable="false"></string> <!-- INCREVABLE -->
     <string name="achievement_fast" translatable="false"></string> <!-- ÉCLAIR -->

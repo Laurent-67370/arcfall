@@ -1,4 +1,4 @@
-# Arcfall sur le Play Store et classements mondiaux
+# Hexacœur sur le Play Store et classements mondiaux
 
 Le jeu envoie ses scores à **Google Play Jeux**. L'ID du projet et les six classements sont renseignés dans
 `android/app/src/store/res/values/play_games.xml` ; les succès (partie 5) restent à créer. Si l'ID du projet est
@@ -60,7 +60,7 @@ téléphone et part dès que l'identifiant est renseigné.
 |---|---|---|
 | Premier gardien | Libérer le secteur 1 | `achievement_s1` |
 | Cœur brisé | Libérer la Citadelle du Nexus | `achievement_s4` |
-| Arcfall libéré | Terminer l'aventure | `achievement_end` |
+| Hexacœur libéré | Terminer l'aventure | `achievement_end` |
 | Sang-froid | Libérer un secteur en Difficile | `achievement_hard` |
 | Increvable | Libérer un secteur sans mourir | `achievement_alive` |
 | Éclair | Gagner une médaille Temps | `achievement_fast` |
