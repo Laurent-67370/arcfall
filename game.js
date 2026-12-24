@@ -327,6 +327,10 @@ window.__nativeBack = () => {
 };
 function vibrate(ms) { if (!save.vib) return; try { if (NATIVE) NATIVE.vibrate(ms); else if (touch.on && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* pas de vibreur */ } }
 const touch = { on: !!NATIVE || matchMedia('(pointer: coarse)').matches, stick: null, btn: {}, tap: false, latch: {}, click: null };
+let padOn = false, padWas = false; // la manette a servi en dernier : les boutons tactiles s'effacent, les conseils nomment ses boutons
+function setPad(v) { if (v === padOn) return; padOn = v; touch.stick = null; touch.btn = {}; touch.latch = {}; trC.clear(); }
+addEventListener('gamepaddisconnected', () => setPad(false));
+addEventListener('keydown', () => { if (!touch.on) setPad(false); });
 const TBTN = [
   { id: 'jump', label: 'SAUT', rx: 0.90, ry: 0.80, r: 0.075 },
   { id: 'fire', label: 'TIR', rx: 0.76, ry: 0.86, r: 0.065 },
@@ -356,6 +360,8 @@ document.addEventListener('fullscreenchange', () => { if (PHONE && !document.ful
 for (const n of ['gesturestart', 'dblclick']) document.addEventListener(n, e => e.preventDefault(), { passive: false }); // pas de zoom
 function handleTouches(e) {
   e.preventDefault(); AU.unlock(); touch.on = true;
+  if (touch.wake != null && ![...e.touches].some(t => t.identifier === touch.wake)) touch.wake = null;
+  if (padOn) { setPad(false); if (e.type === 'touchstart' && state === 'play') touch.wake = e.changedTouches[0].identifier; } // en jeu, ce premier appui ne fait que ramener les boutons
   if (e.type === 'touchstart') wantFull = state !== 'play' && state !== 'bye'; // un appui dans un menu, pas en pleine action
   if (e.type === 'touchend' && wantFull && !e.touches.length) { wantFull = false; if (state !== 'bye') goFull(); }
   if (upright()) { if (e.type === 'touchend') sideways = true; touch.stick = null; touch.btn = {}; return; }
@@ -368,7 +374,7 @@ function handleTouches(e) {
   const btn = {}; let stillStick = false;
   for (const t of e.touches) {
     const { x: px, y: py } = evPos(t);
-    if (state !== 'play') continue; // dans les menus, on touche directement les options
+    if (state !== 'play' || t.identifier === touch.wake) continue; // dans les menus, on touche directement les options
     if (touch.stick && t.identifier === touch.stick.id) { touch.stick.x = px; touch.stick.y = py; stillStick = true; continue; }
     const b = btnAt(px, py);
     if (b) { btn[b] = true; if (e.type === 'touchstart' && !touch.btn[b]) touch.latch[b] = true; }
@@ -403,9 +409,9 @@ function readInput() {
   let sx = 0, sy = 0;
   if (pd('jump')) jump = true; if (pd('fire')) fire = true; if (pd('roll')) roll = true; if (pd('nova')) nova = true;
   if (pd('arc')) arc = true; if (pd('swap')) swap = true; if (pd('pause')) pause = true; if (pd('dash')) dash = true; if (padHit(9)) enter = true;
-  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let act = Object.values(native.btn).some(Boolean) || Object.values(native.pad).some(Boolean) || native.aimX * native.aimX + native.aimY * native.aimY > 0.25;
   for (const p of pads) {
-    if (!p) continue;
+    if (!p) continue; if (p.buttons.some(b => b.pressed || b.value > 0.4) || p.axes.slice(0, 4).some(a => Math.abs(a) > 0.5)) act = true;
     const bt = i => p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.4);
     const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
     if (Math.abs(ax) > 0.35) x = Math.sign(ax);
@@ -415,6 +421,7 @@ function readInput() {
     if (rx * rx + ry * ry > 0.25) { sx = rx; sy = ry; fire = fire || !arc; }
     if (p.buttons.some(b => b.pressed)) AU.unlock();
   }
+  if (act && !padWas) setPad(true); padWas = act; // au changement seulement : un stick qui dérive ne chasse pas les boutons
   if (touch.on) {
     const st = touch.stick;
     if (st) {
@@ -1594,6 +1601,7 @@ const EN = {
   'MISSION ÉCHOUÉE': 'MISSION FAILED', 'ARCFALL EST LIBÉRÉ !': 'ARCFALL IS FREE!', 'Temps': 'Time', 'Éclats': 'Shards', 'Secrets': 'Secrets', 'Bonus': 'Bonus', 'Score': 'Score', 'NOUVELLE': 'NEW', 'Merci d\'avoir joué !': 'Thank you for playing!',
   // conseils ; {action} est remplacé par la touche choisie
   '{left} {right} : avancer': '{left} {right}: move', 'Glissez à gauche de l\'écran : avancer': 'Slide on the left of the screen: move', '{jump} : sauter (maintenir = plus haut)': '{jump}: jump (hold = higher)', 'SAUT : sauter (maintenir = plus haut)': 'JUMP: jump (hold = higher)', '{fire} ou clic gauche : tirer. La souris vise partout': '{fire} or left click: fire. The mouse aims anywhere', 'TIR : tirer. Le stick donne la direction': 'FIRE: shoot. The stick sets the direction', 'Tirez sur les capsules flottantes : elles contiennent des bonus': 'Shoot the floating pods: they hold bonuses', 'Tirez sur les capsules flottantes : bonus !': 'Shoot the floating pods: bonus!', '{arc} ou clic droit (maintenir) : arc électrique': '{arc} or right click (hold): electric arc', 'ARC (maintenir) : rayon électrique': 'ARC (hold): electric beam', '{down} + {jump} : descendre à travers une plateforme': '{down} + {jump}: drop through a platform', 'Stick bas + SAUT : traverser une plateforme': 'Stick down + JUMP: drop through a platform', '{roll} : mode boule, pour passer dans les tunnels': '{roll}: ball mode, to fit through tunnels', 'GYRO : mode boule, pour passer dans les tunnels': 'GYRO: ball mode, to fit through tunnels', '{nova} : bombe Nova, elle nettoie tout l\'écran': '{nova}: Nova bomb, clears the whole screen', 'NOVA : elle nettoie tout l\'écran': 'NOVA: clears the whole screen',
+  'A : suite': 'A: next', '{fire} : tirer. Le stick droit vise et tire partout': '{fire}: shoot. The right stick aims and shoots anywhere', '{arc} (maintenir) : arc électrique': '{arc} (hold): electric arc',
   'Trappe : {down} + {jump} pour descendre': 'Trapdoor: {down} + {jump} to go down', 'Trappe : stick vers le bas + SAUT pour descendre': 'Trapdoor: stick down + JUMP to go down',
   '{dash} face au rideau : le dash traverse le champ de force': '{dash} facing the curtain: the dash goes through the force field', 'Stick vers le rideau + DASH : traverser le champ de force': 'Stick towards the curtain + DASH: go through the force field', '{jump}, puis encore {jump} en l\'air : atteindre la corniche': '{jump}, then {jump} again in mid-air: reach the ledge', 'SAUT, puis encore SAUT en l\'air : atteindre la corniche': 'JUMP, then JUMP again in mid-air: reach the ledge',
   // options, commandes, touches
@@ -1665,7 +1673,9 @@ function keyName(c) {
 }
 const padName = i => PADN[i] || `${LANG === 'en' ? 'Button' : 'Bouton'} ${i + 1}`;
 const names = (l, f) => [...new Set(l.map(f))].join(' / ');
-function keyTok(k) { // {jump} : première touche ; {jumps} : toutes ; {pjump} : bouton de manette
+const PADDIR = { left: '←', right: '→', up: '↑', down: '↓' };
+function keyTok(k) { // {jump} : première touche (ou bouton, à la manette) ; {jumps} : toutes ; {pjump} : bouton de manette
+  if (padOn && (PADDIR[k] || PAD[k])) return PADDIR[k] || padName(PAD[k][0]);
   if (k === 'move') return ['left', 'right', 'up', 'down'].every(a => KB[a].join() === KB0[a].join()) ? `${LANG === 'en' ? 'Arrows' : 'Flèches'} / ${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(keyName).join('')}` : ['left', 'right', 'up', 'down'].map(a => keyName(KB[a][0])).join(' ');
   if (KB[k]) return keyName(KB[k][0]); const a = k.slice(0, -1); if (k.endsWith('s') && KB[a]) return names(KB[a], keyName);
   const p = k.slice(1); return PAD[p] ? names(PAD[p], padName) : `{${k}}`;
@@ -2178,7 +2188,7 @@ function talkBox(y, h) {
   const [who, src] = story.pages[story.i], text = tr(src), done = stateT * 48 >= text.length, y0 = who ? 25 : 16, big = save.big && y0 + (wrap(text, 10, W - 78).length - 1) * 14 + 8 <= h; out.fillStyle = 'rgba(8,5,20,0.88)'; out.fillRect(OX + 24 * S, OY + y * S, (W - 48) * S, h * S);
   out.fillStyle = VOICE[who] || '#ffb43d'; out.fillRect(OX + 24 * S, OY + y * S, 2 * S, h * S); if (who) txt(who, 36, y + 11, 7, VOICE[who] || '#ffb43d');
   para(text, 36, y + y0, big ? 10 : 8, W - 78, big ? 14 : 12, '#ffffff', Math.floor(stateT * 48)); if (done && clock % 1 < 0.65) txt('▼', W - 36, y + h - 8, 6, '#ffd36b', 'center');
-  txt(touch.on ? 'Touchez : suite' : 'Espace : suite · Échap : passer', W - 26, y + h + 7, 5, '#9fb0d0', 'right');
+  txt(padOn ? 'A : suite' : touch.on ? 'Touchez : suite' : 'Espace : suite · Échap : passer', W - 26, y + h + 7, 5, '#9fb0d0', 'right');
 }
 function renderStory() { // le décor d'un secteur défile derrière le récit
   applyTheme(LEVELS[story.pages[story.i][2]].theme); out.setTransform(1, 0, 0, 1, 0, 0); out.fillStyle = '#05030c'; out.fillRect(0, 0, cvs.width, cvs.height);
@@ -2569,7 +2579,7 @@ function swim(p, dt) { // renvoie vrai si le héros nage : SAUT maintenu fait mo
   const top = waterTop(p.x + 6, p.y + p.h * 0.5), wet = top !== null;
   if (wet !== !!p.wet) { p.wet = wet; for (let i = 0; i < 14; i++) part(p.x + 6 + R(-8, 8), wet ? top : p.y + p.h, R(-70, 70), R(-150, -40), 0.45, i % 2 ? '#8fe8ff' : '#ffffff', 2, false, 420); if (wet) { p.vy *= 0.35; AU.sfx.tink(); } }
   if (!wet) return false;
-  if (!swamHint) { swamHint = true; showBanner('EAU PROFONDE', 3, touch.on ? 'Gardez SAUT appuyé pour nager vers le haut' : 'Maintenez Saut pour nager vers le haut'); }
+  if (!swamHint) { swamHint = true; showBanner('EAU PROFONDE', 3, touch.on && !padOn ? 'Gardez SAUT appuyé pour nager vers le haut' : 'Maintenez Saut pour nager vers le haut'); }
   if (p.vy > 0) p.jumping = false;
   p.airJ = up('jump'); p.airDash = 0; if (Math.random() < 0.05) bubble(p.x + 6 + p.face * 4, p.y + 4);
   if (p.dashT > 0) return true;
@@ -4157,7 +4167,7 @@ function renderHUD(cx, cy) {
   txt(ship() ? 'VRILLE' : 'GYRO', 8, 19, 5, '#9fb0d0'); bar(26, 17, 40, 3, p.rollE / 100, p.rolled ? '#ff8a3d' : '#8a97b8');
   });
   grow(W / 2, 0, () => txt(String(score).padStart(7, '0'), W / 2, 10, 9, '#fff', 'center', '#ff8a3d'));
-  let rx = W - 8; if (touch.on) { const b = TBTN.find(b => b.id === 'pause'), q = btnPos(b), k = btnR(b), l = (q.x - k - OX) / S; if (l < W && q.x > OX + W * S * 0.7 && q.y - k < OY + 28 * S) rx = l - 5; } // le bouton pause peut mordre sur l'image
+  let rx = W - 8; if (touch.on && !padOn) { const b = TBTN.find(b => b.id === 'pause'), q = btnPos(b), k = btnR(b), l = (q.x - k - OX) / S; if (l < W && q.x > OX + W * S * 0.7 && q.y - k < OY + 28 * S) rx = l - 5; } // le bouton pause peut mordre sur l'image
   grow(rx, 0, () => { txt(mode === 'surv' ? `VAGUE ${wave.n}` : mode === 'rush' ? `BOSS ${Math.min(rushN + 1, LEVELS.length)}/${LEVELS.length}` : `◆ ${Math.min(shards, shardsTotal)}/${shardsTotal}`, rx, 9, 7, '#7ff6ff', 'right');
   txt(`${mode ? 'DÉFI' : `S${sector + 1}${cyc ? ` · +${cyc}` : ''}`} · ${fmtTime(mode ? runTime + time : time)}`, rx, 19, 6, '#9fb0d0', 'right'); });
   const w = WEAPONS[p.weapon];
@@ -4191,7 +4201,7 @@ function renderHUD(cx, cy) {
   if (state === 'talk') save.big ? talkBox(128, 78) : talkBox(142, 56);
   if (isSub()) renderSub();
   if (state === 'play') { drawMap(); drawTuto(); }
-  if (touch.on && state === 'play') drawTouch();
+  if (touch.on && !padOn && state === 'play') drawTouch();
 }
 function drawReticle(cx, cy) { // coins autour de la cible de la visée assistée
   if (!aimT || P.dead) return; const x = OX + (aimT.x - cx) * S, y = OY + (aimT.y - cy) * S, q = Math.min(22, aimT.r) * S, k = q * 0.4;
@@ -4210,7 +4220,7 @@ function medalIcon(i, on, x, y, size = 11) { // chrono et cœur sont dessinés :
 function drawShop() {
   txt(`◆ ${save.bank}`, W - 12, 24, 11, '#7ff6ff', 'right', '#4ff0ff');
   const it = shopDef().items[clamp(menuSel, 0, UPS.length + 2)], c = it.u && upCost(it.u); let d = it.u ? it.u.d : it.d || '';
-  if (it.u && it.u.key) d += touch.on ? ' · bouton DASH' : ' · touche {dash}';
+  if (it.u && it.u.key) d += touch.on && !padOn ? ' · bouton DASH' : ' · touche {dash}';
   txt(d, 253, 193, 6, '#d9e3f0', 'center');
   if (it.u) txt(c === undefined ? 'Niveau maximum' : c > save.bank ? `Il manque ${c - save.bank} éclats` : touch.on ? 'Touchez encore pour acheter' : 'Entrée ou Espace pour acheter', 253, 207, 6.5, c <= save.bank ? '#ffd36b' : '#9fb0d0', 'center');
   drawHeroPreview();
@@ -4342,9 +4352,9 @@ function renderSub() { // commandes, options, placement des boutons
 const TUTO = [ // de la tuile x0 à x1 du secteur 1 ; ok() valide l'étape
   { x0: 0, x1: 9, k: '{left} {right} : avancer', get t() { return save.lh ? 'Glissez à droite de l\'écran : avancer' : 'Glissez à gauche de l\'écran : avancer'; }, ok: () => P.x > 8 * T },
   { x0: 8, x1: 20, k: '{jump} : sauter (maintenir = plus haut)', t: 'SAUT : sauter (maintenir = plus haut)', ok: () => P.x > 14 * T && P.y < 35 * T },
-  { x0: 17, x1: 32, k: '{fire} ou clic gauche : tirer. La souris vise partout', t: 'TIR : tirer. Le stick donne la direction', ok: () => pbul.length > 0 },
+  { x0: 17, x1: 32, k: '{fire} ou clic gauche : tirer. La souris vise partout', t: 'TIR : tirer. Le stick donne la direction', p: '{fire} : tirer. Le stick droit vise et tire partout', ok: () => pbul.length > 0 },
   { x0: 31, x1: 45, k: 'Tirez sur les capsules flottantes : elles contiennent des bonus', t: 'Tirez sur les capsules flottantes : bonus !', ok: () => P.x > 43 * T },
-  { x0: 43, x1: 57, k: '{arc} ou clic droit (maintenir) : arc électrique', t: 'ARC (maintenir) : rayon électrique', ok: () => P.arc },
+  { x0: 43, x1: 57, k: '{arc} ou clic droit (maintenir) : arc électrique', t: 'ARC (maintenir) : rayon électrique', p: '{arc} (maintenir) : arc électrique', ok: () => P.arc },
   { x0: 60, x1: 95, k: '{down} + {jump} : descendre à travers une plateforme', t: 'Stick bas + SAUT : traverser une plateforme', ok: () => P.drop > 0, when: () => P.onGround && tget(Math.floor((P.x + 6) / T), Math.floor((P.y + P.h + 1) / T)) === ONEWAY },
   { x0: 130, x1: 141, k: '{roll} : mode boule, pour passer dans les tunnels', t: 'GYRO : mode boule, pour passer dans les tunnels', ok: () => P.rolled, y: 30 },
   { x0: 184, x1: 226, k: '{nova} : bombe Nova, elle nettoie tout l\'écran', t: 'NOVA : elle nettoie tout l\'écran', ok: () => novaFx > 0 },
@@ -4380,8 +4390,9 @@ function updateTuto(dt) {
   if (!cur && save.tuto && !bossLocked && !P.dead) cur = hatchTip(dt) || gateTip();
   if (cur) tip = cur; tipA = clamp(tipA + (cur ? 4 : -4) * dt, 0, 1); if (!tipA) tip = null;
 }
+const tipText = () => padOn ? tip.p || tip.k : touch.on ? tip.t : tip.k;
 function drawTuto() {
-  if (!tip || banner) return; const s = tr(touch.on ? tip.t : tip.k), z = fit(s, save.big ? 9 : 7, W - 34); out.font = `bold ${Math.round(z * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const w = out.measureText(s).width / S + 22, y = save.big ? 44 : 40;
+  if (!tip || banner) return; const s = tr(tipText()), z = fit(s, save.big ? 9 : 7, W - 34); out.font = `bold ${Math.round(z * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const w = out.measureText(s).width / S + 22, y = save.big ? 44 : 40;
   out.globalAlpha = tipA; out.fillStyle = 'rgba(10,6,24,0.82)'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, w * S, 16 * S); out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, 2 * S, 16 * S); rawTxt(s, W / 2 + 1, y, z, '#ffffff', 'center'); out.globalAlpha = 1;
 }
 // mini-carte : ne montre que les zones déjà explorées
@@ -4585,7 +4596,7 @@ window.__arcfall = { AU, Music, pick(l) { const i = menuDef().items.findIndex(t 
   start(n = 0, talk = false) { noTalk = !talk; startGame(n); }, get story() { return story && { id: story.id, i: story.i, n: story.pages.length, text: story.pages[story.i] }; }, get cyc() { return cyc; }, get toasts() { return toasts; }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { noTalk = true; startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, res: P && P.res }; },
   get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get hatches() { return HATCHES; }, get deeps() { return DEEPS; }, get lifts() { return LIFTS; }, get LH() { return LH; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
   get menu() { const m = menuDef(); return m && { y: m.y, gap: m.gap || 14, sel: menuSel, items: m.items.map(i => i.label) }; },
-  get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? (touch.on ? tip.t : tip.k) : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },
+  get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get padOn() { return padOn; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? tipText() : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },
   tile: (x, y) => tget(x, y),
   warp(tx, ty) { P.x = tx * T; P.y = ty * T - P.h; snapCam(); },
   god() { P.maxhp = P.hp = 99999; P.inv = 1e9; },
