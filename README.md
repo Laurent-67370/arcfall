@@ -55,11 +55,11 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 
 ### Menus
 
-- **Écran titre** : *Continuer* (s'il y a une partie enregistrée), *Jouer* ou *Nouveau*,
-  *Difficulté* (Facile, Normal, Difficile, puis les mêmes en *partie +*), *Atelier et médailles*, *Défis*,
-  *Collection*, *Options* (qui contient les commandes), *Quitter*.
-  Les losanges représentent les secteurs : toucher un losange plein (secteur débloqué) le
-  sélectionne. Battre un boss débloque le secteur suivant.
+- **Écran titre** : *Continuer* (s'il y a une partie enregistrée) ou *Jouer* en grand bouton, puis *Atelier*,
+  *Défis*, *Collection* et *Options* en tuiles, et *Quitter*.
+- **Carte des secteurs** (*Jouer* ou *Choisir un secteur*) : une image par secteur, ses médailles et ses archives.
+  Toucher un secteur ouvert le choisit, le toucher encore le lance. La difficulté se règle en dessous (Facile,
+  Normal, Difficile, puis les mêmes en *partie +*). Battre un boss ouvre le secteur suivant.
 - **Défis**, sans effet sur la partie enregistrée, avec des éclats à gagner :
   - *Défi du jour* : un parcours tiré de la date, identique pour tous, avec une règle particulière
     (une seule arme, dégâts doublés, une seule vie…) et le même équipement quel que soit l'atelier ;
@@ -328,3 +328,5 @@ partie du jeu.
 - **Succès Google Play Jeux** : les 24 succès sont reliés au profil du joueur, y compris ceux déjà gagnés.
 - **Navigation et confort** : options en rubriques avec de grandes lignes, bouton retour, boutons tactiles à icônes,
   mode gaucher, tremblements, flashs et vibrations réglables.
+- **Écran titre, carte des secteurs et atelier en tuiles** : accueil simplifié, secteurs en images avec médailles
+  et archives, atelier sur deux colonnes, navigation aux flèches dans les quatre directions.
