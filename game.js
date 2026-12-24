@@ -139,32 +139,93 @@ const Music = (() => {
       Eb4:1 Eb4:1 G4:1 Eb4:1 Bb4:2 A4:2 G4:2 Eb4:2 D4:2 Eb4:2 | G4:4 Bb4:4 Eb5:4 D5:4 | D4:1 D4:1 F4:1 D4:1 G#4:2 G4:2 F4:2 D4:2 C4:2 D4:2 | A4:4 G#4:4 F4:4 D4:4 |
       C#5:4 E5:4 G5:4 A5:4 | A5:4 Bb5:4 C#6:8`, { drums: 'K.KhS.KhK.KhS.SS', bass: 'rrrrRrrrrrrrfrRr', arp: 0.5 }),
   };
+  // Givre : lent et cristallin
+  const ICE_S = {
+    I: sec('Em Em C C Em Em D D', 'E5:16 | .:16 | G5:16 | .:8 D5:8 | E5:16 | .:8 B4:8 | F#5:16 | D5:16', { drums: '........h.......', bass: 'r...............', lv: 0.7, pad: 1.6 }),
+    A: sec('Em C G D Em C Am B', `E5:6 F#5:2 G5:4 B5:4 | G5:12 E5:4 | D5:6 E5:2 D5:4 B4:4 | A4:12 D5:4 | E5:6 F#5:2 G5:4 B5:4 | C6:8 B5:4 G5:4 | A5:6 G5:2 E5:4 C5:4 | D#5:8 F#5:4 B5:4`, { drums: 'K..h..h.S..h..o.', bass: 'r.....r.f...r...', h: 1 }),
+    B: sec('C D Em Em C D G B', `E5:3 G5:3 C6:6 B5:2 A5:2 | A5:3 F#5:3 D5:6 E5:2 F#5:2 | G5:8 B5:4 E6:4 | D6:4 B5:4 G5:8 | E6:6 D6:2 C6:4 G5:4 | F#5:6 A5:2 D6:4 A5:4 | B5:8 D6:4 G5:4 | F#5:8 D#5:4 B4:4`, { drums: 'K..hK.h.S..hK.o.', bass: 'r..r..f.r..r..R.', h: 1 }),
+    C: sec('Am Em C G Am Em F B', `C5:12 E5:4 | B4:12 .:4 | G4:4 C5:4 E5:4 G5:4 | D5:16 | A5:8 G5:4 E5:4 | G5:8 E5:8 | F5:8 A5:4 C6:4 | B5:16`, { drums: 'K.......P.......', bass: 'r.......f.......', pad: 1.8, lv: 0.85 }),
+    D: sec('Em D C B Em D C B', `E5:2 B4:2 E5:2 F#5:2 G5:2 E5:2 B4:4 | D5:2 A4:2 D5:2 E5:2 F#5:2 D5:2 A4:4 | C5:2 G4:2 C5:2 D5:2 E5:2 C5:2 G4:4 | B4:4 D#5:4 F#5:8 | G5:2 E5:2 G5:2 A5:2 B5:2 G5:2 E5:4 | F#5:2 D5:2 F#5:2 G5:2 A5:2 F#5:2 D5:4 | E5:2 C5:2 E5:2 F#5:2 G5:2 E5:2 C5:4 | D#5:4 F#5:4 B5:8`, { drums: 'K.hhS.hhK.hhS.ho', bass: 'r.r.R.r.r.r.f.R.' }),
+  };
+  // Forge : lourd et mécanique
+  const RF1 = 'C4:2 C4:1 C4:1 Eb4:2 C4:2 F4:2 Eb4:2 C4:4', RF2 = 'C4:2 C4:1 C4:1 Eb4:2 C4:2 G4:2 F4:2 Eb4:4';
+  const FORGE_S = {
+    I: sec('Cm Cm Cm Db Cm Cm Ab G', `${RF1} | ${RF2} | ${RF1} | Db4:4 F4:4 Ab4:8 | ${RF1} | ${RF2} | Ab4:4 C5:4 Eb5:8 | D5:4 B4:4 G4:8`, { drums: 'K..KS..KK..KS.TT', bass: 'r.rrR.r.r.rrR.f.', arp: 0, lv: 1.1 }),
+    A: sec('Cm Ab Bb Cm Cm Ab Fm G', `G5:4 .:2 Eb5:2 C5:4 G4:4 | Ab4:4 C5:4 Eb5:6 D5:2 | F5:6 D5:2 Bb4:4 F5:4 | Eb5:12 .:4 | G5:4 .:2 Eb5:2 C6:4 G5:4 | Ab5:6 G5:2 Eb5:4 C5:4 | F5:4 Ab5:4 C6:4 Ab5:4 | G5:8 B5:4 D6:4`, { drums: 'K.hKS.h.K.hKS.ho', bass: 'r.rrR.rrf.rrR.fR' }),
+    B: sec('Ab Bb Cm Eb Ab Bb G G', `C6:4 Bb5:2 Ab5:2 Eb5:8 | D6:4 C6:2 Bb5:2 F5:8 | Eb6:6 D6:2 C6:4 G5:4 | Bb5:8 G5:4 Eb5:4 | C6:3 Eb6:3 C6:2 Ab5:4 Eb5:4 | D6:3 F6:3 D6:2 Bb5:4 F5:4 | B5:4 D6:4 G5:8 | G5:4 B5:4 D6:4 F6:4`, { drums: 'K.hhS.hKK.KhS.ho', bass: 'r.R.r.R.r.R.f.R.', h: 1 }),
+    C: sec('Fm Cm Db Ab Fm Cm Db G', `Ab4:8 C5:8 | G4:8 Eb5:8 | F5:8 Db5:4 Ab4:4 | C5:12 Eb5:4 | F5:8 Ab5:8 | G5:8 Eb5:4 C5:4 | Db5:4 F5:4 Ab5:8 | G5:8 B4:8`, { drums: 'K.....T.S.....T.', bass: 'r.......f...r...', pad: 1.7, lv: 0.85 }),
+    D: sec('Cm Db Cm Bb Cm Db Eb G', `C5:1 .:1 C5:1 .:1 Eb5:2 G5:2 .:2 C6:2 G5:4 | Db5:1 .:1 Db5:1 .:1 F5:2 Ab5:2 .:2 Db6:2 Ab5:4 | C5:1 .:1 C5:1 .:1 Eb5:2 G5:2 .:2 C6:2 G5:4 | Bb4:1 .:1 Bb4:1 .:1 D5:2 F5:2 .:2 Bb5:2 F5:4 | C5:1 .:1 C5:1 .:1 Eb5:2 G5:2 .:2 C6:2 G5:4 | Db5:1 .:1 Db5:1 .:1 F5:2 Ab5:2 .:2 Db6:2 Ab5:4 | Eb5:2 G5:2 Bb5:2 Eb6:2 D6:4 Bb5:4 | B5:4 G5:4 D5:4 G5:4`, { drums: 'K.K.S..KK.K.S.PP', bass: 'r.r.R..rr.r.R.f.', h: 1 }),
+  };
+  // Nexus : course de nuit au néon
+  const NEON_S = {
+    I: sec('F#m F#m D E F#m F#m D C#', `F#4:16 | .:8 A4:8 | D5:16 | E5:16 | C#5:16 | .:8 F#5:8 | A5:16 | G#5:16`, { drums: 'K...K...K...K.h.', bass: 'r.r.r.r.r.r.r.r.', lv: 0.75 }),
+    A: sec('F#m D A E F#m D Bm C#', `C#5:3 F#5:3 A5:6 G#5:2 F#5:2 | F#5:6 E5:2 D5:4 A4:4 | C#5:3 E5:3 A5:6 B5:2 A5:2 | G#5:8 E5:4 B4:4 | C#5:3 F#5:3 A5:6 G#5:2 A5:2 | F#5:4 A5:4 D6:4 A5:4 | B5:6 A5:2 F#5:4 D5:4 | F5:8 G#5:4 C#6:4`, { drums: 'K.h.S.h.K.h.S.o.', bass: '.rRr.rRr.rRr.rRr' }),
+    B: sec('D E F#m A D E C# C#', `A5:4 F#5:4 D6:6 C#6:2 | B5:4 G#5:4 E6:6 D6:2 | C#6:8 A5:4 F#5:4 | E6:6 C#6:2 A5:4 E5:4 | F#5:2 A5:2 D6:4 C#6:2 A5:2 F#5:4 | G#5:2 B5:2 E6:4 D6:2 B5:2 G#5:4 | C#6:4 G#5:4 F5:8 | F5:4 G#5:4 C#6:4 F6:4`, { drums: 'K.hhS.hhK.hKS.oh', bass: '.rRr.rRr.rRr.fRf', h: 1 }),
+    C: sec('Bm F#m D A Bm F#m G C#', `D5:8 F#5:8 | C#5:12 A4:4 | F#5:8 A5:8 | E5:16 | B5:8 F#5:8 | A5:8 C#6:8 | B5:4 G5:4 D5:8 | C#5:8 G#5:8`, { drums: 'K.......P.....h.', bass: 'r.......r...f...', pad: 1.8, lv: 0.85 }),
+    D: sec('F#m E D C# F#m E D C#', `F#5:1 C#5:1 A4:1 C#5:1 F#5:2 G#5:2 A5:2 G#5:2 F#5:4 | E5:1 B4:1 G#4:1 B4:1 E5:2 F#5:2 G#5:2 F#5:2 E5:4 | D5:1 A4:1 F#4:1 A4:1 D5:2 E5:2 F#5:2 E5:2 D5:4 | C#5:4 F5:4 G#5:8 | A5:3 F#5:3 C#5:2 A5:3 F#5:3 C#5:2 | G#5:3 E5:3 B4:2 G#5:3 E5:3 B4:2 | F#5:3 D5:3 F#5:2 D6:4 A5:4 | G#5:6 F5:2 C#6:8`, { drums: 'K.hKP.h.K.hKP.oh', bass: 'r.Rrr.Rrr.Rrr.fR', h: 1 }),
+  };
+  // Cité engloutie : ample et flottant
+  const TIDE_S = {
+    I: sec('Dm G Dm G Bb C Dm Dm', `D5:12 F5:4 | B4:16 | A4:12 C5:4 | D5:16 | F5:12 D5:4 | E5:12 G5:4 | A5:16 | .:16`, { drums: '', bass: 'r.......f.......', pad: 1.8, lv: 0.75 }),
+    A: sec('Dm C Bb F Dm C G A', `A5:6 G5:2 F5:4 D5:4 | E5:8 G5:4 C5:4 | D5:6 F5:2 Bb5:4 A5:4 | A5:12 C5:4 | D5:4 F5:4 A5:4 D6:4 | C6:6 B5:2 G5:4 E5:4 | D5:4 G5:4 B5:8 | A5:8 C#5:4 E5:4`, { drums: 'K..h..h.P..h.K.h', bass: 'r.....r...f.r...', h: 1 }),
+    B: sec('Bb F C Dm Bb F G A', `D6:8 Bb5:4 F5:4 | C6:8 A5:4 F5:4 | E5:4 G5:4 C6:4 E6:4 | D6:12 A5:4 | F6:6 D6:2 Bb5:8 | C6:4 A5:4 F5:4 C6:4 | B5:6 D6:2 G5:8 | C#6:8 E6:4 A5:4`, { drums: 'K..hK.h.S..h.Koh', bass: 'r..r..r.f..f..R.', h: 1, pad: 1.4 }),
+    C: sec('Gm Dm Eb Bb Gm Dm Eb A', `Bb4:12 D5:4 | A4:12 F5:4 | G5:8 Eb5:8 | D5:16 | G5:8 Bb5:8 | A5:8 F5:4 D5:4 | Eb5:4 G5:4 Bb5:8 | A5:8 E5:4 C#5:4`, { drums: 'K.......h.......', bass: 'r.......f.......', pad: 1.9, lv: 0.85 }),
+    D: sec('Dm Dm C C Bb Bb A A', `D5:2 F5:2 A5:2 F5:2 D5:2 F5:2 C6:2 A5:2 | D5:2 F5:2 A5:2 D6:2 A5:4 F5:4 | C5:2 E5:2 G5:2 E5:2 C5:2 E5:2 B5:2 G5:2 | C5:2 E5:2 G5:2 C6:2 G5:4 E5:4 | Bb4:2 D5:2 F5:2 D5:2 Bb4:2 D5:2 A5:2 F5:2 | Bb4:2 D5:2 F5:2 Bb5:2 F5:4 D5:4 | A4:2 C#5:2 E5:2 A5:2 G5:4 E5:4 | C#5:4 E5:4 A5:8`, { drums: 'K.h.S.h.K.hKS.h.', bass: 'r...r.R.r...f.R.' }),
+  };
+  // Orbite : fanfare de vol
+  const VOID_S = {
+    I: sec('Em Em C D Em Em C B', `E4:3 B4:3 E5:10 | .:8 D5:4 B4:4 | C5:3 G4:3 C5:10 | D5:8 F#5:8 | E5:3 B5:3 E6:10 | .:8 D6:4 B5:4 | C6:3 G5:3 E5:10 | F#5:8 D#5:8`, { drums: 'K..KK.T.K..KS.TT', bass: 'r..rr.r.r..rf.R.' }),
+    A: sec('Em C G D Em C D B', `B5:3 E5:3 G5:2 B5:4 A5:2 G5:2 | E5:3 G5:3 C6:6 B5:2 G5:2 | D6:4 B5:4 G5:4 B5:4 | A5:8 F#5:4 D5:4 | B5:3 E5:3 G5:2 B5:4 D6:2 B5:2 | C6:3 G5:3 E6:6 D6:2 C6:2 | A5:4 D6:4 F#6:4 D6:4 | B5:8 D#6:4 F#6:4`, { drums: 'K.hKS.hhK.hKS.oh', bass: 'r.rRr.rRr.rRr.fR', h: 1 }),
+    B: sec('C D G Em C D B B', `E6:6 D6:2 C6:4 G5:4 | F#6:6 E6:2 D6:4 A5:4 | G6:8 D6:4 B5:4 | E6:8 B5:4 G5:4 | C6:4 E6:4 G6:4 E6:4 | D6:4 F#6:4 A5:4 D6:4 | D#6:8 B5:4 F#5:4 | B5:4 D#6:4 F#6:8`, { drums: 'K.hhSKhhK.KhS.oh', bass: 'rrRrrrRrrrRrffRf', h: 1 }),
+    C: sec('Am Em F C Am Em F# B', `C5:8 E5:8 | B4:8 G5:8 | A5:8 F5:4 C5:4 | E5:12 G5:4 | A5:8 C6:8 | B5:8 G5:4 E5:4 | F#5:4 A#5:4 C#6:8 | B5:16`, { drums: 'K.....K.S.......', bass: 'r.....r.f.......', pad: 1.7, lv: 0.85 }),
+    D: sec('Em D C B Em D C B', `E5:1 G5:1 B5:1 G5:1 E6:2 D6:2 B5:2 A5:2 G5:4 | D5:1 F#5:1 A5:1 F#5:1 D6:2 C6:2 A5:2 G5:2 F#5:4 | C5:1 E5:1 G5:1 E5:1 C6:2 B5:2 G5:2 F#5:2 E5:4 | D#5:2 F#5:2 B5:4 A5:4 F#5:4 | E6:3 B5:3 G5:2 E6:3 B5:3 G5:2 | D6:3 A5:3 F#5:2 D6:3 A5:3 F#5:2 | C6:3 G5:3 E5:2 C6:2 E6:2 G6:4 | F#6:6 E6:2 D#6:4 B5:4`, { drums: 'K.hKS.hKK.hKS.SS', bass: 'r.r.R.r.r.r.R.fR' }),
+  };
+  // deuxième et troisième thèmes de boss
+  const B21 = 'E5:2 E5:1 E5:1 G5:2 E5:2', L21 = 'E4:1 E4:1 .:1 E4:1 G4:2 E4:2 Bb4:2 A4:2 G4:2 E4:2', L22 = 'E4:1 E4:1 .:1 E4:1 G4:2 E4:2 B4:2 A4:2 G4:4';
+  const BOSS2 = {
+    A: sec('Em F Em F Em F G B', `${B21} B5:4 Bb5:4 | F5:4 A5:4 C6:8 | ${B21} D6:4 B5:4 | A5:6 G5:2 F5:8 | E5:2 E5:1 E5:1 G5:2 B5:2 E6:4 D6:4 | C6:6 A5:2 F5:4 C6:4 | B5:4 D6:4 G5:8 | F#5:4 B5:4 D#6:8`, { drums: 'K.KKS.KhK.KKS.TT', bass: 'rrRrrrRrrrRrrfRf' }),
+    B: sec('C D Em Em Am C F# B', `G5:4 C6:4 E6:4 D6:2 C6:2 | A5:4 D6:4 F#6:4 E6:2 D6:2 | E6:8 B5:4 G5:4 | B5:6 A5:2 G5:4 E5:4 | C6:3 A5:3 E5:2 C6:3 A5:3 E5:2 | E6:3 C6:3 G5:2 E6:3 C6:3 G5:2 | C#6:4 A#5:4 F#5:8 | D#6:8 F#6:8`, { drums: 'K.hKS.hKK.hKS.oS', bass: 'r.Rrr.Rrr.Rrr.fR', h: 1 }),
+    C: sec('Em Em F F Em Em B B', `${L21} | ${L22} | F4:1 F4:1 .:1 F4:1 A4:2 F4:2 C5:2 B4:2 A4:2 F4:2 | A4:4 C5:4 F5:8 | ${L21} | ${L22} | D#5:4 F#5:4 B5:8 | F#5:4 D#5:4 B4:8`, { drums: 'KK.KS..KKK.KS.PP', bass: 'rr.rR..rrr.rR.f.', arp: 0.5 }),
+  };
+  const L31 = 'G4:1 G4:1 Bb4:1 G4:1 D5:2 G4:2 C#5:2 C5:2 Bb4:2 G4:2', L32 = 'G4:1 G4:1 Bb4:1 G4:1 D5:2 C5:2 Bb4:4 G4:4';
+  const BOSS3 = {
+    A: sec('Gm Eb F Gm Gm Eb Cm D', `G5:3 D5:3 Bb5:2 A5:2 G5:2 D5:4 | Eb5:3 G5:3 Bb5:6 A5:2 G5:2 | F5:3 A5:3 C6:6 Bb5:2 A5:2 | Bb5:6 A5:2 G5:8 | G5:3 D5:3 Bb5:2 D6:4 Bb5:4 | Eb6:6 D6:2 Bb5:4 G5:4 | C6:4 Eb6:4 G5:4 C6:4 | D6:4 A5:4 F#5:8`, { drums: 'K..KS.K.K..KS.KS', bass: 'r.rrR.rrr.rrR.fR' }),
+    B: sec('Eb F Gm Bb Eb F D D', `G5:4 Bb5:4 Eb6:8 | A5:4 C6:4 F6:8 | D6:6 C6:2 Bb5:4 G5:4 | F6:6 D6:2 Bb5:8 | Eb6:3 Bb5:3 G5:2 Eb6:3 Bb5:3 G5:2 | F6:3 C6:3 A5:2 F6:3 C6:3 A5:2 | F#6:8 D6:4 A5:4 | A5:4 D6:4 F#6:8`, { drums: 'K.hKSKhKK.hKS.oS', bass: 'rrRrrrRrrrRrffRf', h: 1 }),
+    C: sec('Gm Gm Ab Ab Gm Gm D D', `${L31} | ${L32} | Ab4:1 Ab4:1 C5:1 Ab4:1 Eb5:2 Ab4:2 D5:2 C5:2 Bb4:2 Ab4:2 | C5:4 Eb5:4 Ab5:8 | ${L31} | ${L32} | A4:4 D5:4 F#5:8 | D5:4 F#5:4 A5:8`, { drums: 'K.TKS.TKK.TKS.SS', bass: 'rrrrRrrrrrrrfrRr', arp: 0.5 }),
+  };
   const song = (secs, order, bpm, o = {}) => Object.assign({ secs, order, bpm, tr: 0, wave: 'sawtooth', arpW: 'triangle', cut: 2600 }, o);
   const SONGS = {
-    title: song({ A: sec('Am Am F G Am C F E', 'E5:8 C5:4 D5:4 | E5:12 A4:4 | F5:8 E5:4 C5:4 | D5:16 | C5:8 B4:4 A4:4 | E5:8 G5:8 | A5:12 G5:4 | E5:16', { drums: '', bass: 'r.......f.......', pad: 1.8, lv: 0.8 }), C: Object.assign({}, STAGE.C, { drums: 'K.......h.......' }) }, 'AC', 88, { wave: 'triangle', cut: 3000 }),
-    stage: song(STAGE, 'IABACDBAC', 128),
-    stage2: song(STAGE, 'CABCAD', 112, { tr: -5, wave: 'triangle', arpW: 'sine', cut: 4000 }),
-    stage3: song(STAGE, 'DABADC', 140, { tr: 2, wave: 'sawtooth', arpW: 'square', cut: 2000 }),
-    stage4: song(STAGE, 'IDBACBA', 134, { tr: -2, wave: 'square', arpW: 'sawtooth', cut: 2200 }),
-    stage5: song(STAGE, 'CDBACB', 118, { tr: -7, wave: 'triangle', arpW: 'triangle', cut: 3200 }),
-    stage6: song(STAGE, 'BADBCA', 142, { tr: 3, wave: 'sawtooth', arpW: 'square', cut: 3000 }),
-    boss: song(BOSS, 'CABACB', 150),
-    boss2: song(BOSS, 'ABCAB', 144, { tr: -3, wave: 'square' }),
-    boss3: song(BOSS, 'CACBA', 156, { tr: 1 }),
-    boss4: song(BOSS, 'BACBAC', 162, { tr: 3, wave: 'square', cut: 3400 }),
-    boss5: song(BOSS, 'ACBABC', 152, { tr: -5, wave: 'triangle', cut: 3600 }),
-    boss6: song(BOSS, 'BCABCA', 162, { tr: 2, wave: 'square', cut: 3000 }),
+    title: song({ A: sec('Am Am F G Am C F E', 'E5:8 C5:4 D5:4 | E5:12 A4:4 | F5:8 E5:4 C5:4 | D5:16 | C5:8 B4:4 A4:4 | E5:8 G5:8 | A5:12 G5:4 | E5:16', { drums: '', bass: 'r.......f.......', pad: 1.8, lv: 0.8 }), C: Object.assign({}, STAGE.C, { drums: 'K.......h.......' }),
+      B: sec('F G Am Em F G E E', 'A4:8 C5:8 | B4:8 D5:8 | C5:4 E5:4 A5:8 | G5:8 E5:8 | F5:8 A5:4 C6:4 | B5:8 G5:8 | G#5:8 E5:8 | B4:16', { drums: 'K.......P.....h.', bass: 'r...r...f...r...', pad: 1.7, h: 1, lv: 0.85 }) }, 'ACAB', 88, { wave: 'triangle', cut: 3000 }),
+    stage: song(Object.assign({}, STAGE, { B: Object.assign({}, STAGE.B, { h: 1 }) }), 'IABACDBAC', 128),
+    stage2: song(ICE_S, 'IABACDBC', 104, { wave: 'triangle', arpW: 'sine', cut: 4200, fig: [0, 2, 1, 2, 3, 2, 1, 2], bell: 1 }),
+    stage3: song(FORGE_S, 'IABIDCAB', 138, { wave: 'sawtooth', arpW: 'square', cut: 2100, fig: [0, 0, 3, 0, 1, 0, 2, 0], grit: 1 }),
+    stage4: song(NEON_S, 'IABDCABD', 126, { wave: 'square', arpW: 'sawtooth', cut: 2400, fig: [0, 1, 2, 3, 2, 1, 0, 2] }),
+    stage5: song(TIDE_S, 'IADBCABD', 100, { wave: 'triangle', arpW: 'triangle', cut: 3400, fig: [0, 1, 2, 3, 4, 3, 2, 1], bell: 1 }),
+    stage6: song(VOID_S, 'IABDCAB', 146, { wave: 'sawtooth', arpW: 'square', cut: 3200, fig: [0, 2, 3, 2, 1, 2, 3, 2] }),
+    boss: song(BOSS, 'CABACB', 150, { grit: 1 }),
+    boss2: song(BOSS2, 'CABCAB', 146, { tr: -2, wave: 'square', grit: 1 }),
+    boss3: song(BOSS3, 'CABACB', 156, { grit: 1 }),
+    boss4: song(BOSS, 'BACBAC', 162, { tr: 3, wave: 'square', cut: 3400, fig: [0, 1, 2, 3, 2, 1, 0, 2] }),
+    boss5: song(BOSS2, 'ABCABC', 152, { tr: 1, wave: 'triangle', cut: 3800, bell: 1 }),
+    boss6: song(BOSS3, 'BACBAC', 164, { tr: -3, wave: 'square', cut: 3200, grit: 1 }),
     win: song({ A: sec('C F G C', 'C5:2 E5:2 G5:2 C6:4 B5:2 G5:4 | F5:2 A5:2 C6:2 A5:4 .:2 F5:4 | G5:2 B5:2 D6:2 B5:4 .:2 D5:4 | C6:12 .:4', { drums: 'K...S...K.K.S...', bass: 'r...f...R...f...' }) }, 'A', 110),
   };
-  let cur = null, name0 = null, step = 0, nextT = 0, timer = null, echo = null, hatBuf = null;
-  function play(name) { if (name0 === name && cur) return; name0 = name; cur = SONGS[name] || null; step = 0; if (AU.ac) nextT = AU.ac.currentTime + 0.08; }
+  let cur = null, name0 = null, step = 0, nextT = 0, timer = null, echo = null, hatBuf = null, bus = null, low = null, rev = null, under = false, hot = false;
+  function play(name) { hot = false; if (name0 === name && cur) return; name0 = name; cur = SONGS[name] || null; step = 0; if (AU.ac) nextT = AU.ac.currentTime + 0.08; }
+  function deep(on) { if (on === under) return; under = on; if (low) low.frequency.setTargetAtTime(on ? 1500 : 15000, AU.ac.currentTime, on ? 0.35 : 0.6); } // sous terre, la musique s'étouffe
+  const heat = on => { hot = on; }; // deuxième phase d'un boss : le tempo monte
   function setup() {
     const ac = AU.ac; if (echo) return;
+    bus = ac.createGain(); low = ac.createBiquadFilter(); low.type = 'lowpass'; low.Q.value = 0.5; low.frequency.value = under ? 1500 : 15000; bus.connect(low); low.connect(AU.musicGain);
     echo = ac.createGain(); const d = ac.createDelay(1), fb = ac.createGain(), f = ac.createBiquadFilter();
     d.delayTime.value = 0.35; fb.gain.value = 0.36; f.type = 'lowpass'; f.frequency.value = 2400; echo.delay = d;
-    echo.connect(d); d.connect(f); f.connect(fb); fb.connect(d); f.connect(AU.musicGain);
-    hatBuf = ac.createBuffer(1, 8192, ac.sampleRate); const b = hatBuf.getChannelData(0); for (let i = 0; i < b.length; i++) b[i] = Math.random() * 2 - 1;
+    echo.connect(d); d.connect(f); f.connect(fb); fb.connect(d); f.connect(bus);
+    const n = Math.floor(ac.sampleRate * 1.7), ir = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const b = ir.getChannelData(c); let v = 0; for (let i = 0; i < n; i++) { v += (Math.random() * 2 - 1 - v) * (0.75 - 0.55 * i / n); b[i] = v * Math.pow(1 - i / n, 2.6); } } // salle calculée, sans fichier
+    rev = ac.createConvolver(); rev.buffer = ir; const rg = ac.createGain(); rg.gain.value = 0.75; rev.connect(rg); rg.connect(bus);
+    hatBuf = ac.createBuffer(1, 16384, ac.sampleRate); const b = hatBuf.getChannelData(0); for (let i = 0; i < b.length; i++) b[i] = Math.random() * 2 - 1;
   }
+  const send = (node, v) => { if (v && !lowQ) { const s = AU.ac.createGain(); s.gain.value = v; node.connect(s); s.connect(rev); } };
   function voice(type, freq, t, dur, vol, o = {}) {
     const ac = AU.ac, gn = ac.createGain(), n = o.uni || 1; let dest = gn;
     if (o.cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = o.q || 1; f.frequency.setValueAtTime(o.cut, t); f.frequency.exponentialRampToValueAtTime(Math.max(120, o.cut * (o.fall || 0.4)), t + dur); f.connect(gn); dest = f; }
@@ -176,39 +237,51 @@ const Music = (() => {
       os.connect(dest); os.start(t); os.stop(t + dur + 0.03);
     }
     let end = gn; if (o.pan && ac.createStereoPanner) { end = ac.createStereoPanner(); end.pan.value = o.pan; gn.connect(end); }
-    end.connect(AU.musicGain); if (o.echo) { const s = ac.createGain(); s.gain.value = o.echo; end.connect(s); s.connect(echo); }
+    end.connect(bus); send(end, o.rev); if (o.echo) { const s = ac.createGain(); s.gain.value = o.echo; end.connect(s); s.connect(echo); }
   }
   function drum(ch, t, v = 1) {
     const ac = AU.ac;
-    if (ch === 'K' || ch === 'T') { const hi = ch === 'T' ? 220 : 150, lo = ch === 'T' ? 90 : 40; const o = ac.createOscillator(), gn = ac.createGain(); o.frequency.setValueAtTime(hi, t); o.frequency.exponentialRampToValueAtTime(lo, t + 0.12); gn.gain.setValueAtTime(0.8 * v, t); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(gn); gn.connect(AU.musicGain); o.start(t); o.stop(t + 0.22); return; }
-    const s = ac.createBufferSource(); s.buffer = hatBuf;
-    const f = ac.createBiquadFilter(), cr = ch === 'C'; f.type = ch === 'S' ? 'bandpass' : 'highpass'; f.frequency.value = ch === 'S' ? 1800 : cr ? 4500 : 7500;
-    const gn = ac.createGain(), dur = ch === 'S' ? 0.15 : cr ? 0.17 : 0.04;
-    gn.gain.setValueAtTime((ch === 'S' ? 0.5 : cr ? 0.35 : 0.16) * v, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    s.connect(f); f.connect(gn); gn.connect(AU.musicGain); s.start(t); s.stop(t + dur + 0.02);
+    if (ch === 'K' || ch === 'T') { const hi = ch === 'T' ? 220 : 150, lo = ch === 'T' ? 90 : 40; const o = ac.createOscillator(), gn = ac.createGain(); o.frequency.setValueAtTime(hi, t); o.frequency.exponentialRampToValueAtTime(lo, t + 0.12); gn.gain.setValueAtTime(0.8 * v, t); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(gn); gn.connect(bus); o.start(t); o.stop(t + 0.22); if (ch === 'T') send(gn, 0.3); return; }
+    if (ch === 'P') { for (const q of [0, 0.011, 0.024]) hiss(t + q, 'bandpass', 1500, 0.34 * v, q ? 0.13 : 0.03, 0.35); return; } // claquement de mains
+    if (ch === 'S') { const o = ac.createOscillator(), gn = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(150, t + 0.08); gn.gain.setValueAtTime(0.32 * v, t); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.12); o.connect(gn); gn.connect(bus); o.start(t); o.stop(t + 0.14); hiss(t, 'bandpass', 2100, 0.46 * v, 0.17, 0.22); return; }
+    hiss(t, 'highpass', ch === 'C' ? 4500 : 7500, (ch === 'C' ? 0.32 : ch === 'o' ? 0.13 : 0.14) * v, ch === 'C' ? 0.3 : ch === 'o' ? 0.18 : 0.04, ch === 'C' ? 0.3 : 0);
   }
-  function tick() {
-    const ac = AU.ac; if (!ac || !cur || ac.state !== 'running') return;
-    if (nextT < ac.currentTime - 0.5) nextT = ac.currentTime + 0.05;
-    const sd = 60 / cur.bpm / 4; echo.delay.delayTime.value = Math.min(0.9, sd * 3);
-    while (nextT < ac.currentTime + 0.14) {
+  function hiss(t, type, fq, vol, dur, wet) {
+    const ac = AU.ac;
+    const s = ac.createBufferSource(); s.buffer = hatBuf;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = fq;
+    const gn = ac.createGain(); gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(gn); gn.connect(bus); send(gn, wet); s.start(t); s.stop(t + dur + 0.02);
+  }
+  const FILL = ['SSTSTSTT', 'K.SSK.TT', 'S.S.TTTT', 'KSKSPPSS'];
+  const below = (n, ch) => { for (let k = n - 3; k > n - 11; k--) if (ch.some(c => (k - c) % 12 === 0)) return k; return n - 12; }; // seconde voix : la note de l'accord juste dessous
+  const near = (n, a) => { while (n < a) n += 12; while (n >= a + 12) n -= 12; return n; };
+  function tick() { const ac = AU.ac; if (!ac || !cur || ac.state !== 'running') return; if (nextT < ac.currentTime - 0.5) nextT = ac.currentTime + 0.05; sched(ac.currentTime + 0.14); }
+  function sched(until) {
+    const sd = 60 / (cur.bpm * (hot ? 1.06 : 1)) / 4; echo.delay.delayTime.value = Math.min(0.9, sd * 3);
+    while (nextT < until) {
       const names = cur.order; let k = 0, st = step;
       while (st >= cur.secs[names[k]].chords.length * 16) { st -= cur.secs[names[k]].chords.length * 16; k++; if (k >= names.length) { k = 0; st = step = 0; } }
       const s = cur.secs[names[k]], bar = st >> 4, s16 = st & 15, ch = s.chords[bar], tr = cur.tr, last = bar === s.chords.length - 1;
-      const bs = s.bass[s16]; if (bs && bs !== '.') voice('sawtooth', mf(tr + ch[0] + (bs === 'R' ? 12 : bs === 'f' ? 7 : 0)), nextT, sd * 1.1, 0.24, { cut: 1300, q: 5, fall: 0.25 });
-      const L = s.lead[st]; if (L) voice(cur.wave, mf(L.n + tr), nextT, sd * L.len * 0.96, 0.062 * s.lv, { uni: 2, cut: cur.cut, fall: 0.6, vib: 1, echo: 0.45, at: 0.012 });
-      if (s16 === 0) ch.forEach((n, i) => voice('sawtooth', mf(tr + n + 24 - (i === 2 ? 12 : 0)), nextT, sd * 16.5, 0.017 * s.pad, { uni: 2, cut: 900, fall: 1.5, at: 0.18, pan: (i - 1) * 0.6 }));
-      if (s.arp) { const ar = [0, 1, 2, 1, 0, 2, 1, 2][s16 & 7]; voice(cur.arpW, mf(tr + ch[ar] + 36), nextT, sd * 0.8, (cur.arpW === 'triangle' || cur.arpW === 'sine' ? 0.04 : 0.013) * s.arp, { pan: s16 & 1 ? 0.5 : -0.5, echo: 0.25 }); }
+      const bs = s.bass[s16]; if (bs && bs !== '.') { const f = mf(tr + ch[0] + (bs === 'R' ? 12 : bs === 'f' ? 7 : 0)); voice('sawtooth', f, nextT, sd * 1.1, 0.2, { cut: cur.grit ? 1900 : 1200, q: cur.grit ? 7 : 4, fall: 0.25 }); voice('sine', f / (f > 90 ? 2 : 1), nextT, sd * 1.3, 0.2); }
+      const L = s.lead[st]; if (L) {
+        const v = 0.062 * s.lv, d = sd * L.len * 0.96, o = { cut: cur.cut, fall: 0.6, vib: 1, echo: 0.4, rev: 0.3, at: 0.012 };
+        voice(cur.wave, mf(L.n + tr), nextT, d, v, { ...o, uni: 2 });
+        if (cur.bell) voice('sine', mf(L.n + tr + 12), nextT, Math.min(d, 0.5), v * 0.55, { fall: 0.3, at: 0.003, rev: 0.6, cut: 6000 });
+        if (s.h && L.len >= 2) voice(cur.wave, mf(below(L.n, ch) + tr), nextT, d, v * 0.5, { ...o, vib: 0, pan: -0.35 });
+      }
+      if (s16 === 0) ch.forEach((n, i) => voice('sawtooth', mf(tr + near(n, 55 + (i === 0 ? -5 : 0))), nextT, sd * 16.5, 0.016 * s.pad, { uni: 2, cut: 900, fall: 1.7, at: 0.18, pan: (i - 1) * 0.6, rev: 0.5 }));
+      if (s.arp) { const ar = (cur.fig || [0, 1, 2, 1, 0, 2, 1, 2])[s16 & 7]; voice(cur.arpW, mf(tr + ch[ar % 3] + 36 + (ar > 2 ? 12 : 0)), nextT, sd * 0.8, (cur.arpW === 'triangle' || cur.arpW === 'sine' ? 0.036 : 0.012) * s.arp * (s16 & 3 ? 0.8 : 1.15), { pan: s16 & 1 ? 0.5 : -0.5, echo: 0.25, rev: 0.2 }); }
       if (s.drums) {
-        if (last && s16 >= 8) drum('SSTSTSTT'[s16 - 8], nextT, 0.6 + (s16 - 8) * 0.05); // relance avant la section suivante
-        else { const d = s.drums[s16]; if (d && d !== '.') drum(d, nextT); }
+        if (last && s16 >= 8) { const d = FILL[(k * 5 + names.length) % 4][s16 - 8]; if (d !== '.') drum(d, nextT, 0.6 + (s16 - 8) * 0.05); } // relance, différente d'une section à l'autre
+        else { const d = s.drums[s16]; if (d && d !== '.') drum(d, nextT, d === 'h' && s16 & 1 ? 0.7 : 1); if (hot && !(s16 & 1)) drum('h', nextT, 0.8); }
         if (st === 0) drum('C', nextT);
       }
       nextT += sd; step++;
     }
   }
   function start() { setup(); if (!timer) timer = setInterval(tick, 25); nextT = AU.ac.currentTime + 0.1; }
-  return { play, start, SONGS };
+  return { play, start, deep, heat, sched, skip(n) { step = n; }, SONGS };
 })();
 
 // ---------------------------------------------------------------- input
@@ -380,7 +453,7 @@ function readInput() {
 }
 
 // ---------------------------------------------------------------- niveaux
-let LW = 260; const LH = 44;
+let LW = 260, LH = 44; // 72 rangées dans les secteurs qui ont des galeries profondes
 const EMPTY = 0, ROCK = 1, ONEWAY = 2, SPIKE = 3, BREAK = 4, METAL = 5, ICE = 6, LAVA = 7, GATE = 8;
 let map, bgmap, breakHP;
 const isSolid = t => t === ROCK || t === BREAK || t === METAL || t === ICE;
@@ -390,10 +463,11 @@ function tset(x, y, v) { if (x >= 0 && y >= 0 && x < LW && y < LH) map[y * LW + 
 function rect(x, y, w, h, v) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) tset(i, j, v); }
 function bgrect(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < LW && j < LH) bgmap[j * LW + i] = 1; }
 
-const SPAWNS = [], SECRETS = [], CHECKS = [], ROUTE = [], LAVAS = [], GATES = [], HATCHES = []; // HATCHES : trappes des galeries { x, y, q : zone secrète dessous }
+const SPAWNS = [], SECRETS = [], CHECKS = [], ROUTE = [], LAVAS = [], GATES = [], HATCHES = [], WELLS = [], LIFTS = [], DEEPS = []; // WELLS : puits ; LIFTS : courants d'air ; DEEPS : zones profondes. HATCHES : trappes des galeries { x, y, q : zone secrète dessous }
 let ROOM = null; // salle du mini-boss : { x0, x1, gy, kind, st: 'wait' | 'fight' | 'done' }
 let ARENA = 230; // bord gauche intérieur de l'arène du boss (en tuiles)
-const E = (type, tx, ty, extra) => SPAWNS.push(Object.assign({ type, tx, ty }, extra));
+let inDeep = false; // les éclats des profondeurs sont un bonus : la médaille ne les réclame pas
+const E = (type, tx, ty, extra) => SPAWNS.push(Object.assign({ type, tx, ty }, inDeep ? { deep: true } : null, extra));
 const shardRow = (tx, ty, n, dx = 1, dy = 0) => { for (let i = 0; i < n; i++) E('shard', tx + i * dx, ty + i * dy); };
 
 // arène du boss : intérieur de x0 à x0+24, sol en rangée 38, plafond en rangées 20 à 24
@@ -406,14 +480,72 @@ function arena(x0) {
   rect(x0 + 3, 33, 4, 1, ONEWAY); rect(x0 + 18, 33, 4, 1, ONEWAY);
 }
 function buildLevel() {
-  LW = 640; map = new Uint8Array(LW * LH); bgmap = new Uint8Array(LW * LH); breakHP = new Map();
-  for (const a of [SPAWNS, SECRETS, CHECKS, ROUTE, LAVAS, GATES, POOLS, HATCHES]) a.length = 0; flood = null; swamHint = false; ROOM = null;
+  LH = LV.deep ? 72 : 44; LW = 800; map = new Uint8Array(LW * LH); bgmap = new Uint8Array(LW * LH); breakHP = new Map();
+  for (const a of [SPAWNS, SECRETS, CHECKS, ROUTE, LAVAS, GATES, POOLS, HATCHES, WELLS, LIFTS, DEEPS]) a.length = 0; flood = null; swamHint = false; ROOM = null;
+  if (LV.deep) rect(0, 44, LW, LH - 44, ROCK);
   LV.build();
+  if (LV.deep) { inDeep = true; LV.deep.forEach((q, i) => deepZone(WELLS[i * 2], WELLS[i * 2 + 1], ...q)); inDeep = false; } // après tout le reste : les numéros des parties enregistrées ne bougent pas
   // on recadre la carte à la largeur réelle du secteur
   const w = ARENA + 30, m2 = new Uint8Array(w * LH), b2 = new Uint8Array(w * LH);
   for (let y = 0; y < LH; y++) { m2.set(map.subarray(y * LW, y * LW + w), y * w); b2.set(bgmap.subarray(y * LW, y * LW + w), y * w); }
   LW = w; map = m2; bgmap = b2;
   for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const t = map[y * LW + x]; if (t === LAVA) LAVAS.push([x, y]); else if (t === GATE) GATES.push([x, y]); }
+}
+
+// zone profonde entre deux puits : une suite de salles creusées sous le parcours, à explorer librement dans les deux sens
+// salle : [type, largeur, rangée du sol, ennemis, options]. h : grande salle, t : galerie basse, k : ravin, y : galerie double, l : lac, s : mur friable, v : souffle
+const FLY = { drone: 6, kami: 6, bomber: 8, jelly: -3 };
+function deepZone(A, B, name, rooms) {
+  const D = { x: A.x, y: 46, w: B.x + 10 - A.x, h: 26, found: false, name, route: [], up: [] }, dig = (x, y, w, h) => { rect(x, y, w, h, EMPTY); bgrect(x, y, w, h); }, wp = (x, y) => D.route.push([x, y]);
+  DEEPS.push(D);
+  const X0 = A.x + 10, N = B.x - X0, soft = rooms.filter(q => 'hty'.includes(q[0])), wide = rooms.reduce((n, q) => n + q[1], 0), extra = N - wide;
+  if (extra < 0) throw new Error(`${name} : ${-extra} tuiles de trop`);
+  const well = (W, left, f) => {
+    const lx = W.x + (left ? 1 : 6), hx = W.x + (left ? 6 : 1);
+    for (const x of [lx, hx]) { dig(x, W.gy, 3, f - W.gy); rect(x, W.gy, 3, 1, ONEWAY); }
+    dig(W.x + (left ? 1 : 0), f - 7, 9, 7); LIFTS.push({ x0: lx, x1: lx + 3, y0: W.gy, y1: f }); HATCHES.push({ x: hx, y: W.gy, q: D });
+  };
+  well(A, true, rooms[0][2]); well(B, false, rooms[rooms.length - 1][2]);
+  wp(A.x + 7, rooms[0][2]);
+  let x = X0; const seams = [];
+  rooms.forEach(([ty, w0, f, foes = [], o = {}], i) => {
+    const k = soft.indexOf(rooms[i]), w = w0 + (k < 0 ? 0 : Math.floor(extra / soft.length) + (k < extra % soft.length ? 1 : 0));
+    const c = ty === 't' || ty === 's' ? f - 6 : ty === 'l' || ty === 'k' ? f - 12 : Math.max(48, f - 19), put = (list, y, a = x, n = w) => list.forEach((q, j) => E(q, Math.round(a + (j + 0.6) * n / (list.length + 0.2)), y - 1 - (FLY[q] || 0)));
+    if (c < 47 || f > 69) throw new Error(`${name} : salle ${i} hors limites`);
+    for (let X = x; X < x + w; X++) { const d = ty === 's' || ty === 't' ? 0 : Math.max(0, Math.round(1 + 1.6 * Math.sin(X * 0.37 + i * 2))); dig(X, c + d, 1, f - c - d); }
+    if (ty === 'h') {
+      for (let X = x + 9; X + 6 < x + w - 3; X += 7) { rect(X, f - 4, 5, 1, ONEWAY); E('shard', X + 1, f - 5); E('shard', X + 3, f - 5); }
+      if (f - c > 12) for (let X = x + 13; X + 5 < x + w - 3; X += 7) { rect(X, f - 8, 4, 1, ONEWAY); shardRow(X + 1, f - 10, 2); }
+      put(foes, f); if (o.pod) E('pod', x + (w >> 1), f - 3 - (f - c > 12 ? 8 : 0), { content: o.pod });
+    } else if (ty === 't') { put(foes, f); shardRow(x + 3, f - 2, Math.min(6, w - 5)); if (o.pod) E('pod', x + (w >> 1), f - 3, { content: o.pod }); }
+    else if (ty === 'k') { // plateformes au-dessus de piques ou de lave
+      dig(x, f, w, 1); rect(x, f + 1, w, 1, o.hz || SPIKE); for (let X = x + 3; X + 2 < x + w; X += 6) { rect(X, f, 3, 1, ONEWAY); wp(X + 1, f); E('shard', X + 1, f - 2); } put(foes, f - 1);
+    } else if (ty === 'y') { // deux galeries superposées : la haute, plus calme, cache la récompense
+      rect(x + 8, f - 9, w - 16, 2, ROCK); for (const m of [0, 1]) { rect(m ? x + w - 9 : x + 5, f - 3, 4, 1, ONEWAY); rect(m ? x + w - 5 : x + 1, f - 6, 4, 1, ONEWAY); }
+      put(foes, f, x + 6, w - 12); put(o.top || [], f - 9, x + 8, w - 16); shardRow(x + 10, f - 11, w - 20); E('pod', x + (w >> 1), f - 12, { content: o.pod || 'nova' });
+      D.up.push([[x + 7, f - 3], [x + 3, f - 6], [x + 8, f - 9], [x + w - 10, f - 9]]);
+    } else if (ty === 'l') { const d = o.d || 3; dig(x + 1, f, w - 2, d); POOLS.push({ x0: x + 1, x1: x + w - 1, y0: f, y1: f + d }); put(foes, f + d); shardRow(x + 4, f + d - 2, w - 8); if (o.pod) E('pod', x + (w >> 1), f + d - 1, { content: o.pod }); }
+    else if (ty === 's') { rect(x + 3, f - 6, 2, 2, ROCK); rect(x + 3, f - 4, 2, 4, BREAK); }
+    else if (ty === 'v') { // le souffle porte jusqu'aux corniches
+      const m = x + (w >> 1) - 1; LIFTS.push({ x0: m, x1: m + 3, y0: f - 13, y1: f }); rect(m - 5, f - 12, 5, 1, ONEWAY); rect(m + 3, f - 12, 5, 1, ONEWAY); shardRow(m - 4, f - 14, 3); shardRow(m + 5, f - 14, 3); E('pod', m - 3, f - 15, { content: o.pod || 'weapon' }); put(foes, f);
+    }
+    if (o.surf) rect(x, f, w, 1, o.surf);
+    if (o.check) CHECKS.push({ tx: x + 4, ty: f - 1 });
+    if (i) seams.push([x, rooms[i - 1], rooms[i], D.route.length]);
+    if (ty !== 'k') wp(ty === 'l' ? x + w : x + w - 2, f);
+    x += w;
+  });
+  wp(B.x + 2, rooms[rooms.length - 1][2]);
+  let add = 0; // raccords : plateformes en zigzag dès que la marche dépasse 3 tuiles
+  for (const [X, p, q, at] of seams) {
+    const lo = Math.max(p[2], q[2]), hi = Math.min(p[2], q[2]), right = q[2] === lo, n = Math.ceil((lo - hi) / 3) - 1; if (lo === hi) continue;
+    if (n > 0 && !'ht'.includes((right ? q : p)[0])) throw new Error(`${name} : raccord impossible en ${X}`);
+    for (let i = 0, a = right ? X : X - 9; i < 9; i++) for (let y = hi - 5; y < lo; y++) if (tget(a + i, y) !== ONEWAY) dig(a + i, y, 1, 1); // sans effacer les marches déjà posées
+    const pts = [];
+    for (let k = 1; k <= n; k++) { const o = k % 2 ? 0 : 4, x0 = right ? X + o : X - 4 - o; rect(x0, hi + 3 * k, 4, 1, ONEWAY); pts.push([x0 + 1, hi + 3 * k]); }
+    if (!right) { D.route.splice(at + add, 0, ...pts.reverse()); add += pts.length; }
+    else D.back = (D.back || []).concat([[D.route[at + add - 1], pts.slice().reverse()]]);
+  }
 }
 
 // Secteur 1 : construit à la main
@@ -481,11 +613,12 @@ function buildEmbers() {
   // chemin de référence pour les tests automatisés (tuile x, rangée du sol)
   ROUTE.push([17, 33], [44, 38], [52, 38], [68, 35], [75, 32], [68, 29], [75, 26], [82, 23], [89, 20], [94, 17], [98, 14], [127, 14], [128, 32], [132, 29], [137, 26], [150, 26], [165, 38], [174, 34], [179, 32], [184, 35], [189, 32], [197, 30], [203, 27], [212, 38]);
 
+  WELLS.push({ x: 60, gy: 38 }, { x: 209, gy: 38 });
   // 5. Fonderie engloutie : mini-boss, puis chemins secondaires jusqu'à l'arène
   E('kami', 82, 14); E('shield', 160, 37); E('sniper', 142, 25); E('kami', 199, 20);
   kit(226)
     .mini('ram')
-    .flat(10, [['pod', 7, -3, { content: 'weapon' }]], { check: 3 })
+    .flat(10, [['pod', 7, -3, { content: 'weapon' }]], { check: 3 }).well()
     .up().tiers(24, [['shield', 14], ['sniper', 20, -4], ['kami', 11, -11]])
     .pit(5)
     .up().flat(8, [['shield', 5]], { sh: 3 })
@@ -496,7 +629,7 @@ function buildEmbers() {
     .field(9, 'weapon')
     .down().flat(8, [['shield', 4]])
     .bridge(3)
-    .down(6).flat(10, [['hopper', 5], ['kami', 8, -7]])
+    .down(6).flat(10, [['hopper', 5], ['kami', 8, -7]]).well()
     .down(6).flat(12, [['pod', 6, -3, { content: 'nova' }], ['pod', 9, -3, { content: 'health' }]], { check: 3 })
     .end();
 }
@@ -546,6 +679,7 @@ function kit(x0 = 0) {
       E('pod', cx + (n >> 1), gy - 1, { content }); E('shard', cx + 1, gy - 1); E('shard', cx + n - 2, gy - 1);
       wp(cx + (n >> 1), gy - 3); cx += n; return K;
     },
+    well() { rect(cx, gy, 10, LH - gy, ROCK); WELLS.push({ x: cx, gy }); wp(cx + 8, gy); cx += 10; return K; }, // puits vers les galeries profondes : trappe pour descendre, souffle pour remonter
     wall() { // porte friable à détruire au tir (impossible à sauter)
       rect(cx, gy, 4, LH - gy, ROCK); rect(cx, gy - 9, 4, 5, ROCK); rect(cx + 1, gy - 4, 2, 4, BREAK);
       cx += 4; return K;
@@ -594,7 +728,7 @@ function buildFrost() {
     .flat(16, [['crawler', 10]], { sh: 4, shx: 5 })
     .surf(ICE).flat(10, [['crawler', 5]]).surf(ROCK)
     .pit(4)
-    .flat(8, [['hopper', 4], ['pod', 6, -3, { content: 'weapon' }]], { sh: 3 })
+    .flat(8, [['hopper', 4], ['pod', 6, -3, { content: 'weapon' }]], { sh: 3 }).well()
     .up().flat(9, [['turret', 6]])
     .up().flat(12, [['drone', 6, -5]], { sh: 4, check: 2 })
     .flat(16, [['crawler', 8]], { roof: 7, icicles: [3, 7, 11, 14] })
@@ -611,10 +745,10 @@ function buildFrost() {
     .down().surf(ICE).flat(14, [['hopper', 6], ['crawler', 10]], { roof: 7, icicles: [4, 9, 12] }).surf(ROCK)
     .pit(4)
     .flat(8, [['turret', 4], ['pod', 6, -3, { content: 'weapon' }]])
-    .down().flat(8, [['drone', 4, -5]])
+    .down().flat(8, [['drone', 4, -5]]).well()
     .down().flat(10, [['pod', 5, -2, { content: 'health' }]], { check: 2 })
     .mini('wraith')
-    .flat(10, [['pod', 7, -3, { content: 'weapon' }]], { check: 3 })
+    .flat(10, [['pod', 7, -3, { content: 'weapon' }]], { check: 3 }).well()
     .up().surf(ICE).flat(12, [['shield', 8]], { sh: 4 }).surf(ROCK)
     .pit(5)
     .up().cave(28, [['crawler', 11], ['hopper', 18]], 'nova', [['sniper', 22], ['kami', 12, -7]])
@@ -625,7 +759,7 @@ function buildFrost() {
     .down().surf(ICE).flat(10, [['shield', 6]]).surf(ROCK)
     .loft(13, 'weapon')
     .down(5).tiers(24, [['sniper', 19, -4], ['shield', 12], ['kami', 13, -11]])
-    .pit(5)
+    .pit(5).flat(3).well()
     .down(7).flat(12, [['pod', 6, -3, { content: 'health' }], ['pod', 9, -3, { content: 'nova' }]], { check: 3 })
     .end();
 }
@@ -633,7 +767,7 @@ function buildForge() {
   kit()
     .flat(14, [['crawler', 9]], { sh: 4, shx: 4 })
     .pit(4, LAVA)
-    .flat(8, [['bomber', 4, -7]])
+    .flat(8, [['bomber', 4, -7]]).well()
     .pit(5, LAVA)
     .up().flat(10, [['turret', 7], ['pod', 3, -3, { content: 'weapon' }]], { sh: 3 })
     .up().flat(8, [['hopper', 4]], { check: 1 })
@@ -651,11 +785,11 @@ function buildForge() {
     .down(6).flat(12, [['pod', 6, -2, { content: 'health' }], ['hopper', 9]], { check: 3 })
     .bridge(4, LAVA)
     .flat(8, [['turret', 5], ['pod', 2, -3, { content: 'nova' }]])
-    .down().flat(8, [['hopper', 4]])
+    .down().flat(8, [['hopper', 4]]).well()
     .pit(5, LAVA)
     .down().flat(12, [['bomber', 6, -8]], { check: 3 })
     .mini('hammer')
-    .flat(10, [['pod', 7, -3, { content: 'weapon' }]], { check: 3 })
+    .flat(10, [['pod', 7, -3, { content: 'weapon' }]], { check: 3 }).well()
     .up().flat(8, [['shield', 5]])
     .bridge(3, LAVA)
     .tiers(24, [['shield', 13], ['sniper', 20, -4], ['bomber', 10, -12]])
@@ -669,7 +803,7 @@ function buildForge() {
     .loft(13, 'nova')
     .down(6).flat(10, [['bomber', 5, -8], ['shield', 7]])
     .bridge(3, LAVA)
-    .down(6).flat(8, [['sniper', 6]])
+    .down(6).flat(8, [['sniper', 6]]).well()
     .pit(4, LAVA)
     .down(6).flat(12, [['pod', 5, -3, { content: 'health' }], ['pod', 9, -3, { content: 'nova' }]], { check: 3 })
     .end();
@@ -678,7 +812,7 @@ function buildNexus() {
   kit()
     .flat(14, [['crawler', 9], ['pod', 12, -3, { content: 'weapon' }]], { sh: 4 })
     .pit(4)
-    .flat(8, [['hopper', 4]])
+    .flat(8, [['hopper', 4]]).well()
     .wall()
     .flat(8, [['turret', 5]], { check: 2 })
     .up().surf(ICE).flat(10, [['crawler', 5]]).surf(ROCK)
@@ -698,11 +832,11 @@ function buildNexus() {
     .down(6).flat(10, [['pod', 5, -2, { content: 'health' }]], { check: 2 })
     .bridge(4, LAVA)
     .flat(8, [['turret', 5], ['drone', 3, -5]])
-    .down().flat(8, [['bomber', 4, -7]])
+    .down().flat(8, [['bomber', 4, -7]]).well()
     .pit(5)
     .down().flat(12, [['bomber', 6, -8], ['pod', 9, -2, { content: 'health' }]], { check: 3 })
     .mini('stalker')
-    .flat(10, [['pod', 7, -3, { content: 'weapon' }]], { check: 3 })
+    .flat(10, [['pod', 7, -3, { content: 'weapon' }]], { check: 3 }).well()
     .up().tiers(24, [['shield', 13], ['sniper', 20, -4], ['kami', 10, -11]])
     .pit(5, LAVA)
     .up().cave(28, [['shield', 13], ['hopper', 19]], 'nova', [['sniper', 21], ['bomber', 11, -8]])
@@ -714,7 +848,7 @@ function buildNexus() {
     .down().surf(ICE).flat(12, [['shield', 5], ['sniper', 10]]).surf(ROCK)
     .bridge(3, LAVA)
     .loft(13, 'weapon')
-    .down(6).flat(8, [['kami', 4, -7], ['shield', 5]])
+    .down(6).flat(8, [['kami', 4, -7], ['shield', 5]]).well()
     .pit(5)
     .down(6).tiers(17, [['sniper', 13, -4], ['bomber', 8, -12]])
     .down(3).flat(12, [['pod', 5, -3, { content: 'health' }], ['pod', 9, -3, { content: 'nova' }]], { check: 3 })
@@ -726,7 +860,7 @@ function buildTide() {
   kit()
     .flat(16, [['crawler', 10], ['pod', 7, -3, { content: 'weapon' }]], { sh: 4, shx: 5 })
     .up().pool(20, 5, [['jelly', 13, -1]])
-    .flat(8, [['hopper', 5]], { sh: 3, check: 2 })
+    .flat(8, [['hopper', 5]], { sh: 3, check: 2 }).well()
     .up().tiers(20, [['shield', 13], ['sniper', 16, -4]])
     .siphon(24, 'nova')
     .flat(9, [['turret', 6]], { check: 2 })
@@ -737,10 +871,10 @@ function buildTide() {
     .flat(8, [['sniper', 5]], { check: 1 })
     .vault(8, 'life')
     .flat(6)
-    .down(3).flat(10, [['bomber', 5, -8], ['hopper', 7]])
+    .down(3).flat(10, [['bomber', 5, -8], ['hopper', 7]]).well()
     .down(38).flat(12, [['pod', 5, -3, { content: 'health' }], ['pod', 9, -3, { content: 'weapon' }]], { check: 2 })
     .mini('crab')
-    .flat(9, [['pod', 6, -3, { content: 'nova' }]], { check: 3 })
+    .flat(9, [['pod', 6, -3, { content: 'nova' }]], { check: 3 }).well()
     .up().flat(9, [['shield', 6]], { sh: 3 })
     .up().siphon(26, 'health')
     .flat(9, [['kami', 5, -8], ['crawler', 6]], { check: 2 })
@@ -748,7 +882,7 @@ function buildTide() {
     .climb(3, [['drone', 5, -9]])
     .flat(12, [['sniper', 9], ['turret', 5]], { sh: 4 })
     .down(5).pool(30, 6, [['jelly', 8, -2], ['jelly', 15, -1], ['jelly', 23, -2]], 'weapon')
-    .flat(8, [['shield', 5]], { check: 1 })
+    .flat(8, [['shield', 5]], { check: 1 }).well()
     .down(3).cave(28, [['shield', 13], ['hopper', 19]], 'nova', [['sniper', 21], ['bomber', 11, -8]])
     .down(38).flat(12, [['pod', 5, -3, { content: 'health' }], ['pod', 9, -3, { content: 'nova' }]], { check: 3 })
     .end();
@@ -797,6 +931,19 @@ const THEMES = {
   void: { fx: ['#e8dcff', '#8fb4ff'], fall: false, n: 60 },
   tide: { fx: ['#d9f8ff', '#8fe8ff'], fall: false, n: 70 },
 };
+// galeries profondes : deux par secteur, sous le parcours principal
+const DEEP = [
+  [['LES RACINES DE BRAISE', [['h', 22, 66, ['crawler', 'drone', 'crawler'], { check: 1 }], ['k', 21, 66, ['drone']], ['t', 12, 66, ['hopper']], ['h', 18, 57, ['sniper', 'kami'], { pod: 'health' }], ['t', 11, 66, ['crawler']], ['y', 28, 67, ['shield', 'crawler'], { pod: 'life', top: ['drone'] }], ['v', 18, 67, ['hopper']]]],
+    ['LES FONDATIONS OUBLIÉES', [['h', 20, 62, ['shield', 'kami'], { check: 1 }], ['l', 18, 62, [], { d: 4 }], ['y', 28, 62, ['crawler', 'hopper'], { pod: 'nova', top: ['sniper'] }], ['s', 8, 62], ['h', 20, 68, ['shield', 'drone', 'sniper'], { pod: 'weapon' }], ['k', 27, 68, ['kami']], ['t', 12, 68, ['hopper']]]]],
+  [['LES CREVASSES BLEUES', [['t', 12, 60, ['crawler'], { check: 1, surf: ICE }], ['h', 24, 67, ['hopper', 'drone', 'crawler'], { pod: 'health', surf: ICE }], ['k', 21, 67, ['drone']], ['y', 28, 67, ['crawler', 'hopper'], { pod: 'life', top: ['drone'] }], ['v', 18, 67, ['crawler']], ['t', 12, 67, ['hopper']], ['h', 20, 58, ['turret', 'drone'], { surf: ICE }]]],
+    ['LE LAC SOUS LA GLACE', [['h', 20, 64, ['shield', 'kami'], { check: 1, surf: ICE }], ['l', 24, 64, [], { d: 5, pod: 'health' }], ['h', 20, 64, ['sniper', 'hopper']], ['s', 8, 64], ['y', 28, 64, ['shield', 'crawler'], { pod: 'nova', top: ['sniper'] }], ['k', 21, 64, ['kami']], ['t', 12, 64, ['shield']]]]],
+  [['LES VEINES DE MAGMA', [['h', 20, 64, ['crawler', 'turret'], { check: 1 }], ['k', 27, 64, ['drone', 'drone'], { hz: LAVA }], ['t', 12, 64, ['hopper']], ['h', 20, 56, ['turret', 'bomber'], { pod: 'health' }], ['t', 12, 67, ['crawler']], ['y', 28, 67, ['hopper', 'crawler'], { pod: 'life', top: ['turret'] }], ['s', 8, 67], ['k', 21, 67, ['bomber'], { hz: LAVA }]]],
+    ['LA FONDERIE MORTE', [['h', 20, 67, ['shield', 'sniper'], { check: 1 }], ['v', 18, 67, ['hopper']], ['k', 27, 67, ['kami', 'kami'], { hz: LAVA }], ['t', 12, 67, ['shield']], ['h', 20, 58, ['bomber', 'sniper'], { pod: 'weapon' }], ['s', 8, 58], ['h', 18, 67, ['shield']], ['y', 28, 67, ['crawler', 'shield'], { pod: 'nova', top: ['kami'] }]]]],
+  [['LES SOUS-SYSTÈMES', [['t', 12, 58, ['crawler'], { check: 1 }], ['h', 22, 67, ['turret', 'drone', 'hopper'], { pod: 'health' }], ['s', 8, 67], ['k', 21, 67, ['bomber'], { hz: LAVA }], ['v', 18, 67, ['crawler']], ['t', 12, 67, ['hopper']], ['h', 20, 58, ['turret', 'drone'], { pod: 'weapon' }], ['h', 16, 66, ['crawler']], ['y', 28, 66, ['hopper', 'crawler'], { pod: 'life', top: ['turret'] }]]],
+    ['LA MÉMOIRE MORTE', [['h', 20, 62, ['shield', 'kami'], { check: 1 }], ['k', 27, 62, ['kami', 'kami']], ['y', 28, 62, ['shield', 'sniper'], { pod: 'nova', top: ['shield'] }], ['s', 8, 62], ['h', 20, 68, ['sniper', 'bomber', 'shield'], { pod: 'health' }], ['v', 18, 68, ['hopper']], ['k', 21, 68, ['kami'], { hz: LAVA }]]]],
+  [['LES CITERNES', [['h', 20, 62, ['crawler', 'drone'], { check: 1 }], ['l', 26, 62, ['jelly', 'jelly'], { d: 6, pod: 'health' }], ['y', 28, 62, ['hopper', 'crawler'], { pod: 'life', top: ['drone'] }], ['h', 18, 65, ['shield']], ['l', 22, 65, ['jelly'], { d: 5, pod: 'weapon' }], ['v', 18, 65, ['crawler']]]],
+    ['LE TEMPLE NOYÉ', [['h', 18, 63, ['shield', 'kami'], { check: 1 }], ['l', 19, 63, ['jelly', 'jelly'], { d: 7, pod: 'nova' }], ['h', 16, 63, ['sniper', 'shield']], ['k', 21, 63, ['kami']], ['t', 10, 63], ['y', 28, 63, ['shield', 'hopper'], { pod: 'weapon', top: ['sniper'] }]]]],
+];
 const LEVELS = [
   { name: 'LES TERRES DE BRAISE', tag: 'Atteignez le gardien à l\'est', build: buildEmbers, theme: THEMES.ember, song: 'stage', bossSong: 'boss',
     boss: { name: 'GARDIEN HEXACŒUR', short: 'HEXACŒUR', sub: 'Détruisez le noyau !', hot: 'LE NOYAU SURCHAUFFE !', hp: 440,
@@ -817,16 +964,21 @@ const LEVELS = [
     boss: { name: 'LÉVIATHAN', short: 'LÉVIATHAN', sub: 'Détruisez ses tourelles, visez le canon ouvert', hot: 'LE LÉVIATHAN S\'EMBRASE !', hp: 900, kind: 'dread',
       hull: ['#4a3a8a', '#2a2050'], eye: ['#c07bff', '#ff4f6a'] } },
 ];
+DEEP.forEach((d, i) => { LEVELS[i].deep = d; });
 let LV = LEVELS[0], TH = THEMES.ember;
 
 // rendu du décor en tuiles (une seule fois)
-const levelCvs = document.createElement('canvas');
-let lc;
+const levelCvs = document.createElement('canvas'), BAND = 256; // peint en grand, puis découpé en bandes de 256 tuiles : au-delà de 8192 px, certains téléphones refusent la texture
+let lc, levelB = [], backB = [];
+function bands(src) { const l = []; for (let x = 0; x < src.width; x += BAND * T) { const c = document.createElement('canvas'); c.width = Math.min(BAND * T, src.width - x); c.height = src.height; c.getContext('2d').drawImage(src, -x, 0); l.push(c); } src.width = src.height = 1; return l; }
+function drawBands(l, cx, cy) { for (let k = Math.max(0, Math.floor(cx / (BAND * T))); k < l.length && k * BAND * T < cx + W; k++) { const c = l[k], X = k * BAND * T, a = Math.max(0, cx - X), w = Math.min(c.width - a, X + a < cx + W ? cx + W - X - a : 0); if (w > 0) g.drawImage(c, a, cy, w, H, X + a - cx, 0, w, H); } }
 function renderLevel() {
   levelCvs.width = LW * T; levelCvs.height = LH * T; lc = levelCvs.getContext('2d');
   for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) tileHD(x, y);
+  levelB = bands(levelCvs);
 }
-function redrawAround(tx, ty) { for (let j = ty - 1; j <= ty + 1; j++) for (let i = tx - 1; i <= tx + 1; i++) if (i >= 0 && j >= 0 && i < LW && j < LH) tileHD(i, j); }
+function redrawAround(tx, ty) { for (let k = Math.max(0, Math.floor((tx - 3) / BAND)); k <= Math.floor((tx + 3) / BAND) && k < levelB.length; k++) { lc = levelB[k].getContext('2d'); lc.setTransform(1, 0, 0, 1, -k * BAND * T, 0); redrawIn(tx, ty); lc.setTransform(1, 0, 0, 1, 0, 0); } }
+function redrawIn(tx, ty) { for (let j = ty - 1; j <= ty + 1; j++) for (let i = tx - 1; i <= tx + 1; i++) if (i >= 0 && j >= 0 && i < LW && j < LH) tileHD(i, j); }
 
 function applyTheme(th) { TH = th; }
 applyTheme(THEMES.ember);
@@ -1020,6 +1172,7 @@ function buildBack() { // murs de fond et accessoires
   if (TH.art.tuft) for (let x = 0; x < ARENA - 4; x++) for (let y = 1; y < LH; y++) if (tget(x, y) === ROCK && tget(x, y - 1) === EMPTY && matAt(x, y) === 'rock' && hash(x, y * 3) > 0.45) TUFTS.push([x * T + hash(y, x) * 10, y * T, 4 + hash(x, y) * 7]);
   for (const l of LIGHTS) l.ph = hash(l.x | 0, l.y | 0) * 7;
   for (const e of CHECKS) LIGHTS.push({ x: e.tx * T + 8, y: e.ty * T - 8, r: 70, col: '#4f8cff', a: 0.4, ph: 0 });
+  backB = bands(backCvs);
 }
 // --- plans de fond : 6 profondeurs
 const BN = 800, BH = 330;
@@ -1148,11 +1301,11 @@ Object.assign(PR, {
 });
 // place les accessoires sur les portions de sol assez longues et assez dégagées : [largeur, hauteur libre, poids, dessin]
 function autoProps(c, list, from = 1) {
-  const gyAt = x => { if (inRoom(x)) return -1; let y = LH - 1; while (y > 0 && isSolid(tget(x, y))) y--; return y + 1; };
+  let base = 43, x1 = ARENA - 5; // rangée sous le parcours ; plus bas pour les galeries profondes
+  const gyAt = x => { if (base < 44 && inRoom(x) || !isSolid(tget(x, base))) return -1; let y = base; while (y > 0 && isSolid(tget(x, y))) y--; return y + 1; };
   const room = (x, y) => { let n = 0; while (y - 1 - n > 0 && !isSolid(tget(x, y - 1 - n))) n++; return n; };
-  let x = from, last = null;
-  while (x < ARENA - 5) {
-    const y = gyAt(x); let n = 0; while (x + n < ARENA - 5 && gyAt(x + n) === y && !isHazard(tget(x + n, y - 1)) && tget(x + n, y) !== BREAK) n++;
+  let x = from, last = null; const fill = () => { while (x < x1) {
+    const y = gyAt(x); let n = 0; while (x + n < x1 && gyAt(x + n) === y && !isHazard(tget(x + n, y - 1)) && tget(x + n, y) !== BREAK) n++;
     if (!n || y < 0) { x += n || 1; continue; }
     let q = x + 0.5; while (q < x + n - 1) {
       const left = x + n - q, fit = list.filter(p => { if (p === last || p[0] > left) return false; for (let i = 0; i < p[0]; i++) if (room(Math.floor(q + i), y) < p[1]) return false; return true; });
@@ -1161,9 +1314,10 @@ function autoProps(c, list, from = 1) {
       it[3](Math.round((q + it[0] / 2) * T), y * T, hash(q * 13 | 0, y + 5)); last = it; q += it[0] + 0.6 + hash(q * 3 | 0, y) * 2.6;
     }
     x += n;
-  }
-  for (let X = from + 1; X < ARENA - 6; X++) for (let Y = 1; Y < LH - 6; Y++) if (isSolid(tget(X, Y)) && !isSolid(tget(X, Y + 1)) && bgmap[(Y + 1) * LW + X] && hash(X, Y) > 0.72) { if (hash(Y, X) > 0.5) PR.hang(c, X * T + 8, (Y + 1) * T, 10 + hash(X, 3) * 14); else PR.vines(c, X * T, (Y + 1) * T, 3); }
-  for (let X = from - 1; X < ARENA; X++) for (let Y = 0; Y < LH; Y++) { // glace réfléchissante et lave lumineuse
+  } };
+  fill(); for (const q of DEEPS) { base = LH - 1; x = q.x + 5; x1 = q.x + q.w - 5; fill(); for (let X = q.x + 9; X < x1; X += 13) { const y = gyAt(X); if (y > 48 && room(X, y) > 4 && !isHazard(tget(X, y - 1))) PR.lamp(c, X * T + 8, y * T, 40); } }
+  for (let X = 1; X < ARENA - 6; X++) for (let Y = X > from ? 1 : 46; Y < LH - 3; Y++) if (isSolid(tget(X, Y)) && !isSolid(tget(X, Y + 1)) && bgmap[(Y + 1) * LW + X] && hash(X, Y) > 0.72) { if (hash(Y, X) > 0.5) PR.hang(c, X * T + 8, (Y + 1) * T, 10 + hash(X, 3) * 14); else PR.vines(c, X * T, (Y + 1) * T, 3); }
+  for (let X = 0; X < ARENA; X++) for (let Y = X >= from - 1 ? 0 : 46; Y < LH; Y++) { // glace réfléchissante et lave lumineuse
     const t = tget(X, Y); if (t === ICE && tget(X - 1, Y) !== ICE) { let n = 1; while (tget(X + n, Y) === ICE) n++; WATER.push({ x0: X * T, x1: (X + n) * T, y: Y * T, ice: true }); }
     if (t === LAVA && X % 3 === 1) LIGHTS.push({ x: X * T + 8, y: Y * T - 4, r: 95, col: '#ff7a2a', a: 0.8, fl: 0.1 });
   }
@@ -1368,6 +1522,7 @@ const EN = {
   'L\'ORBITE BRISÉE': 'THE BROKEN ORBIT', 'Le vaisseau avance seul · Saut : vrille pour esquiver': 'The ship flies on its own · Jump: roll to dodge', 'LÉVIATHAN': 'LEVIATHAN', 'Détruisez ses tourelles, visez le canon ouvert': 'Destroy its turrets, aim for the open cannon', 'LE LÉVIATHAN S\'EMBRASE !': 'THE LEVIATHAN IS ABLAZE!',
   // difficulté, atelier, armures, médailles, armes
   'FACILE': 'EASY', 'NORMAL': 'NORMAL', 'DIFFICILE': 'HARD', 'BLINDAGE': 'PLATING', '+20 points de vie par niveau': '+20 health per level', 'DOUBLE SAUT': 'DOUBLE JUMP', 'Appuyez encore sur Saut en l\'air': 'Press Jump again in mid-air', 'DASH': 'DASH', 'Ruée éclair : traverse ennemis, tirs et champs de force': 'Burst through enemies, shots and force fields', 'ARC LONG': 'LONG ARC', 'L\'arc électrique porte plus loin': 'The electric arc reaches further', 'AIMANT': 'MAGNET', 'Attire les éclats proches': 'Pulls in nearby shards', 'CANON': 'CANNON', '+8 % de dégâts par niveau, toutes armes': '+8% damage per level, all weapons', 'SOUTE': 'CARGO BAY', 'Une vie et une nova de plus en début de partie': 'One extra life and nova when a game starts',
+  'GALERIES PROFONDES': 'DEEP GALLERIES', 'LES RACINES DE BRAISE': 'THE EMBER ROOTS', 'LES FONDATIONS OUBLIÉES': 'THE FORGOTTEN FOUNDATIONS', 'LES CREVASSES BLEUES': 'THE BLUE CREVASSES', 'LE LAC SOUS LA GLACE': 'THE LAKE BENEATH THE ICE', 'LES VEINES DE MAGMA': 'THE MAGMA VEINS', 'LA FONDERIE MORTE': 'THE DEAD FOUNDRY', 'LES SOUS-SYSTÈMES': 'THE SUBSYSTEMS', 'LA MÉMOIRE MORTE': 'THE DEAD MEMORY', 'LES CITERNES': 'THE CISTERNS', 'LE TEMPLE NOYÉ': 'THE DROWNED TEMPLE',
   'BRAISE': 'EMBER', 'GIVRE': 'FROST', 'FORGE': 'FORGE', 'OR': 'GOLD', 'JADE': 'JADE', 'ÉCLIPSE': 'ECLIPSE', 'SPECTRE': 'SPECTRE', 'TEMPS': 'TIME', 'ÉCLATS': 'SHARDS', 'SECRETS': 'SECRETS', 'SANS MOURIR': 'NO DEATHS', 'ÉVENTAIL': 'SPREAD', 'LANCE': 'LANCE', 'RICOCHET': 'RICOCHET', 'TRAQUEUR': 'SEEKER',
   'COMMANDES': 'CONTROLS', 'OPTIONS': 'OPTIONS', 'ATELIER': 'WORKSHOP', 'MÉDAILLES': 'MEDALS', 'DÉFIS': 'CHALLENGES', 'COLLECTION': 'COLLECTION', 'SUCCÈS': 'ACHIEVEMENTS', 'ARCHIVES': 'ARCHIVES', 'TRANSFÉRER MA PARTIE': 'TRANSFER MY SAVE', 'TRANSFERT': 'TRANSFER', 'ACQUIS': 'OWNED', 'ARMURE': 'ARMOUR', 'Prochaine couleur': 'Next colour', 'en terminant la partie +1': 'finish new game +1', 'en terminant l\'aventure': 'finish the adventure', 'Toutes les couleurs sont débloquées': 'Every colour is unlocked', 'Quatre défis par secteur': 'Four goals per sector', 'RETOUR': 'BACK',
   // défis
@@ -1617,7 +1772,7 @@ function startSector(sec, lv = LEVELS[sec]) {
     const e = makeEnt(s.type, s.tx, s.ty, s); if (!e) continue; e.id = id;
     if (isEnemy(e)) { e.hp = Math.ceil(e.hp * mul); makeElite(e, id); }
     ents.push(e);
-    if (s.type === 'shard') shardsTotal++;
+    if (s.type === 'shard' && !s.deep) shardsTotal++;
   }
   for (const [ck, c] of CHECKS.entries()) ents.push({ type: 'check', ck, alive: true, hitT: 0, x: c.tx * T + 2, y: (c.ty + 1) * T - 28, w: 12, h: 28, on: false, t: 0 });
   checkpoint = { x: (ship() ? 6 : 3) * T, y: ship() ? 32 * T : 38 * T - 22 }; deaths = 0; scroll = 0; P.maxhp = maxHp();
@@ -1635,7 +1790,7 @@ function saveRun(ck) {
   const once = id => ['shard', 'pod'].includes(SPAWNS[id].type), left = new Set(ents.map(e => e.id));
   runLive = true;
   save.run = { cyc, sec: sector, ck, score, ...equip(), deaths, time, runTime, shards, mini: !!ROOM && ROOM.st === 'done', snap: sectorSnap, on: ents.filter(e => e.type === 'check' && e.on).map(e => e.ck),
-    gone: SPAWNS.map((_, i) => i).filter(i => once(i) && !left.has(i)), found: SECRETS.map((q, i) => q.found ? i : -1).filter(i => i >= 0) };
+    gone: SPAWNS.map((_, i) => i).filter(i => once(i) && !left.has(i)), found: SECRETS.map((q, i) => q.found ? i : -1).filter(i => i >= 0), dp: DEEPS.map(q => +q.found) };
   writeSave();
 }
 const hasRun = () => { const r = save.run; return !!r && LEVELS[r.sec] !== undefined && typeof r.score === 'number' && !!r.wl; };
@@ -1648,7 +1803,7 @@ function loadRun() {
   const gone = new Set(r.gone), c = ents.find(e => e.type === 'check' && e.ck === r.ck); if (!c) return;
   if (r.mini) roomOpen(); ents = ents.filter(e => !gone.has(e.id) && !(r.mini && e.type === 'mini')); for (const e of ents) if (e.type === 'check') e.on = r.on.includes(e.ck);
   for (const i of r.found) if (SECRETS[i]) { SECRETS[i].found = true; secretsFound++; save.arch[sector] |= 1 << i; }
-  time = r.time; shards = r.shards; deaths = r.deaths | 0; sectorSnap = r.snap || sectorSnap;
+  DEEPS.forEach((q, i) => { q.found = !!(r.dp && r.dp[i]); }); time = r.time; shards = r.shards; deaths = r.deaths | 0; sectorSnap = r.snap || sectorSnap;
   checkpoint = { x: c.x, y: c.y + c.h - 22 }; P.x = checkpoint.x; P.y = checkpoint.y; snapCam();
 }
 function restartSector() {
@@ -1755,7 +1910,7 @@ const dayTxt = id => `${String(id % 100).padStart(2, '0')}/${String(Math.floor(i
 const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 function makeDay(id) { // tout découle de la date : même parcours pour tous les joueurs
   const r = rng(id), pickR = a => a[Math.floor(r() * a.length)], th = 1 + Math.floor(r() * 3), bs = Math.floor(r() * 4);
-  return { id, th, rule: pickR(RULES), lv: { ...LEVELS[th], name: `DÉFI DU ${dayTxt(id)}`, boss: LEVELS[bs].boss, bossSong: LEVELS[bs].bossSong, build: () => buildDay(id, th) } };
+  return { id, th, rule: pickR(RULES), lv: { ...LEVELS[th], deep: null, name: `DÉFI DU ${dayTxt(id)}`, boss: LEVELS[bs].boss, bossSong: LEVELS[bs].bossSong, build: () => buildDay(id, th) } };
 }
 function buildDay(id, th) { // assemble des morceaux de parcours tirés au sort
   const r = rng(id * 7 + 1), n = (a, b) => a + Math.floor(r() * (b - a + 1)), pickR = a => a[Math.floor(r() * a.length)], only = day.rule.wl.filter(v => v).length === 1;
@@ -2401,6 +2556,15 @@ function waterTop(x, y) { // hauteur de la surface si le point est dans l'eau, s
   return null;
 }
 const bubble = (x, y, n = 1) => { for (let i = 0; i < n; i++) part(x + R(-4, 4), y + R(-4, 4), R(-10, 10), R(-70, -30), R(0.4, 0.9), i % 2 ? '#d9f8ff' : '#8fe8ff', R(1, 2.4)); };
+const liftAt = p => { const x = p.x + p.w / 2, y = p.y + p.h; return LIFTS.find(q => x > q.x0 * T && x < q.x1 * T && y > q.y0 * T + 2 && y <= q.y1 * T + 2) || null; };
+function drawLifts(cx, cy) { // filets d'air qui montent, et flèches au pied du courant
+  for (const q of LIFTS) {
+    const x0 = q.x0 * T - cx, w = (q.x1 - q.x0) * T, y0 = (q.y0 + 1) * T - cy, y1 = q.y1 * T - cy; if (x0 > W || x0 + w < 0 || y0 > H || y1 < 0) continue; const h = y1 - y0;
+    g.fillStyle = '#bff4ff'; for (let i = 0; i < h / 13; i++) { const v = 90 + hash(i, q.x0) * 110, l = 7 + hash(i, 3) * 14, y = y1 - (clock * v + hash(i, 7) * h) % h; if (y < -20 || y > H) continue; g.globalAlpha = 0.5 * Math.min(1, (y - y0) / 40, (y1 - y) / 12 + 0.2); if (g.globalAlpha > 0) g.fillRect(x0 + 4 + hash(i, 5) * (w - 8) | 0, y | 0, 1, l); }
+    for (let k = 0; k < 3; k++) { const y = y1 - 14 - k * 11 - (clock * 14) % 11; g.globalAlpha = 0.75 - k * 0.2; g.fillStyle = '#6ff0e0'; for (let i = -6; i <= 6; i++) g.fillRect(x0 + w / 2 + i | 0, y + Math.abs(i) | 0, 1, 3); }
+    g.globalAlpha = 1; for (let y = Math.max(y0 + 20, 0); y < Math.min(y1, H + 60); y += 70) glowAt(q.x0 * T + w / 2, y + cy, 46, 'rgba(111,240,224,1)', 0.3);
+  }
+}
 function swim(p, dt) { // renvoie vrai si le héros nage : SAUT maintenu fait monter, un appui à la surface fait bondir
   const top = waterTop(p.x + 6, p.y + p.h * 0.5), wet = top !== null;
   if (wet !== !!p.wet) { p.wet = wet; for (let i = 0; i < 14; i++) part(p.x + 6 + R(-8, 8), wet ? top : p.y + p.h, R(-70, 70), R(-150, -40), 0.45, i % 2 ? '#8fe8ff' : '#ffffff', 2, false, 420); if (wet) { p.vy *= 0.35; AU.sfx.tink(); } }
@@ -2590,6 +2754,8 @@ function updatePlayer(dt) {
   if (!p.onGround && inp.jump && Math.abs(p.vy) < 70) gm = 0.55;   // flottement au sommet
   else if (p.vy > 0) gm = 1.2;                                     // retombée plus nette
   p.vy = p.dashT > 0 ? 0 : wet && !p.jumping ? p.vy : Math.min(p.vy + GRAV * gm * dt, 640);
+  const lift = !p.dashT || p.dashT <= 0 ? liftAt(p) : null; // courant d'air ascendant : BAS pour redescendre
+  if (lift) { p.vy = approach(p.vy, inp.down ? 170 : -215, 2600 * dt); p.jumping = p.leap = false; p.airJ = up('jump'); p.airDash = 0; }
   // correction de coin : la tête qui frôle un rebord glisse sur le côté au lieu de bloquer
   if (p.vy < 0) {
     const ny = p.y + p.vy * dt;
@@ -2941,7 +3107,7 @@ function damageBoss(d, fromHand = false) {
   const b = boss; if (!b.alive || b.state === 'intro' || b.state === 'dying') return;
   if (!fromHand) d = damageCoreGiant(d);
   b.hp -= d; if (!fromHand) b.hitT = 0.06;
-  if (b.phase === 1 && b.hp < b.max * (ng() >= 5 ? 1 : 0.5)) { b.phase = 2; showBanner(LV.boss.hot, 1.6); AU.sfx.warn(); for (let i = 0; i < 3; i++) setTimeout(() => boss && explode(boss.x + R(0, 60), boss.y + R(0, 40), 10), i * 150); }
+  if (b.phase === 1 && b.hp < b.max * (ng() >= 5 ? 1 : 0.5)) { b.phase = 2; Music.heat(true); showBanner(LV.boss.hot, 1.6); AU.sfx.warn(); for (let i = 0; i < 3; i++) setTimeout(() => boss && explode(boss.x + R(0, 60), boss.y + R(0, 40), 10), i * 150); }
   if (b.hp <= 0) { b.hp = 0; b.state = 'dying'; b.st = 0; ebul.length = 0; for (const e of ents) if (['drone', 'bomber', 'wave'].includes(e.type)) e.alive = false; Music.play(null); }
 }
 function updateBoss(dt) {
@@ -3594,7 +3760,7 @@ function updateCam(dt) {
   const tx = clamp(P.x + 6 - W / 2 + look, 0, LW * T - W);
   const ty = clamp(P.y + 10 - H * 0.63 + (inp.down && P.onGround && !P.rolled ? 40 : 0) + (inp.up && !inp.free ? -30 : 0), 0, LH * T - H);
   cam.x += (tx - cam.x) * Math.min(1, 8 * dt);
-  cam.y += (ty - cam.y) * Math.min(1, 4 * dt);
+  cam.y += (ty + clamp(P.vy - 380, 0, 260) * 0.12 - cam.y) * Math.min(1, (4 + clamp(Math.abs(P.vy) - 300, 0, 340) / 25) * dt); // longue chute : la caméra ne se laisse pas distancer
 }
 
 // ---------------------------------------------------------------- mise à jour principale
@@ -3617,6 +3783,8 @@ function update(dt) {
     s.found = true; secretsFound++; score += 1000; AU.sfx.power(); const bit = 1 << SECRETS.indexOf(s), neu = !mode && !(save.arch[sector] & bit); if (neu) { save.arch[sector] |= bit; writeSave(); checkAch(); }
     showBanner('ZONE SECRÈTE !', neu ? 3 : 2, neu ? `Archive ${archN()} / ${ARCH_ALL} retrouvée : à lire dans la Collection` : `${secretsFound} / ${SECRETS.length}`);
   }
+  for (const q of DEEPS) if (!q.found && overlap({ x: q.x * T, y: (q.y + 6) * T, w: q.w * T, h: q.h * T }, P)) { q.found = true; score += 500; AU.sfx.check(); showBanner('GALERIES PROFONDES', 3.2, q.name); }
+  Music.deep(DEEPS.length > 0 && P.y > 46 * T);
   updateRoom(); if (wave && mode === 'surv') updateWave(dt);
   // déclenchement du boss
   if (!bossLocked && (ship() ? cam.x >= ARENA * T : P.x > (ARENA + 2) * T && P.y > 24 * T) && !P.dead) { // pas depuis le toit, accessible en double saut
@@ -3881,9 +4049,9 @@ function render() {
   gg.clearRect(0, 0, glow.width, glow.height); dyn.length = 0;
   drawBackground(cx, cy);
   if (save.con) { g.fillStyle = 'rgba(4,3,12,0.5)'; g.fillRect(0, 0, W, H); }
-  { g.drawImage(backCvs, cx, cy, W, H, 0, 0, W, H); drawFalls(cx, cy); }
-  g.drawImage(levelCvs, cx, cy, W, H, 0, 0, W, H);
-  drawFrontHD(cx, cy); drawHatches(cx, cy);
+  { drawBands(backB, cx, cy); drawFalls(cx, cy); }
+  drawBands(levelB, cx, cy);
+  drawFrontHD(cx, cy); drawHatches(cx, cy); drawLifts(cx, cy);
   for (const [lx, ly] of LAVAS) if ((lx & 1) === 0 && lx * T > cx - 30 && lx * T < cx + W + 30) glowAt(lx * T + 16, ly * T + 8, 46, 'rgba(255,100,30,1)', 0.4 + 0.15 * Math.sin(clock * 3 + lx));
   for (const [lx, ly] of GATES) { const x = lx * T - cx, y = ly * T - cy; if (x < -T || x > W || y < -T || y > H) continue; g.globalAlpha = 0.3 + 0.12 * Math.sin(clock * 6); g.fillStyle = '#4ff0ff'; g.fillRect(x + 3, y, 10, T); g.globalAlpha = 1; for (const o of [3, 7, 12]) { g.fillStyle = o === 7 ? '#fff' : '#4ff0ff'; for (let i = 0; i < T; i += 2) g.fillRect(Math.round(x + o + Math.sin(clock * 9 + (ly * T + i) * 0.5 + o)), y + i, 1, 2); } glowAt(lx * T + 8, ly * T + 8, 30, '#4ff0ff', 0.7); }
   for (const e of ents) { if (e.elite) { const x = e.x + e.w / 2, y = e.y + e.h / 2; glowAt(x, y, 34, 'rgba(255,79,216,1)', 0.55 + 0.2 * Math.sin(clock * 6)); g.fillStyle = '#ff4fd8'; for (const d of [-5, 0, 5]) g.fillRect(Math.round(x + d - cx) - 1, Math.round(e.y - cy) - (d ? 7 : 9), 2, 4); } drawEnt(e, cx, cy); }
@@ -4412,10 +4580,10 @@ checkUpdate();
 requestAnimationFrame(frame);
 
 // accès pour les tests automatisés
-window.__arcfall = { pick(l) { const i = menuDef().items.findIndex(t => t.label.startsWith(l)); if (i >= 0) menuSel = i; return i; }, get sel() { return selSector; }, get rects() { return menuDef().items.map(i => i.r); },
+window.__arcfall = { AU, Music, pick(l) { const i = menuDef().items.findIndex(t => t.label.startsWith(l)); if (i >= 0) menuSel = i; return i; }, get sel() { return selSector; }, get rects() { return menuDef().items.map(i => i.r); },
   get state() { return state; }, get P() { return P; }, get cam() { return cam; }, get ents() { return ents; }, get boss() { return boss; }, get score() { return score; },
   start(n = 0, talk = false) { noTalk = !talk; startGame(n); }, get story() { return story && { id: story.id, i: story.i, n: story.pages.length, text: story.pages[story.i] }; }, get cyc() { return cyc; }, get toasts() { return toasts; }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { noTalk = true; startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, res: P && P.res }; },
-  get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get hatches() { return HATCHES; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
+  get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get hatches() { return HATCHES; }, get deeps() { return DEEPS; }, get lifts() { return LIFTS; }, get LH() { return LH; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
   get menu() { const m = menuDef(); return m && { y: m.y, gap: m.gap || 14, sel: menuSel, items: m.items.map(i => i.label) }; },
   get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? (touch.on ? tip.t : tip.k) : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },
   tile: (x, y) => tget(x, y),
