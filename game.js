@@ -1441,6 +1441,12 @@ const EN = {
   '{dash} face au rideau : le dash traverse le champ de force': '{dash} facing the curtain: the dash goes through the force field', 'Stick vers le rideau + DASH : traverser le champ de force': 'Stick towards the curtain + DASH: go through the force field', '{jump}, puis encore {jump} en l\'air : atteindre la corniche': '{jump}, then {jump} again in mid-air: reach the ledge', 'SAUT, puis encore SAUT en l\'air : atteindre la corniche': 'JUMP, then JUMP again in mid-air: reach the ledge',
   // options, commandes, touches
   'SECTEURS': 'SECTORS', 'Échap': 'Esc', 'CHOISIR UN SECTEUR': 'CHOOSE A SECTOR', 'Votre partie enregistrée sera remplacée à la première balise atteinte': 'Your saved game will be replaced at the first beacon you reach', 'Flèches : choisir · Entrée / Espace : valider': 'Arrows: choose · Enter / Space: confirm',
+  'LISIBILITÉ': 'READABILITY', 'TEXTES EN JEU': 'IN-GAME TEXT', 'GRANDS': 'LARGE', 'CONTRASTE RENFORCÉ': 'HIGH CONTRAST', 'TIRS ENNEMIS CERNÉS': 'OUTLINED ENEMY SHOTS',
+  'Musique et effets': 'Music and effects', 'Lumière, secousses, flashs, mini-carte': 'Lights, shake, flashes, minimap', 'Textes, contraste, tirs ennemis': 'Text, contrast, enemy shots', 'Visée, tir automatique, conseils': 'Aiming, auto fire, tips', 'Boutons, mode gaucher, touches': 'Buttons, left-handed mode, keys', 'Clavier et manette': 'Keyboard and gamepad', 'Vers un autre appareil': 'To another device',
+  'Volume de la musique': 'Music volume', 'Volume des tirs, des explosions et des menus': 'Volume of shots, explosions and menus', 'Éco : plus fluide sur un appareil lent': 'Eco: smoother on a slow device', 'Secousses lors des chocs et des explosions': 'Shaking on impacts and explosions', 'Éclairs plein écran et clignotement rouge': 'Full-screen flashes and red blinking', 'Le téléphone vibre quand vous êtes touché': 'The phone vibrates when you are hit', 'Zones déjà explorées, en haut à droite': 'Areas already explored, top right',
+  'Vie, score, messages et dialogues': 'Health, score, messages and dialogue', 'Décor assombri, textes et jauges cernés de noir': 'Darker background, black outline on text and gauges', 'Un anneau blanc et noir, visible sans les couleurs': 'A black and white ring, visible without colour',
+  'Vos tirs s\'orientent vers l\'ennemi le plus proche': 'Your shots turn towards the nearest enemy', 'Tire tout seul dès qu\'une cible est à portée': 'Fires by itself when a target is in range', 'Après plusieurs échecs, vous subissez moins de dégâts': 'After several failures, you take less damage', 'Explications affichées au bon moment': 'Explanations shown at the right time',
+  'Taille, visibilité et position': 'Size, visibility and position', 'Stick à droite, boutons à gauche': 'Stick on the right, buttons on the left', 'Choisir les touches de chaque action': 'Choose the keys for each action', 'Rappel de toutes les actions': 'Reminder of every action',
   'SON': 'SOUND', 'IMAGE ET CONFORT': 'DISPLAY AND COMFORT', 'AIDES': 'ASSISTANCE', 'VOIR LES COMMANDES': 'VIEW THE CONTROLS', 'TREMBLEMENTS D\'ÉCRAN': 'SCREEN SHAKE', 'FLASHS': 'FLASHES', 'VIBRATIONS': 'VIBRATION', 'RÉDUITS': 'REDUCED', 'MODE GAUCHER': 'LEFT-HANDED MODE',
   'Glissez à droite de l\'écran : avancer': 'Slide on the right of the screen: move', 'Stick (moitié droite)': 'Stick (right half)', 'Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié droite.': 'Drag each button. The stick appears under your finger, on the right half.',
   'MUSIQUE': 'MUSIC', 'EFFETS': 'EFFECTS', 'LUMIÈRE ET REFLETS': 'LIGHTS AND REFLECTIONS', 'HAUTE': 'HIGH', 'ÉCO': 'ECO', 'VISÉE ASSISTÉE': 'AIM ASSIST', 'NON': 'OFF', 'OUI': 'ON', 'LÉGÈRE': 'LIGHT', 'FORTE': 'STRONG', 'TIR AUTOMATIQUE': 'AUTO FIRE', 'OUI (DÉGÂTS −35 %)': 'ON (DAMAGE −35%)', 'AIDE SI ÉCHECS RÉPÉTÉS': 'HELP AFTER REPEATED DEFEATS', 'MINI-CARTE': 'MINI-MAP', 'CONSEILS': 'TIPS', 'BOUTONS TACTILES…': 'TOUCH BUTTONS…', 'LANGUE / LANGUAGE': 'LANGUAGE / LANGUE', 'FRANÇAIS': 'FRANÇAIS', 'ENGLISH': 'ENGLISH', 'TOUCHES ET MANETTE…': 'KEYS AND GAMEPAD…', 'TOUCHES': 'KEYS', 'PLACEZ LES BOUTONS': 'PLACE THE BUTTONS', 'Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié gauche.': 'Drag each button. The stick appears under your finger, on the left half.',
@@ -1527,14 +1533,15 @@ function keysDef() {
 }
 function drawKeys() { txt(grab ? (touch.on ? 'Un appui sur l\'écran : annuler' : 'Échap ou un clic : annuler') : bindDev === 'kb' ? 'Si la touche servait déjà, elle change d\'action. Dans les menus : flèches, Entrée, Échap.' : 'Si le bouton servait déjà, il change d\'action. Dans les menus : croix, A, B.', W / 2, 213, 5, grab ? '#ffd36b' : '#9fb0d0', 'center'); }
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0; // l'appareil demande moins d'animations : secousses et flashs réduits au départ
+const SHARP = matchMedia('(prefers-contrast: more)').matches ? 1 : 0; // l'appareil demande plus de contraste
 const save = { lang: '', kb: null, pad: null, unlocked: 0, diff: 1, mus: 7, sfx: 8, q: 0, assist: 1, map: 1, tuto: 1, tut: 0, bs: 1, ba: 1, btn: {}, run: null,
-  bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0, lh: 0, vib: 1, shk: CALM, fla: CALM, rush: [], surv: [], day: {},
+  bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0, lh: 0, vib: 1, shk: CALM, fla: CALM, big: 0, con: SHARP, rim: 1, rush: [], surv: [], day: {},
   cyc: 0, ngMax: 0, ngEnd: 0, ngu: [], seen: 0, talk: 0, arch: [], ach: {}, kills: 0 }; // partie +, récits vus, archives, succès
 const ARCH_N = [6, 4, 4, 4, 4, 2]; // zones secrètes par secteur // atelier, médailles, armure, visée assistée, tir automatique
 try { const d = JSON.parse(localStorage.getItem('arcfall.save') || 'null'); if (d) Object.assign(save, { lang: 'fr' }, d); } catch (e) { /* sauvegarde illisible : on repart de zéro */ }
 if (Array.isArray(save.med)) save.med.forEach((v, i) => { if (v) save.unlocked = Math.max(save.unlocked | 0, i + 1); }); // un secteur ajouté s'ouvre à qui avait fini le précédent
 save.unlocked = clamp(save.unlocked | 0, 0, LEVELS.length - 1); save.diff = clamp(save.diff | 0, 0, DIFFS.length - 1);
-for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1], ['lh', 1], ['vib', 1], ['shk', 2], ['fla', 2], ['ngMax', 5], ['ngEnd', 5], ['cyc', 5], ['seen', 15], ['talk', 65535], ['kills', 1e9]]) save[k] = clamp(save[k] | 0, 0, n);
+for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1], ['lh', 1], ['vib', 1], ['shk', 2], ['fla', 2], ['big', 1], ['con', 1], ['rim', 1], ['ngMax', 5], ['ngEnd', 5], ['cyc', 5], ['seen', 15], ['talk', 65535], ['kills', 1e9]]) save[k] = clamp(save[k] | 0, 0, n);
 if (!save.btn || typeof save.btn !== 'object') save.btn = {};
 for (const k of ['rush', 'surv']) save[k] = DIFFS.map((d, i) => Array.isArray(save[k]) && save[k][i] > 0 ? +save[k][i] : 0); // records des défis, par difficulté
 if (save.rushN !== LEVELS.length) { save.rush = [0, 0, 0]; save.rushN = LEVELS.length; } // un boss de plus : nouveaux records
@@ -1659,11 +1666,11 @@ function openHelp(from) { if (from === 'octl') helpVia = 'octl'; else { helpVia 
 function openOpts(from) { helpFrom = from; state = 'opt'; }
 function openShop(from) { helpFrom = from; state = 'shop'; }
 function closeHelp() { // retour à l'écran d'où l'on vient, sur la ligne qui a ouvert celui-ci
-  const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll', move: 'opt', osnd: 'opt', oimg: 'opt', oaid: 'opt', octl: 'opt', keys: 'octl', btns: 'octl' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
+  const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll', move: 'opt', osnd: 'opt', oimg: 'opt', ovis: 'opt', oaid: 'opt', octl: 'opt', keys: 'octl', btns: 'octl' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
   const m = menuDef(), k = { help: helpVia ? 'VOIR LES COMMANDES' : 'COMMANDES', osnd: 'SON', oimg: 'IMAGE', oaid: 'AIDES', octl: 'COMMANDES', btns: 'BOUTONS', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', map: hasRun() ? 'CHOISIR' : 'JOUER', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFÉRER MA PARTIE', keys: 'TOUCHES' }[from];
   menuSel = m ? Math.max(0, m.items.findIndex(i => i.label.startsWith(k))) : 0;
 }
-const OPTS = { osnd: 'SON', oimg: 'IMAGE ET CONFORT', oaid: 'AIDES', octl: 'COMMANDES' };
+const OPTS = { osnd: 'SON', oimg: 'IMAGE ET CONFORT', ovis: 'LISIBILITÉ', oaid: 'AIDES', octl: 'COMMANDES' };
 const isSub = () => state in OPTS || ['map', 'modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move', 'keys'].includes(state);
 const upCost = u => u.cost[up(u.k)], canBuy = () => UPS.some(u => upCost(u) <= save.bank);
 function buyUp(u) {
@@ -2002,22 +2009,24 @@ function updateStory() {
   if (stateT * 48 < tr(story.pages[story.i][1]).length) { stateT = 99; return; } // premier appui : tout le texte ; second : page suivante
   AU.sfx.tink(); if (++story.i >= story.pages.length) endStory(); else stateT = 0;
 }
-function para(s, x, y, size, w, lh, col, n = Infinity) { // texte sur plusieurs lignes, éventuellement en cours de frappe
+function wrap(s, size, w) { // lignes du texte à cette taille
   out.font = `bold ${Math.round(size * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const L = []; let l = ''; s = tr(s);
-  for (const m of s.split(' ')) { const q = l ? `${l} ${m}` : m; if (l && out.measureText(q).width > w * S) { L.push(l); l = m; } else l = q; } L.push(l);
-  for (const q of L) { if (n <= 0) break; rawTxt(q.slice(0, n), x, y, size, col); n -= q.length + 1; y += lh; } return y;
+  for (const m of s.split(' ')) { const q = l ? `${l} ${m}` : m; if (l && out.measureText(q).width > w * S) { L.push(l); l = m; } else l = q; } L.push(l); return L;
+}
+function para(s, x, y, size, w, lh, col, n = Infinity) { // texte sur plusieurs lignes, éventuellement en cours de frappe
+  for (const q of wrap(s, size, w)) { if (n <= 0) break; rawTxt(q.slice(0, n), x, y, size, col); n -= q.length + 1; y += lh; } return y;
 }
 const VOICE = { 'ÉCHO': '#4ff0ff', 'LE NEXUS': '#ff4fd8' };
 function talkBox(y, h) {
-  const [who, src] = story.pages[story.i], text = tr(src), done = stateT * 48 >= text.length; out.fillStyle = 'rgba(8,5,20,0.88)'; out.fillRect(OX + 24 * S, OY + y * S, (W - 48) * S, h * S);
+  const [who, src] = story.pages[story.i], text = tr(src), done = stateT * 48 >= text.length, y0 = who ? 25 : 16, big = save.big && y0 + (wrap(text, 10, W - 78).length - 1) * 14 + 8 <= h; out.fillStyle = 'rgba(8,5,20,0.88)'; out.fillRect(OX + 24 * S, OY + y * S, (W - 48) * S, h * S);
   out.fillStyle = VOICE[who] || '#ffb43d'; out.fillRect(OX + 24 * S, OY + y * S, 2 * S, h * S); if (who) txt(who, 36, y + 11, 7, VOICE[who] || '#ffb43d');
-  para(text, 36, y + (who ? 25 : 16), 8, W - 78, 12, '#ffffff', Math.floor(stateT * 48)); if (done && clock % 1 < 0.65) txt('▼', W - 36, y + h - 8, 6, '#ffd36b', 'center');
+  para(text, 36, y + y0, big ? 10 : 8, W - 78, big ? 14 : 12, '#ffffff', Math.floor(stateT * 48)); if (done && clock % 1 < 0.65) txt('▼', W - 36, y + h - 8, 6, '#ffd36b', 'center');
   txt(touch.on ? 'Touchez : suite' : 'Espace : suite · Échap : passer', W - 26, y + h + 7, 5, '#9fb0d0', 'right');
 }
 function renderStory() { // le décor d'un secteur défile derrière le récit
   applyTheme(LEVELS[story.pages[story.i][2]].theme); out.setTransform(1, 0, 0, 1, 0, 0); out.fillStyle = '#05030c'; out.fillRect(0, 0, cvs.width, cvs.height);
   out.save(); out.beginPath(); out.rect(OX, OY, W * S, H * S); out.clip(); out.setTransform(S, 0, 0, S, OX, OY); out.imageSmoothingEnabled = false; drawBackground(clock * 20, 200, out, v => Math.round(v * S) / S); out.restore();
-  out.drawImage(vignette, 0, 0); out.fillStyle = 'rgba(5,3,12,0.25)'; out.fillRect(OX, OY, W * S, H * S); talkBox(134, 68); txt('PASSER ▶▶', W - 12, 14, 6, '#d9e3f0', 'right');
+  out.drawImage(vignette, 0, 0); out.fillStyle = 'rgba(5,3,12,0.25)'; out.fillRect(OX, OY, W * S, H * S); save.big ? talkBox(118, 88) : talkBox(134, 68); txt('PASSER ▶▶', W - 12, 14, 6, '#d9e3f0', 'right');
 }
 // --- collection : succès, archives, récits, classements mondiaux
 function openColl() { helpFrom = 'title'; state = 'coll'; }
@@ -2111,6 +2120,7 @@ function drawTile(it, sel) { // entrée de menu avec sa propre place (écran tit
   if (it.pips) { txt(it.label, x + 7, y + 8, 6.5, col, 'left', glow); for (let i = 0; i < it.pips[1]; i++) box(x + 7 + i * 11, y + 15, 9, 3.5, i < it.pips[0] ? '#4ff0ff' : '#3a4258'); }
   else if (it.side) txt(it.label, x + 7, y + h / 2, 6.5, col, 'left', glow);
   else if (it.sub) { txt(it.label, cx, y + 7.5, 5.5, '#9fb0d0', 'center'); txt(it.sub, cx, y + 16, 7, col, 'center', glow); }
+  else if (it.d) { txt(it.label, cx, y + h / 2 - 5.5, 7, col, 'center', glow); txt(it.d, cx, y + h / 2 + 7, 5.5, '#9fb0d0', 'center'); }
   else txt(it.label, cx, y + h / 2, 7, col, 'center', glow);
   if (it.side) txt(it.side, x + w - 7, y + h / 2, 7, col, 'right');
 }
@@ -2149,7 +2159,7 @@ function menuDef() {
       { label: 'AUTRES DÉFIS', act: () => { goTitle(); helpFrom = 'title'; state = 'modes'; } },
       { label: 'MENU PRINCIPAL', act: goTitle },
     ] };
-    case 'opt': case 'osnd': case 'oimg': case 'oaid': case 'octl': return optDef();
+    case 'opt': case 'osnd': case 'oimg': case 'ovis': case 'oaid': case 'octl': return optDef();
     case 'shop': return shopDef();
     case 'medals': return { y: 200, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'btns': return { y: 62, gap: 17, items: [{ label: 'TERMINÉ', act: closeHelp }, { label: 'POSITIONS PAR DÉFAUT', act: () => { save.btn = {}; writeSave(); } },
@@ -2210,7 +2220,8 @@ function drawMenu() {
       out.fillStyle = 'rgba(79,240,255,0.14)'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - h / 2) * S, 210 * S, h * S);
       out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - h / 2) * S, 2 * S, h * S);
     }
-    txt(it.label, W / 2, y, 7, it.gold ? '#ffd36b' : sel ? '#ffffff' : '#9fb0d0', 'center', sel ? '#4ff0ff' : null);
+    if (it.d) txt(it.d, W / 2, y + 6.5, 5.5, sel ? '#d9e3f0' : '#9fb0d0', 'center');
+    txt(it.label, W / 2, it.d ? y - 4.5 : y, 7, it.gold ? '#ffd36b' : sel ? '#ffffff' : '#9fb0d0', 'center', sel ? '#4ff0ff' : null);
     if (it.adj) { txt('◀', W / 2 - 96, y, 7, sel ? '#ffd36b' : '#5a6a8a', 'center'); txt('▶', W / 2 + 96, y, 7, sel ? '#ffd36b' : '#5a6a8a', 'center'); }
   });
 }
@@ -3859,6 +3870,7 @@ function render() {
   const cx = Math.round(cam.x + sx), cy = Math.round(cam.y + sy);
   gg.clearRect(0, 0, glow.width, glow.height); dyn.length = 0;
   drawBackground(cx, cy);
+  if (save.con) { g.fillStyle = 'rgba(4,3,12,0.5)'; g.fillRect(0, 0, W, H); }
   { g.drawImage(backCvs, cx, cy, W, H, 0, 0, W, H); drawFalls(cx, cy); }
   g.drawImage(levelCvs, cx, cy, W, H, 0, 0, W, H);
   drawFrontHD(cx, cy);
@@ -3889,7 +3901,7 @@ function render() {
     const col = b.col || '#ff3d6a';
     g.fillStyle = col; g.beginPath(); g.arc(x, y, b.r + 1, 0, 7); g.fill();
     g.fillStyle = '#ffe0ea'; g.beginPath(); g.arc(x, y, b.r - 1, 0, 7); g.fill();
-    glowAt(b.x, b.y, 18, col, 0.9);
+    glowAt(b.x, b.y, 18, col, save.rim ? 0.45 : 0.9);
   }
   for (const p of parts) {
     const a = p.life / p.max, x = p.x - cx, y = p.y - cy;
@@ -3913,62 +3925,82 @@ function render() {
   out.imageSmoothingEnabled = true;
   out.drawImage(glow, OX, OY, W * S, glow.height * 2 * S);
   out.globalCompositeOperation = 'source-over';
+  if (save.rim) rimShots(cx, cy);
   if (flash > 0 && save.fla < 2) { out.fillStyle = `rgba(255,255,255,${Math.min(0.8, flash) * SOFT[save.fla]})`; out.fillRect(OX, OY, W * S, H * S); }
   if (P.hp < 30 && !P.dead) { out.fillStyle = `rgba(255,0,60,${0.08 + 0.06 * Math.sin(time * 8) * SOFT[save.fla]})`; out.fillRect(OX, OY, W * S, H * S); }
   out.drawImage(vignette, 0, 0);
   renderHUD(cx, cy);
 }
 
+function rimShots(cx, cy) { // anneau net autour des tirs ennemis : les vôtres n'en ont pas
+  out.save(); out.beginPath(); out.rect(OX, OY, W * S, H * S); out.clip();
+  for (const b of ebul) {
+    const x = OX + (b.x - cx) * S, y = OY + (b.y - cy) * S; if (x < OX - 20 * S || x > OX + (W + 20) * S) continue;
+    for (const [d, l, c] of [[2, 2.6, '#000000'], [2, 1.2, '#ffffff']]) { out.strokeStyle = c; out.lineWidth = l * S; out.beginPath(); out.arc(x, y, (b.r + d) * S, 0, 7); out.stroke(); }
+  }
+  out.restore();
+}
 // ---------------------------------------------------------------- HUD (haute résolution)
 const txt = (s, ...a) => rawTxt(tr(s), ...a);
 function rawTxt(s, x, y, size, col = '#fff', align = 'left', glowCol = null) {
   out.font = `bold ${Math.round(size * S)}px "Trebuchet MS", "Segoe UI", sans-serif`;
   out.textAlign = align; out.textBaseline = 'middle';
   if (glowCol) { out.shadowColor = glowCol; out.shadowBlur = 8 * S; }
-  out.fillStyle = 'rgba(0,0,0,0.6)'; out.fillText(s, OX + x * S + S * 0.6, OY + y * S + S * 0.6);
+  if (save.con) { if (col === '#9fb0d0') col = '#ffffff'; out.strokeStyle = '#000000'; out.lineWidth = 2.4 * S; out.lineJoin = 'round'; out.strokeText(s, OX + x * S, OY + y * S); }
+  else { out.fillStyle = 'rgba(0,0,0,0.6)'; out.fillText(s, OX + x * S + S * 0.6, OY + y * S + S * 0.6); }
   out.fillStyle = col; out.fillText(s, OX + x * S, OY + y * S);
   out.shadowBlur = 0;
 }
 function bar(x, y, w, h, v, col, back = 'rgba(0,0,0,0.5)') {
+  if (save.con) { out.fillStyle = '#000000'; out.fillRect(OX + (x - 1) * S, OY + (y - 1) * S, (w + 2) * S, (h + 2) * S); }
   out.fillStyle = back; out.fillRect(OX + x * S, OY + y * S, w * S, h * S);
   out.fillStyle = col; out.fillRect(OX + x * S, OY + y * S, w * S * clamp(v, 0, 1), h * S);
-  out.strokeStyle = 'rgba(255,255,255,0.35)'; out.lineWidth = Math.max(1, S * 0.4); out.strokeRect(OX + x * S, OY + y * S, w * S, h * S);
+  out.strokeStyle = save.con ? '#ffffff' : 'rgba(255,255,255,0.35)'; out.lineWidth = Math.max(1, S * 0.4); out.strokeRect(OX + x * S, OY + y * S, w * S, h * S);
 }
 function fmtTime(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
+const fit = (s, z, w) => { out.font = `bold ${Math.round(z * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; return Math.min(z, z * w * S / Math.max(1, out.measureText(tr(s)).width)); }; // taille réduite si le texte dépasse la largeur w
+const BIG = 1.28; // agrandissement des textes en jeu, au choix du joueur
+function grow(ax, ay, f) { // dessine f agrandi autour du point (ax, ay) de l'écran
+  if (!save.big) { f(); return; }
+  const o = [S, OX, OY]; OX += ax * S * (1 - BIG); OY += ay * S * (1 - BIG); S *= BIG; f(); [S, OX, OY] = o;
+}
 function renderHUD(cx, cy) {
-  for (const p of pops) txt(p.txt, p.x - cx, p.y - cy, 6, p.col, 'center');
+  for (const p of pops) txt(p.txt, p.x - cx, p.y - cy, save.big ? 8 : 6, p.col, 'center');
   if (state === 'over') return renderOver();
   if (state === 'win') return renderWin();
   if (state === 'mend') return renderModeEnd();
   const p = P;
-  // PV
+  if (state === 'play') drawReticle(cx, cy);
+  grow(0, 0, () => { // vie, dash, gyro
   txt('PV', 8, 10, 6, '#9fb0d0');
   const hw = 70 + 6 * up('hp'); bar(20, 7, hw, 6, p.hp / p.maxhp, p.hp < 30 ? '#ff3d6a' : '#4ff0ff');
   txt(`× ${Math.max(0, p.lives)}`, 26 + hw, 10, 7, '#ff8a3d');
-  if (state === 'play') drawReticle(cx, cy);
   if (up('dash')) { txt('DASH', 72, 19, 5, '#9fb0d0'); bar(89, 17, 16, 3, 1 - p.dashCd / 0.6, '#4ff0ff'); }
-  // gyro
   txt(ship() ? 'VRILLE' : 'GYRO', 8, 19, 5, '#9fb0d0'); bar(26, 17, 40, 3, p.rollE / 100, p.rolled ? '#ff8a3d' : '#8a97b8');
-  // score
-  txt(String(score).padStart(7, '0'), W / 2, 10, 9, '#fff', 'center', '#ff8a3d');
-  txt(mode === 'surv' ? `VAGUE ${wave.n}` : mode === 'rush' ? `BOSS ${Math.min(rushN + 1, LEVELS.length)}/${LEVELS.length}` : `◆ ${Math.min(shards, shardsTotal)}/${shardsTotal}`, W - 8, 9, 7, '#7ff6ff', 'right');
-  txt(`${mode ? 'DÉFI' : `S${sector + 1}${cyc ? ` · +${cyc}` : ''}`} · ${fmtTime(mode ? runTime + time : time)}`, W - 8, 19, 6, '#9fb0d0', 'right');
-  // arme
+  });
+  grow(W / 2, 0, () => txt(String(score).padStart(7, '0'), W / 2, 10, 9, '#fff', 'center', '#ff8a3d'));
+  let rx = W - 8; if (touch.on) { const b = TBTN.find(b => b.id === 'pause'), q = btnPos(b), k = btnR(b), l = (q.x - k - OX) / S; if (l < W && q.x > OX + W * S * 0.7 && q.y - k < OY + 28 * S) rx = l - 5; } // le bouton pause peut mordre sur l'image
+  grow(rx, 0, () => { txt(mode === 'surv' ? `VAGUE ${wave.n}` : mode === 'rush' ? `BOSS ${Math.min(rushN + 1, LEVELS.length)}/${LEVELS.length}` : `◆ ${Math.min(shards, shardsTotal)}/${shardsTotal}`, rx, 9, 7, '#7ff6ff', 'right');
+  txt(`${mode ? 'DÉFI' : `S${sector + 1}${cyc ? ` · +${cyc}` : ''}`} · ${fmtTime(mode ? runTime + time : time)}`, rx, 19, 6, '#9fb0d0', 'right'); });
   const w = WEAPONS[p.weapon];
+  grow(0, H, () => {
   txt(w.name, 8, H - 12, 7, w.col, 'left', w.col);
   for (let i = 0; i < 3; i++) { out.fillStyle = i < p.wl[p.weapon] ? w.col : 'rgba(255,255,255,0.2)'; out.fillRect(OX + (8 + i * 7) * S, OY + (H - 6) * S, 5 * S, 2 * S); }
-  txt(`NOVA ${'✦'.repeat(p.novas)}`, 70, H - 12, 6, '#fff');
+  txt(`NOVA ${'✦'.repeat(p.novas)}`, save.big ? 8 : 70, H - (save.big ? 22 : 12), 6, '#fff'); // en grand, au-dessus de l'arme : la barre du boss prend la place
+  });
+  grow(W / 2, H, () => {
   if (boss && boss.alive && boss.state !== 'intro') {
     txt(LV.boss.short, W / 2, H - 16, 6, LV.boss.eye[0], 'center');
     bar(W / 2 - 80, H - 11, 160, 5, boss.hp / boss.max, LV.boss.eye[boss.phase === 2 ? 1 : 0]);
   }
   const mb = ROOM && ROOM.st === 'fight' && ents.find(e => e.type === 'mini'); if (mb) { txt(MINIS[mb.kind].name, W / 2, H - 16, 6, MINIS[mb.kind].col, 'center'); bar(W / 2 - 60, H - 11, 120, 4, mb.hp / mb.max, MINIS[mb.kind].col); }
+  });
   if (banner && state === 'play') {
     const a = Math.min(1, banner.t * 2, (banner.max - banner.t) * 4);
     out.globalAlpha = a;
     out.fillStyle = 'rgba(10,5,20,0.6)'; out.fillRect(OX, OY + (H * 0.32) * S, W * S, (banner.sub ? 30 : 20) * S);
-    txt(banner.text, W / 2, H * 0.32 + 10, 11, '#ffffff', 'center', '#ff8a3d');
-    if (banner.sub) txt(banner.sub, W / 2, H * 0.32 + 23, 6, '#ffd36b', 'center');
+    txt(banner.text, W / 2, H * 0.32 + 10, fit(banner.text, save.big ? 13 : 11, W - 16), '#ffffff', 'center', '#ff8a3d');
+    if (banner.sub) txt(banner.sub, W / 2, H * 0.32 + 23, fit(banner.sub, save.big ? 8 : 6, W - 16), '#ffd36b', 'center');
     out.globalAlpha = 1;
   }
   if (state === 'pause') {
@@ -3978,7 +4010,7 @@ function renderHUD(cx, cy) {
     drawMenu();
     txt(touch.on ? 'Touchez une option' : '↑↓ choisir · Entrée valider · Échap reprendre', W / 2, H - 14, 5, '#9fb0d0', 'center');
   }
-  if (state === 'talk') talkBox(142, 56);
+  if (state === 'talk') save.big ? talkBox(128, 78) : talkBox(142, 56);
   if (isSub()) renderSub();
   if (state === 'play') { drawMap(); drawTuto(); }
   if (touch.on && state === 'play') drawTouch();
@@ -4164,8 +4196,8 @@ function updateTuto(dt) {
   if (cur) tip = cur; tipA = clamp(tipA + (cur ? 4 : -4) * dt, 0, 1); if (!tipA) tip = null;
 }
 function drawTuto() {
-  if (!tip || banner) return; const s = tr(touch.on ? tip.t : tip.k); out.font = `bold ${Math.round(7 * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const w = out.measureText(s).width / S + 22, y = 40;
-  out.globalAlpha = tipA; out.fillStyle = 'rgba(10,6,24,0.82)'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, w * S, 16 * S); out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, 2 * S, 16 * S); rawTxt(s, W / 2 + 1, y, 7, '#ffffff', 'center'); out.globalAlpha = 1;
+  if (!tip || banner) return; const s = tr(touch.on ? tip.t : tip.k), z = fit(s, save.big ? 9 : 7, W - 34); out.font = `bold ${Math.round(z * S)}px "Trebuchet MS", "Segoe UI", sans-serif`; const w = out.measureText(s).width / S + 22, y = save.big ? 44 : 40;
+  out.globalAlpha = tipA; out.fillStyle = 'rgba(10,6,24,0.82)'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, w * S, 16 * S); out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - w / 2) * S, OY + (y - 8) * S, 2 * S, 16 * S); rawTxt(s, W / 2 + 1, y, z, '#ffffff', 'center'); out.globalAlpha = 1;
 }
 // mini-carte : ne montre que les zones déjà explorées
 const mapCvs = mkc(1, 1); let mapSeen = null, mapC = null, mapLast = -1;
@@ -4178,7 +4210,7 @@ function updateMap() {
   }
 }
 function drawMap() {
-  if (!save.map || bossLocked) return; const w = 72, h = 32, x0 = W - w - 8, y0 = 27, sx = clamp(P.x / T - w / 2, 0, LW - w), sy = clamp(P.y / T - h / 2, 0, LH - h), at = (X, Y) => [OX + (x0 + X - sx) * S, OY + (y0 + Y - sy) * S];
+  if (!save.map || bossLocked) return; const w = 72, h = 32, x0 = W - w - 8, y0 = save.big ? 33 : 27, sx = clamp(P.x / T - w / 2, 0, LW - w), sy = clamp(P.y / T - h / 2, 0, LH - h), at = (X, Y) => [OX + (x0 + X - sx) * S, OY + (y0 + Y - sy) * S];
   out.fillStyle = 'rgba(8,5,20,0.5)'; out.fillRect(OX + x0 * S, OY + y0 * S, w * S, h * S); out.imageSmoothingEnabled = false; out.globalAlpha = 0.85; out.drawImage(mapCvs, sx, sy, w, h, OX + x0 * S, OY + y0 * S, w * S, h * S);
   const dot = (X, Y, r, c) => { if (X < sx || X > sx + w || Y < sy || Y > sy + h) return; const [a, b] = at(X, Y); out.fillStyle = c; out.fillRect(a - r * S / 2, b - r * S / 2, r * S, r * S); };
   for (const e of ents) if (e.type === 'check') dot(e.x / T, e.y / T + 1, 2, e.on ? '#4ff0ff' : '#7a6aa8'); else if (e.type === 'pod' && mapSeen[Math.floor(e.y / T) * LW + Math.floor(e.x / T)]) dot(e.x / T + 0.5, e.y / T, 1.6, '#ffd36b');
@@ -4189,22 +4221,26 @@ const SOFT = [1, 0.35, 0]; // part gardée des secousses et des flashs : normaux
 const QN = ['AUTO', 'HAUTE', 'ÉCO'], BS = [0.8, 1, 1.2, 1.4], BA = [0.15, 0.35, 0.65], BI = [0.45, 0.8, 1], onoff = v => v ? 'OUI' : 'NON', gauge = v => '■'.repeat(v) + '□'.repeat(10 - v);
 function setOpt(k, v) { save[k] = v; writeSave(); applyOpts(); }
 function applyOpts() { AU.setVol(save.mus / 10, save.sfx / 10); lowQ = save.q === 2; slowT = 0; }
-const optItem = (label, k, n) => { const f = d => setOpt(k, (save[k] + d + n) % n); return { label, act: () => f(1), adj: f }; };
+const optItem = (label, k, n, d) => { const f = d => setOpt(k, (save[k] + d + n) % n); return { label, d, act: () => f(1), adj: f }; };
 const handAdj = () => { for (const k in save.btn) if (k !== 'pause') save.btn[k][0] = 1 - save.btn[k][0]; setOpt('lh', save.lh ? 0 : 1); }; // les boutons déjà déplacés changent aussi de côté
-const handItem = () => ({ label: `MODE GAUCHER : ${onoff(save.lh)}`, act: handAdj, adj: handAdj });
-function optDef() { // quatre rubriques, avec des lignes assez hautes pour le doigt
-  const it = optItem, go = k => () => { state = k; }, vol = (label, k) => { const f = d => setOpt(k, clamp(save[k] + d, 0, 10)); return { label: `${label} ${gauge(save[k])}`, act: () => setOpt(k, (save[k] + 1) % 11), adj: f }; };
+const handItem = d => ({ label: `MODE GAUCHER : ${onoff(save.lh)}`, d, act: handAdj, adj: handAdj });
+function optDef() { // cinq rubriques, puis des lignes assez hautes pour le doigt, chacune avec son explication
+  const it = optItem, go = k => () => { state = k; }, vol = (label, k, d) => { const f = d => setOpt(k, clamp(save[k] + d, 0, 10)); return { label: `${label} ${gauge(save[k])}`, d, act: () => setOpt(k, (save[k] + 1) % 11), adj: f }; };
   const lang = () => { save.lang = LANG === 'fr' ? 'en' : 'fr'; writeSave(); setLang(); }, soft = k => ['NORMAUX', 'RÉDUITS', 'NON'][save[k]];
   const items = {
-    opt: () => [{ label: 'SON', act: go('osnd') }, { label: 'IMAGE ET CONFORT', act: go('oimg') }, { label: 'AIDES', act: go('oaid') }, { label: 'COMMANDES', act: go('octl') },
-      { label: `LANGUE / LANGUAGE : ${LANG === 'fr' ? 'FRANÇAIS' : 'ENGLISH'}`, act: lang, adj: lang }, ...(helpFrom === 'title' ? [{ label: 'TRANSFÉRER MA PARTIE', act: go('move') }] : [])],
-    osnd: () => [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx')],
-    oimg: () => [it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`TREMBLEMENTS D'ÉCRAN : ${soft('shk')}`, 'shk', 3), it(`FLASHS : ${soft('fla')}`, 'fla', 3), ...(touch.on ? [it(`VIBRATIONS : ${onoff(save.vib)}`, 'vib', 2)] : []), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2)],
-    oaid: () => [it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3), it(`TIR AUTOMATIQUE : ${save.auto ? 'OUI (DÉGÂTS −35 %)' : 'NON'}`, 'auto', 2), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), { label: `CONSEILS : ${onoff(save.tuto)}`, act: tutoAdj, adj: tutoAdj }],
-    octl: () => [...(touch.on ? [{ label: 'BOUTONS TACTILES…', act: go('btns') }, handItem()] : []), { label: 'TOUCHES ET MANETTE…', act: go('keys') }, { label: 'VOIR LES COMMANDES', act: () => openHelp('octl') }],
+    opt: () => [{ label: 'SON', d: 'Musique et effets', act: go('osnd') }, { label: 'IMAGE ET CONFORT', d: 'Lumière, secousses, flashs, mini-carte', act: go('oimg') },
+      { label: 'LISIBILITÉ', d: 'Textes, contraste, tirs ennemis', act: go('ovis') }, { label: 'AIDES', d: 'Visée, tir automatique, conseils', act: go('oaid') }, { label: 'COMMANDES', d: touch.on ? 'Boutons, mode gaucher, touches' : 'Clavier et manette', act: go('octl') },
+      { label: `LANGUE / LANGUAGE : ${LANG === 'fr' ? 'FRANÇAIS' : 'ENGLISH'}`, act: lang, adj: lang }, ...(helpFrom === 'title' ? [{ label: 'TRANSFÉRER MA PARTIE', d: 'Vers un autre appareil', act: go('move') }] : [])],
+    osnd: () => [vol('MUSIQUE', 'mus', 'Volume de la musique'), vol('EFFETS', 'sfx', 'Volume des tirs, des explosions et des menus')],
+    oimg: () => [it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3, 'Éco : plus fluide sur un appareil lent'), it(`TREMBLEMENTS D'ÉCRAN : ${soft('shk')}`, 'shk', 3, 'Secousses lors des chocs et des explosions'), it(`FLASHS : ${soft('fla')}`, 'fla', 3, 'Éclairs plein écran et clignotement rouge'),
+      ...(touch.on ? [it(`VIBRATIONS : ${onoff(save.vib)}`, 'vib', 2, 'Le téléphone vibre quand vous êtes touché')] : []), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2, 'Zones déjà explorées, en haut à droite')],
+    ovis: () => [it(`TEXTES EN JEU : ${save.big ? 'GRANDS' : 'NORMAUX'}`, 'big', 2, 'Vie, score, messages et dialogues'), it(`CONTRASTE RENFORCÉ : ${onoff(save.con)}`, 'con', 2, 'Décor assombri, textes et jauges cernés de noir'), it(`TIRS ENNEMIS CERNÉS : ${onoff(save.rim)}`, 'rim', 2, 'Un anneau blanc et noir, visible sans les couleurs')],
+    oaid: () => [it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3, 'Vos tirs s\'orientent vers l\'ennemi le plus proche'), it(`TIR AUTOMATIQUE : ${save.auto ? 'OUI (DÉGÂTS −35 %)' : 'NON'}`, 'auto', 2, 'Tire tout seul dès qu\'une cible est à portée'), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2, 'Après plusieurs échecs, vous subissez moins de dégâts'), { label: `CONSEILS : ${onoff(save.tuto)}`, d: 'Explications affichées au bon moment', act: tutoAdj, adj: tutoAdj }],
+    octl: () => [...(touch.on ? [{ label: 'BOUTONS TACTILES…', d: 'Taille, visibilité et position', act: go('btns') }, handItem('Stick à droite, boutons à gauche')] : []), { label: 'TOUCHES ET MANETTE…', d: 'Choisir les touches de chaque action', act: go('keys') }, { label: 'VOIR LES COMMANDES', d: 'Rappel de toutes les actions', act: () => openHelp('octl') }],
   }[state]();
   if (!touch.on) items.push({ label: 'RETOUR', act: closeHelp }); // au doigt, le bouton en haut à gauche suffit
-  return { y: 64, gap: 24, items };
+  if (state === 'opt') items.forEach((m, i) => { m.r = [28 + (i % 2) * 174, 54 + (i >> 1) * 38, 170, 34]; });
+  return { y: 66, gap: 27, items };
 }
 function tutoAdj() { save.tut = 0; setOpt('tuto', save.tuto ? 0 : 1); }
 // boutons tactiles : position personnalisable
@@ -4369,6 +4405,7 @@ window.__arcfall = { pick(l) { const i = menuDef().items.findIndex(t => t.label.
   warp(tx, ty) { P.x = tx * T; P.y = ty * T - P.h; snapCam(); },
   god() { P.maxhp = P.hp = 99999; P.inv = 1e9; },
   tr, get miss() { return [...trMiss]; }, get lang() { return LANG; }, get grab() { return grab && grab.a; }, get kb() { return KB; }, get pad() { return PAD; }, get EN() { return EN; },
+  shot(x, y, vx = 0, vy = 0, o = {}) { ebul.push({ x: P.x + x, y: P.y + y, vx, vy, r: 3, dmg: 1, life: 6, ...o }); }, say(id, i = 0) { openStory(id, goTitle); story.i = i; stateT = 99; }, get stories() { return Object.keys(STORY).map(k => [k, STORY[k].length]); },
   keys, get lowQ() { return lowQ; }, get touch() { return { btn: { ...touch.btn }, stick: touch.stick && { ...touch.stick } }; }, get upright() { return upright(); }, get fails() { return fails; }, set hp(v) { P.hp = v; P.inv = 0; }, hurt(d) { P.inv = 0; hurtPlayer(d, P.x); },
   perf(n = 60) { const t = performance.now(); for (let i = 0; i < n; i++) render(); out.getImageData(0, 0, 1, 1); return (performance.now() - t) / n; },
 };
