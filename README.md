@@ -70,10 +70,12 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 - **Collection** : succès, archives, récits à revoir et, dans l'application, classements mondiaux.
 - **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Options*,
   *Menu principal*, *Quitter le jeu*.
-- **Options**, en quatre rubriques :
+- **Options**, en cinq rubriques, avec une explication sous chaque réglage :
   - *Son* : volume de la musique et des effets ;
   - *Image et confort* : qualité de la lumière, tremblements d'écran et flashs (normaux, réduits ou coupés),
     vibrations, mini-carte. Si l'appareil demande moins d'animations, secousses et flashs sont réduits au départ ;
+  - *Lisibilité* : textes en jeu agrandis, contraste renforcé (décor assombri, textes et jauges cernés de noir),
+    anneau blanc et noir autour des tirs ennemis pour les repérer sans les couleurs ;
   - *Aides* : visée assistée (non, légère, forte), tir automatique, aide après plusieurs échecs, conseils ;
   - *Commandes* : taille, visibilité et position des boutons tactiles, **mode gaucher** (stick à droite,
     boutons à gauche), touches et manette.
@@ -330,3 +332,4 @@ partie du jeu.
   mode gaucher, tremblements, flashs et vibrations réglables.
 - **Écran titre, carte des secteurs et atelier en tuiles** : accueil simplifié, secteurs en images avec médailles
   et archives, atelier sur deux colonnes, navigation aux flèches dans les quatre directions.
+- **Lisibilité** : explication sous chaque option, textes en jeu agrandis, contraste renforcé, tirs ennemis cernés.
