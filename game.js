@@ -1827,16 +1827,16 @@ const survMax = () => Math.min(save.unlocked, LEVELS.findIndex(l => l.ship) - 1)
 function survAdj(d) { survSel = clamp(survSel + d, 0, survMax()); }
 function modesDef() {
   const id = todayId(), D = save.day, done = D.d === id && D.t, k = save.diff, nd = DIFFS[k].name.toLowerCase(), t = makeDay(id);
-  return { y: 72, items: [
+  return { y: 78, gap: 27, items: [
     { label: `DÉFI DU JOUR — ${dayTxt(id)}`, gold: !done, act: () => startMode('daily'), d: `${t.rule.n} : ${t.rule.d.toLowerCase()}`, e: done ? `Réussi en ${fmtTime(D.t)} · défis réussis : ${D.n | 0}` : 'Même parcours pour tous · ◆ 30 à la première réussite' },
     { label: `SURVIE — ARÈNE ${survSel + 1} : ${LEVELS[survSel].name}`, act: () => startMode('surv'), adj: save.unlocked ? survAdj : null, d: 'Des vagues sans fin, un mini-boss toutes les cinq vagues', e: save.surv[k] ? `Record en ${nd} : ${save.surv[k]} vagues` : 'Une seule vie · ◆ 2 par vague repoussée' },
     { label: rushOpen() ? MODES.rush : `${MODES.rush} (VERROUILLÉ)`, act: () => { if (rushOpen()) startMode('rush'); else AU.sfx.hurt(); }, d: 'Tous les boss à la suite, contre la montre', e: !rushOpen() ? 'Atteignez le secteur 4 pour l\'ouvrir' : save.rush[k] ? `Record en ${nd} : ${fmtTime(save.rush[k])}` : '◆ 40 à chaque réussite' },
     { label: `DIFFICULTÉ : ${DIFFS[k].name}`, act: () => diffAdj(1), adj: diffAdj, d: 'Pour la survie et les boss ; un record par difficulté', e: 'Le défi du jour se joue toujours en normal' },
-    { label: 'RETOUR', act: closeHelp }] };
+    ...(touch.on ? [] : [{ label: 'RETOUR', act: closeHelp }])] };
 }
 function drawModes() {
-  const it = modesDef().items[clamp(menuSel, 0, 4)]; txt('Votre aventure enregistrée n\'est pas modifiée', W / 2, 50, 6, '#9fb0d0', 'center');
-  if (it.d) { txt(it.d, W / 2, 164, 7, '#d9e3f0', 'center'); txt(it.e, W / 2, 178, 6.5, '#ffd36b', 'center'); }
+  const it = modesDef().items[Math.max(0, menuSel)] || {}; txt('Votre aventure enregistrée n\'est pas modifiée', W / 2, 50, 6, '#9fb0d0', 'center');
+  if (it.e) txt(it.e, W / 2, touch.on ? 186 : 208, 7, '#ffd36b', 'center'); // l'explication est déjà dans la ligne
 }
 
 // ---------------------------------------------------------------- partie + : l'aventure recommence, plus dure à chaque tour
