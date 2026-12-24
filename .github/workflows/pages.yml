@@ -5,7 +5,7 @@ name: Web (GitHub Pages)
 on:
   push:
     branches: ['main']
-    paths: ['index.html', 'game.js', 'confidentialite.html', '.github/workflows/pages.yml']
+    paths: ['index.html', 'game.js', 'confidentialite.html', 'web/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
       - name: Collect the game files
         run: |
           mkdir -p site
-          cp index.html game.js confidentialite.html site/
+          cp -r index.html game.js confidentialite.html web site/
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -350,6 +350,8 @@ function btnAt(px, py) {
 // navigateur mobile : plein écran et paysage, comme dans l'application (les navigateurs l'exigent après un appui relâché)
 const PHONE = !NATIVE && matchMedia('(pointer: coarse)').matches;
 let wantFull = false, sideways = false; // « jouer quand même » en portrait
+// iPhone : Safari refuse le plein écran aux pages web, sauf ouvertes depuis l'écran d'accueil
+const noFull = () => { const el = document.documentElement; return PHONE && !(el.requestFullscreen || el.webkitRequestFullscreen) && !navigator.standalone && !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches; };
 const upright = () => PHONE && !sideways && viewH > viewW;
 function goFull() {
   const d = document, el = d.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
@@ -1601,7 +1603,9 @@ const EN = {
   'MISSION ÉCHOUÉE': 'MISSION FAILED', 'ARCFALL EST LIBÉRÉ !': 'ARCFALL IS FREE!', 'Temps': 'Time', 'Éclats': 'Shards', 'Secrets': 'Secrets', 'Bonus': 'Bonus', 'Score': 'Score', 'NOUVELLE': 'NEW', 'Merci d\'avoir joué !': 'Thank you for playing!',
   // conseils ; {action} est remplacé par la touche choisie
   '{left} {right} : avancer': '{left} {right}: move', 'Glissez à gauche de l\'écran : avancer': 'Slide on the left of the screen: move', '{jump} : sauter (maintenir = plus haut)': '{jump}: jump (hold = higher)', 'SAUT : sauter (maintenir = plus haut)': 'JUMP: jump (hold = higher)', '{fire} ou clic gauche : tirer. La souris vise partout': '{fire} or left click: fire. The mouse aims anywhere', 'TIR : tirer. Le stick donne la direction': 'FIRE: shoot. The stick sets the direction', 'Tirez sur les capsules flottantes : elles contiennent des bonus': 'Shoot the floating pods: they hold bonuses', 'Tirez sur les capsules flottantes : bonus !': 'Shoot the floating pods: bonus!', '{arc} ou clic droit (maintenir) : arc électrique': '{arc} or right click (hold): electric arc', 'ARC (maintenir) : rayon électrique': 'ARC (hold): electric beam', '{down} + {jump} : descendre à travers une plateforme': '{down} + {jump}: drop through a platform', 'Stick bas + SAUT : traverser une plateforme': 'Stick down + JUMP: drop through a platform', '{roll} : mode boule, pour passer dans les tunnels': '{roll}: ball mode, to fit through tunnels', 'GYRO : mode boule, pour passer dans les tunnels': 'GYRO: ball mode, to fit through tunnels', '{nova} : bombe Nova, elle nettoie tout l\'écran': '{nova}: Nova bomb, clears the whole screen', 'NOVA : elle nettoie tout l\'écran': 'NOVA: clears the whole screen',
-  'A : suite': 'A: next', '{fire} : tirer. Le stick droit vise et tire partout': '{fire}: shoot. The right stick aims and shoots anywhere', '{arc} (maintenir) : arc électrique': '{arc} (hold): electric arc',
+  'A : suite': 'A: next', 'JOUER EN PLEIN ÉCRAN': 'PLAY FULL SCREEN', 'PLEIN ÉCRAN': 'FULL SCREEN', 'Safari ne permet pas le plein écran aux pages web sur iPhone.': 'Safari doesn\'t allow web pages to go full screen on iPhone.',
+  'Touchez Partager (carré avec une flèche vers le haut) dans Safari, ou « … » s\'il est caché.': 'Tap Share (square with an arrow pointing up) in Safari, or "…" if it is hidden.', 'Choisissez « Sur l\'écran d\'accueil », puis Ajouter.': 'Choose "Add to Home Screen", then Add.', 'Ouvrez Arcfall avec sa nouvelle icône : le jeu occupe tout l\'écran.': 'Open Arcfall from its new icon: the game fills the whole screen.',
+  'La partie jouée dans Safari ne suit pas toute seule : copiez-la avec Options → Transférer ma partie, puis collez-la dans la nouvelle.': 'Your Safari progress doesn\'t come along by itself: copy it with Options → Transfer my save, then paste it into the new one.', '{fire} : tirer. Le stick droit vise et tire partout': '{fire}: shoot. The right stick aims and shoots anywhere', '{arc} (maintenir) : arc électrique': '{arc} (hold): electric arc',
   'Trappe : {down} + {jump} pour descendre': 'Trapdoor: {down} + {jump} to go down', 'Trappe : stick vers le bas + SAUT pour descendre': 'Trapdoor: stick down + JUMP to go down',
   '{dash} face au rideau : le dash traverse le champ de force': '{dash} facing the curtain: the dash goes through the force field', 'Stick vers le rideau + DASH : traverser le champ de force': 'Stick towards the curtain + DASH: go through the force field', '{jump}, puis encore {jump} en l\'air : atteindre la corniche': '{jump}, then {jump} again in mid-air: reach the ledge', 'SAUT, puis encore SAUT en l\'air : atteindre la corniche': 'JUMP, then JUMP again in mid-air: reach the ledge',
   // options, commandes, touches
@@ -1838,7 +1842,7 @@ function closeHelp() { // retour à l'écran d'où l'on vient, sur la ligne qui 
   menuSel = m ? Math.max(0, m.items.findIndex(i => i.label.startsWith(k))) : 0;
 }
 const OPTS = { osnd: 'SON', oimg: 'IMAGE ET CONFORT', ovis: 'LISIBILITÉ', oaid: 'AIDES', octl: 'COMMANDES' };
-const isSub = () => state in OPTS || ['map', 'modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move', 'keys'].includes(state);
+const isSub = () => state in OPTS || ['map', 'modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move', 'keys', 'home'].includes(state);
 const upCost = u => u.cost[up(u.k)], canBuy = () => UPS.some(u => upCost(u) <= save.bank);
 function buyUp(u) {
   const c = upCost(u); if (c === undefined || c > save.bank) { AU.sfx.hurt(); return; }
@@ -2223,6 +2227,12 @@ function play() { // un récit ouvre la première partie, et la première partie
   const id = save.cyc ? 'ng' : 'intro', bit = save.cyc ? 8 : 1, go = () => startGame(selSector);
   if (selSector || save.seen & bit) { go(); return; } save.seen |= bit; writeSave(); openStory(id, go);
 }
+const HOME = ['Touchez Partager (carré avec une flèche vers le haut) dans Safari, ou « … » s\'il est caché.', 'Choisissez « Sur l\'écran d\'accueil », puis Ajouter.', 'Ouvrez Arcfall avec sa nouvelle icône : le jeu occupe tout l\'écran.'];
+function drawHome() {
+  txt('Safari ne permet pas le plein écran aux pages web sur iPhone.', W / 2, 52, 7, '#9fb0d0', 'center'); let y = 78;
+  HOME.forEach((s, i) => { txt(`${i + 1}`, 48, y, 13, '#ffd36b', 'center'); y = Math.max(para(s, 66, y, 9, 290, 13, '#ffffff'), y + 13) + 11; });
+  para('La partie jouée dans Safari ne suit pas toute seule : copiez-la avec Options → Transférer ma partie, puis collez-la dans la nouvelle.', 48, y + 6, 7, 308, 11, '#ffd36b');
+}
 function titleDef() { // un grand bouton pour jouer, puis des tuiles
   const run = hasRun() && save.run, y = run ? 124 : 122, tile = (k, x) => ({ r: [x, y, 66, 46], icon: k });
   return { items: [
@@ -2234,7 +2244,8 @@ function titleDef() { // un grand bouton pour jouer, puis des tuiles
     { ...tile('book', 203), label: 'COLLECTION', act: openColl },
     { ...tile('set', 275), label: 'OPTIONS', act: () => openOpts('title') },
     ...(newVersion ? [{ label: `MISE À JOUR ${newVersion} DISPONIBLE`, gold: true, r: [59, 176, 210, 20], act: () => NATIVE.update() }] : []),
-    { label: 'QUITTER', r: newVersion ? [275, 176, 66, 20] : [160, 176, 80, 20], act: quitGame },
+    ...(noFull() ? [{ label: 'JOUER EN PLEIN ÉCRAN', gold: true, r: [59, 176, 210, 20], act: () => { helpFrom = 'title'; state = 'home'; } }] : []),
+    { label: 'QUITTER', r: newVersion || noFull() ? [275, 176, 66, 20] : [160, 176, 80, 20], act: quitGame },
   ] };
 }
 // --- carte des secteurs : une image, les médailles et les archives de chacun
@@ -2336,6 +2347,7 @@ function menuDef() {
     case 'coll': return collDef();
     case 'ach': return { y: 208, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'arch': return archDef();
+    case 'home': return { y: 208, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'help': return { y: 206, items: [{ label: 'RETOUR', act: closeHelp }] };
     case 'bye': return { y: 150, items: [{ label: 'RETOUR AU JEU', act: goTitle }] };
   }
@@ -4336,7 +4348,7 @@ function drawMedals() {
 function renderSub() { // commandes, options, placement des boutons
   out.fillStyle = 'rgba(5,3,12,0.8)'; out.fillRect(OX, OY, W * S, H * S);
   if (state === 'btns') return drawBtnEdit();
-  txt(OPTS[state] || { opt: 'OPTIONS', help: 'COMMANDES', map: 'SECTEURS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFERT', keys: 'TOUCHES' }[state], W / 2, state === 'shop' || state === 'keys' ? 24 : state === 'map' ? 20 : 30, 14, '#fff', 'center', '#4ff0ff');
+  txt(OPTS[state] || { opt: 'OPTIONS', help: 'COMMANDES', map: 'SECTEURS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFERT', home: 'PLEIN ÉCRAN', keys: 'TOUCHES' }[state], W / 2, state === 'shop' || state === 'keys' ? 24 : state === 'map' ? 20 : 30, 14, '#fff', 'center', '#4ff0ff');
   if (state === 'help') controlsHelp(62);
   if (state === 'shop') drawShop();
   if (state === 'map') drawMapFoot();
@@ -4344,6 +4356,7 @@ function renderSub() { // commandes, options, placement des boutons
   if (state === 'medals') drawMedals();
   if (state === 'ach') drawAch();
   if (state === 'move') drawMove();
+  if (state === 'home') drawHome();
   if (state === 'keys') drawKeys();
   if (state === 'arch') drawArch();
   drawBack(); drawMenu();
