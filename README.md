@@ -4,7 +4,7 @@ Un run-and-gun d'exploration original, dans l'esprit des grands jeux d'action Am
 années 90 (grands niveaux ouverts à fouiller, tir dans toutes les directions, arc électrique,
 mode boule, smart bomb), avec un confort de jeu actuel.
 
-Tout est généré par le code : aucun fichier image ni son. Le jeu tient dans `index.html` et
+Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` ne contient que l'icône de l'écran d'accueil). Le jeu tient dans `index.html` et
 `game.js`, sans dépendance ni étape de compilation.
 
 **Jouer tout de suite**
@@ -13,7 +13,8 @@ Tout est généré par le code : aucun fichier image ni son. Le jeu tient dans `
 - en français ou en anglais (selon la langue de l'appareil, réglable dans *Options → Langue / Language*) ;
 - sur Android : [télécharger arcfall.apk](https://github.com/Laurent-67370/arcfall/releases/download/arcfall-apk/arcfall.apk)
   (voir [Android](#android) pour l'installation) ;
-- sur iPhone et iPad : la version navigateur, dans Safari, appareil à l'horizontale ;
+- sur iPhone et iPad : la version navigateur, dans Safari, appareil à l'horizontale. Sur iPhone, Safari ne permet pas le
+  plein écran : *Partager → Sur l'écran d'accueil* crée une icône qui ouvre le jeu sans les barres de Safari ;
 - sur le Google Play Store : en test fermé, avant la sortie publique.
 
 ![Écran titre, les six secteurs (Terres de Braise, Cavernes de Givre, Forge Abyssale, Citadelle du Nexus, Cité engloutie, Orbite brisée) et le Léviathan](docs/apercu.jpg)
@@ -351,3 +352,4 @@ partie du jeu.
   deux nouveaux thèmes de boss, seconde voix, réverbération, batterie et basse enrichies.
 - **Manette sur téléphone et tablette** : les boutons tactiles s'effacent dès qu'on joue à la manette et reviennent au premier appui
   sur l'écran ; les conseils nomment alors les boutons de la manette.
+- **Plein écran sur iPhone** : icône et réglages pour l'écran d'accueil, avec les étapes expliquées depuis l'écran titre.
