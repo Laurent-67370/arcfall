@@ -333,3 +333,4 @@ partie du jeu.
 - **Écran titre, carte des secteurs et atelier en tuiles** : accueil simplifié, secteurs en images avec médailles
   et archives, atelier sur deux colonnes, navigation aux flèches dans les quatre directions.
 - **Lisibilité** : explication sous chaque option, textes en jeu agrandis, contraste renforcé, tirs ennemis cernés.
+- **Trappes signalées** : flèche sous les plaques qui mènent aux galeries secrètes, et conseil « bas + saut » en passant.

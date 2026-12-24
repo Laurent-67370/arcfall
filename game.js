@@ -390,7 +390,7 @@ function tset(x, y, v) { if (x >= 0 && y >= 0 && x < LW && y < LH) map[y * LW + 
 function rect(x, y, w, h, v) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) tset(i, j, v); }
 function bgrect(x, y, w, h) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < LW && j < LH) bgmap[j * LW + i] = 1; }
 
-const SPAWNS = [], SECRETS = [], CHECKS = [], ROUTE = [], LAVAS = [], GATES = [];
+const SPAWNS = [], SECRETS = [], CHECKS = [], ROUTE = [], LAVAS = [], GATES = [], HATCHES = []; // HATCHES : trappes des galeries { x, y, q : zone secrète dessous }
 let ROOM = null; // salle du mini-boss : { x0, x1, gy, kind, st: 'wait' | 'fight' | 'done' }
 let ARENA = 230; // bord gauche intérieur de l'arène du boss (en tuiles)
 const E = (type, tx, ty, extra) => SPAWNS.push(Object.assign({ type, tx, ty }, extra));
@@ -407,7 +407,7 @@ function arena(x0) {
 }
 function buildLevel() {
   LW = 640; map = new Uint8Array(LW * LH); bgmap = new Uint8Array(LW * LH); breakHP = new Map();
-  for (const a of [SPAWNS, SECRETS, CHECKS, ROUTE, LAVAS, GATES, POOLS]) a.length = 0; flood = null; swamHint = false; ROOM = null;
+  for (const a of [SPAWNS, SECRETS, CHECKS, ROUTE, LAVAS, GATES, POOLS, HATCHES]) a.length = 0; flood = null; swamHint = false; ROOM = null;
   LV.build();
   // on recadre la carte à la largeur réelle du secteur
   const w = ARENA + 30, m2 = new Uint8Array(w * LH), b2 = new Uint8Array(w * LH);
@@ -569,6 +569,7 @@ function kit(x0 = 0) {
       rect(cx + 4, gy + 4, 4, 1, ONEWAY); rect(cx + n - 8, gy + 4, 4, 1, ONEWAY);
       gy += 7; put(list); shardRow(cx + 10, gy - 2, n - 20); E('pod', cx + (n >> 1), gy - 3, { content }); gy -= 7;
       SECRETS.push({ x: cx + 8, y: gy + 2, w: n - 16, h: 5, found: false });
+      for (const x of [cx + 3, cx + n - 6]) HATCHES.push({ x, y: gy, q: SECRETS[SECRETS.length - 1] });
       wp(cx + n - 2, gy); cx += n; return K;
     },
     loft(n, content) { // corniche à 7 tuiles : il faut le double saut
@@ -1438,6 +1439,7 @@ const EN = {
   'MISSION ÉCHOUÉE': 'MISSION FAILED', 'ARCFALL EST LIBÉRÉ !': 'ARCFALL IS FREE!', 'Temps': 'Time', 'Éclats': 'Shards', 'Secrets': 'Secrets', 'Bonus': 'Bonus', 'Score': 'Score', 'NOUVELLE': 'NEW', 'Merci d\'avoir joué !': 'Thank you for playing!',
   // conseils ; {action} est remplacé par la touche choisie
   '{left} {right} : avancer': '{left} {right}: move', 'Glissez à gauche de l\'écran : avancer': 'Slide on the left of the screen: move', '{jump} : sauter (maintenir = plus haut)': '{jump}: jump (hold = higher)', 'SAUT : sauter (maintenir = plus haut)': 'JUMP: jump (hold = higher)', '{fire} ou clic gauche : tirer. La souris vise partout': '{fire} or left click: fire. The mouse aims anywhere', 'TIR : tirer. Le stick donne la direction': 'FIRE: shoot. The stick sets the direction', 'Tirez sur les capsules flottantes : elles contiennent des bonus': 'Shoot the floating pods: they hold bonuses', 'Tirez sur les capsules flottantes : bonus !': 'Shoot the floating pods: bonus!', '{arc} ou clic droit (maintenir) : arc électrique': '{arc} or right click (hold): electric arc', 'ARC (maintenir) : rayon électrique': 'ARC (hold): electric beam', '{down} + {jump} : descendre à travers une plateforme': '{down} + {jump}: drop through a platform', 'Stick bas + SAUT : traverser une plateforme': 'Stick down + JUMP: drop through a platform', '{roll} : mode boule, pour passer dans les tunnels': '{roll}: ball mode, to fit through tunnels', 'GYRO : mode boule, pour passer dans les tunnels': 'GYRO: ball mode, to fit through tunnels', '{nova} : bombe Nova, elle nettoie tout l\'écran': '{nova}: Nova bomb, clears the whole screen', 'NOVA : elle nettoie tout l\'écran': 'NOVA: clears the whole screen',
+  'Trappe : {down} + {jump} pour descendre': 'Trapdoor: {down} + {jump} to go down', 'Trappe : stick vers le bas + SAUT pour descendre': 'Trapdoor: stick down + JUMP to go down',
   '{dash} face au rideau : le dash traverse le champ de force': '{dash} facing the curtain: the dash goes through the force field', 'Stick vers le rideau + DASH : traverser le champ de force': 'Stick towards the curtain + DASH: go through the force field', '{jump}, puis encore {jump} en l\'air : atteindre la corniche': '{jump}, then {jump} again in mid-air: reach the ledge', 'SAUT, puis encore SAUT en l\'air : atteindre la corniche': 'JUMP, then JUMP again in mid-air: reach the ledge',
   // options, commandes, touches
   'SECTEURS': 'SECTORS', 'Échap': 'Esc', 'CHOISIR UN SECTEUR': 'CHOOSE A SECTOR', 'Votre partie enregistrée sera remplacée à la première balise atteinte': 'Your saved game will be replaced at the first beacon you reach', 'Flèches : choisir · Entrée / Espace : valider': 'Arrows: choose · Enter / Space: confirm',
@@ -3863,6 +3865,14 @@ function drawShard(x, y, t) {
   g.fillStyle = '#ffffff'; g.fillRect(x - 0.5, y - 2, 1, 2);
 }
 function drawBoss(cx, cy) { if (boss && boss.alive) { if (LV.boss.kind) BOSSK[LV.boss.kind].draw(boss, cx, cy); else drawGiant(cx, cy); } }
+function drawHatches(cx, cy) { // flèche sous la plaque des trappes (le héros ne la cache pas), discrète une fois la galerie visitée
+  for (const h of HATCHES) {
+    const x = Math.round((h.x + 1.5) * T - cx), y = h.y * T - cy; if (x < -20 || x > W + 20 || y < -4 || y > H + 20) continue;
+    const seen = h.q.found, b = seen ? 0 : Math.round(Math.sin(clock * 5) * 1.5); g.globalAlpha = seen ? 0.35 : 1;
+    for (const [d, c] of [[1, '#120b1c'], [0, '#ffd36b']]) { g.fillStyle = c; for (const v of [y + 12 + b, y + 19 + b]) for (let i = -5; i <= 5; i++) g.fillRect(x + i - d, v + 5 - Math.abs(i) - d, 1 + 2 * d, 2 + 2 * d); } // contour sombre, puis couleur
+    g.globalAlpha = 1; if (!seen) glowAt((h.x + 1.5) * T, h.y * T + 18, 24, 'rgba(255,211,107,1)', 0.45);
+  }
+}
 function render() {
   if (state === 'story') { renderStory(); return; }
   if (state === 'title' || state === 'bye' || (isSub() && helpFrom === 'title')) { renderTitle(); return; }
@@ -3873,7 +3883,7 @@ function render() {
   if (save.con) { g.fillStyle = 'rgba(4,3,12,0.5)'; g.fillRect(0, 0, W, H); }
   { g.drawImage(backCvs, cx, cy, W, H, 0, 0, W, H); drawFalls(cx, cy); }
   g.drawImage(levelCvs, cx, cy, W, H, 0, 0, W, H);
-  drawFrontHD(cx, cy);
+  drawFrontHD(cx, cy); drawHatches(cx, cy);
   for (const [lx, ly] of LAVAS) if ((lx & 1) === 0 && lx * T > cx - 30 && lx * T < cx + W + 30) glowAt(lx * T + 16, ly * T + 8, 46, 'rgba(255,100,30,1)', 0.4 + 0.15 * Math.sin(clock * 3 + lx));
   for (const [lx, ly] of GATES) { const x = lx * T - cx, y = ly * T - cy; if (x < -T || x > W || y < -T || y > H) continue; g.globalAlpha = 0.3 + 0.12 * Math.sin(clock * 6); g.fillStyle = '#4ff0ff'; g.fillRect(x + 3, y, 10, T); g.globalAlpha = 1; for (const o of [3, 7, 12]) { g.fillStyle = o === 7 ? '#fff' : '#4ff0ff'; for (let i = 0; i < T; i += 2) g.fillRect(Math.round(x + o + Math.sin(clock * 9 + (ly * T + i) * 0.5 + o)), y + i, 1, 2); } glowAt(lx * T + 8, ly * T + 8, 30, '#4ff0ff', 0.7); }
   for (const e of ents) { if (e.elite) { const x = e.x + e.w / 2, y = e.y + e.h / 2; glowAt(x, y, 34, 'rgba(255,79,216,1)', 0.55 + 0.2 * Math.sin(clock * 6)); g.fillStyle = '#ff4fd8'; for (const d of [-5, 0, 5]) g.fillRect(Math.round(x + d - cx) - 1, Math.round(e.y - cy) - (d ? 7 : 9), 2, 4); } drawEnt(e, cx, cy); }
@@ -4185,6 +4195,13 @@ function gateTip() {
   }
   return null;
 }
+const HATCH_TIP = { k: 'Trappe : {down} + {jump} pour descendre', t: 'Trappe : stick vers le bas + SAUT pour descendre' };
+let hatchT = 0, hatchAt = null; // le conseil reste un instant après le passage
+function hatchTip(dt) {
+  const x = (P.x + 6) / T, y = (P.y + P.h) / T, h = HATCHES.find(h => x > h.x - 2 && x < h.x + 5 && Math.abs(y - h.y) < 0.6);
+  hatchT = h ? 1.6 : hatchT - dt; if (h) hatchAt = h;
+  return hatchT > 0 && HATCHES.includes(hatchAt) && !hatchAt.q.found && y < hatchAt.y + 1 ? HATCH_TIP : null;
+}
 function updateTuto(dt) {
   let cur = null;
   if (save.tuto && !mode && sector === 0 && !bossLocked && !P.dead) TUTO.forEach((q, i) => {
@@ -4192,7 +4209,7 @@ function updateTuto(dt) {
     if (q.ok()) { if (x >= q.x0 - 1 || i > 1) { save.tut |= 1 << i; writeSave(); } return; }
     if (!cur && x >= q.x0 && x <= q.x1 && (!q.y || P.y > q.y * T) && (!q.when || q.when())) cur = q;
   });
-  if (!cur && save.tuto && !bossLocked && !P.dead) cur = gateTip();
+  if (!cur && save.tuto && !bossLocked && !P.dead) cur = hatchTip(dt) || gateTip();
   if (cur) tip = cur; tipA = clamp(tipA + (cur ? 4 : -4) * dt, 0, 1); if (!tipA) tip = null;
 }
 function drawTuto() {
@@ -4398,7 +4415,7 @@ requestAnimationFrame(frame);
 window.__arcfall = { pick(l) { const i = menuDef().items.findIndex(t => t.label.startsWith(l)); if (i >= 0) menuSel = i; return i; }, get sel() { return selSector; }, get rects() { return menuDef().items.map(i => i.r); },
   get state() { return state; }, get P() { return P; }, get cam() { return cam; }, get ents() { return ents; }, get boss() { return boss; }, get score() { return score; },
   start(n = 0, talk = false) { noTalk = !talk; startGame(n); }, get story() { return story && { id: story.id, i: story.i, n: story.pages.length, text: story.pages[story.i] }; }, get cyc() { return cyc; }, get toasts() { return toasts; }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { noTalk = true; startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, res: P && P.res }; },
-  get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
+  get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get hatches() { return HATCHES; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
   get menu() { const m = menuDef(); return m && { y: m.y, gap: m.gap || 14, sel: menuSel, items: m.items.map(i => i.label) }; },
   get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? (touch.on ? tip.t : tip.k) : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },
   tile: (x, y) => tget(x, y),
