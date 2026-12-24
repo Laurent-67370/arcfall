@@ -247,21 +247,20 @@ window.__nativeBack = () => {
   if (state === 'play') { state = 'pause'; AU.arc(false); }
   else if (state === 'pause') resume();
   else if (grab) grab = null;
-  else if (state === 'btns') state = 'opt';
   else if (story) endStory();
   else if (isSub()) closeHelp();
   else if (state === 'title') quitGame();
   else goTitle();
 };
-function vibrate(ms) { try { if (NATIVE) NATIVE.vibrate(ms); else if (touch.on && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* pas de vibreur */ } }
+function vibrate(ms) { if (!save.vib) return; try { if (NATIVE) NATIVE.vibrate(ms); else if (touch.on && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* pas de vibreur */ } }
 const touch = { on: !!NATIVE || matchMedia('(pointer: coarse)').matches, stick: null, btn: {}, tap: false, latch: {}, click: null };
 const TBTN = [
   { id: 'jump', label: 'SAUT', rx: 0.90, ry: 0.80, r: 0.075 },
   { id: 'fire', label: 'TIR', rx: 0.76, ry: 0.86, r: 0.065 },
   { id: 'arc', label: 'ARC', rx: 0.74, ry: 0.64, r: 0.055 },
   { id: 'roll', label: 'GYRO', rx: 0.90, ry: 0.56, r: 0.05 },
-  { id: 'nova', label: 'NOVA', rx: 0.62, ry: 0.86, r: 0.045 },
-  { id: 'swap', label: 'ARME', rx: 0.62, ry: 0.66, r: 0.04 },
+  { id: 'nova', label: 'NOVA', rx: 0.62, ry: 0.86, r: 0.048 },
+  { id: 'swap', label: 'ARME', rx: 0.62, ry: 0.66, r: 0.046 },
   { id: 'dash', label: 'DASH', rx: 0.77, ry: 0.43, r: 0.05 }, // seulement une fois acheté à l'atelier
   { id: 'pause', label: 'II', rx: 0.95, ry: 0.08, r: 0.035 },
 ];
@@ -300,7 +299,7 @@ function handleTouches(e) {
     if (touch.stick && t.identifier === touch.stick.id) { touch.stick.x = px; touch.stick.y = py; stillStick = true; continue; }
     const b = btnAt(px, py);
     if (b) { btn[b] = true; if (e.type === 'touchstart' && !touch.btn[b]) touch.latch[b] = true; }
-    else if (px < cvs.width * 0.5 && !touch.stick) { touch.stick = { id: t.identifier, ox: px, oy: py, x: px, y: py }; stillStick = true; }
+    else if ((save.lh ? px > cvs.width * 0.5 : px < cvs.width * 0.5) && !touch.stick) { touch.stick = { id: t.identifier, ox: px, oy: py, x: px, y: py }; stillStick = true; }
   }
   if (!stillStick) touch.stick = null;
   touch.btn = btn;
@@ -1441,6 +1440,8 @@ const EN = {
   '{left} {right} : avancer': '{left} {right}: move', 'Glissez à gauche de l\'écran : avancer': 'Slide on the left of the screen: move', '{jump} : sauter (maintenir = plus haut)': '{jump}: jump (hold = higher)', 'SAUT : sauter (maintenir = plus haut)': 'JUMP: jump (hold = higher)', '{fire} ou clic gauche : tirer. La souris vise partout': '{fire} or left click: fire. The mouse aims anywhere', 'TIR : tirer. Le stick donne la direction': 'FIRE: shoot. The stick sets the direction', 'Tirez sur les capsules flottantes : elles contiennent des bonus': 'Shoot the floating pods: they hold bonuses', 'Tirez sur les capsules flottantes : bonus !': 'Shoot the floating pods: bonus!', '{arc} ou clic droit (maintenir) : arc électrique': '{arc} or right click (hold): electric arc', 'ARC (maintenir) : rayon électrique': 'ARC (hold): electric beam', '{down} + {jump} : descendre à travers une plateforme': '{down} + {jump}: drop through a platform', 'Stick bas + SAUT : traverser une plateforme': 'Stick down + JUMP: drop through a platform', '{roll} : mode boule, pour passer dans les tunnels': '{roll}: ball mode, to fit through tunnels', 'GYRO : mode boule, pour passer dans les tunnels': 'GYRO: ball mode, to fit through tunnels', '{nova} : bombe Nova, elle nettoie tout l\'écran': '{nova}: Nova bomb, clears the whole screen', 'NOVA : elle nettoie tout l\'écran': 'NOVA: clears the whole screen',
   '{dash} face au rideau : le dash traverse le champ de force': '{dash} facing the curtain: the dash goes through the force field', 'Stick vers le rideau + DASH : traverser le champ de force': 'Stick towards the curtain + DASH: go through the force field', '{jump}, puis encore {jump} en l\'air : atteindre la corniche': '{jump}, then {jump} again in mid-air: reach the ledge', 'SAUT, puis encore SAUT en l\'air : atteindre la corniche': 'JUMP, then JUMP again in mid-air: reach the ledge',
   // options, commandes, touches
+  'SON': 'SOUND', 'IMAGE ET CONFORT': 'DISPLAY AND COMFORT', 'AIDES': 'ASSISTANCE', 'VOIR LES COMMANDES': 'VIEW THE CONTROLS', 'TREMBLEMENTS D\'ÉCRAN': 'SCREEN SHAKE', 'FLASHS': 'FLASHES', 'VIBRATIONS': 'VIBRATION', 'RÉDUITS': 'REDUCED', 'MODE GAUCHER': 'LEFT-HANDED MODE',
+  'Glissez à droite de l\'écran : avancer': 'Slide on the right of the screen: move', 'Stick (moitié droite)': 'Stick (right half)', 'Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié droite.': 'Drag each button. The stick appears under your finger, on the right half.',
   'MUSIQUE': 'MUSIC', 'EFFETS': 'EFFECTS', 'LUMIÈRE ET REFLETS': 'LIGHTS AND REFLECTIONS', 'HAUTE': 'HIGH', 'ÉCO': 'ECO', 'VISÉE ASSISTÉE': 'AIM ASSIST', 'NON': 'OFF', 'OUI': 'ON', 'LÉGÈRE': 'LIGHT', 'FORTE': 'STRONG', 'TIR AUTOMATIQUE': 'AUTO FIRE', 'OUI (DÉGÂTS −35 %)': 'ON (DAMAGE −35%)', 'AIDE SI ÉCHECS RÉPÉTÉS': 'HELP AFTER REPEATED DEFEATS', 'MINI-CARTE': 'MINI-MAP', 'CONSEILS': 'TIPS', 'BOUTONS TACTILES…': 'TOUCH BUTTONS…', 'LANGUE / LANGUAGE': 'LANGUAGE / LANGUE', 'FRANÇAIS': 'FRANÇAIS', 'ENGLISH': 'ENGLISH', 'TOUCHES ET MANETTE…': 'KEYS AND GAMEPAD…', 'TOUCHES': 'KEYS', 'PLACEZ LES BOUTONS': 'PLACE THE BUTTONS', 'Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié gauche.': 'Drag each button. The stick appears under your finger, on the left half.',
   'RÉGLER': 'SET UP', 'CLAVIER': 'KEYBOARD', 'MANETTE': 'GAMEPAD', 'GAUCHE': 'LEFT', 'DROITE': 'RIGHT', 'HAUT / VISER': 'UP / AIM', 'BAS / ACCROUPI': 'DOWN / CROUCH', 'SAUTER': 'JUMP', 'TIRER': 'FIRE', 'METTRE EN PAUSE': 'PAUSE', 'ARC ÉLECTRIQUE': 'ELECTRIC ARC', 'GYRO (BOULE)': 'GYRO (BALL)', 'CHANGER D\'ARME': 'SWITCH WEAPON', 'appuyez sur une touche…': 'press a key…', 'appuyez sur un bouton…': 'press a button…', 'TOUCHES PAR DÉFAUT': 'DEFAULT KEYS', 'Échap ou un clic : annuler': 'Esc or a click: cancel', 'Un appui sur l\'écran : annuler': 'Tap the screen: cancel', 'Si la touche servait déjà, elle change d\'action. Dans les menus : flèches, Entrée, Échap.': 'A key already in use moves to the new action. In menus: arrows, Enter, Esc.', 'Si le bouton servait déjà, il change d\'action. Dans les menus : croix, A, B.': 'A button already in use moves to the new action. In menus: D-pad, A, B.',
   'Stick (moitié gauche)': 'Stick (left half)', 'bouger · viser haut / bas · accroupi': 'move · aim up / down · crouch', 'sauter (stick bas + SAUT : traverser)': 'jump (stick down + JUMP: drop through)', 'TIR · ARC': 'FIRE · ARC', 'tirer · arc électrique (maintenir)': 'shoot · electric arc (hold)', 'boule, puis TIR pour poser des mines': 'ball, then FIRE to drop mines', 'DASH · double saut': 'DASH · double jump', 'bouton DASH · SAUT encore en l\'air': 'DASH button · JUMP again in mid-air', 'à débloquer dans l\'atelier': 'unlock it in the workshop', 'NOVA · ARME': 'NOVA · GUN', 'smart bomb · changer d\'arme': 'smart bomb · switch weapon', 'Manette Bluetooth': 'Bluetooth gamepad',
@@ -1523,14 +1524,15 @@ function keysDef() {
     { label: 'TOUCHES PAR DÉFAUT', act: () => { save[bindDev] = null; writeSave(); loadBinds(); } }, { label: 'RETOUR', act: closeHelp }] };
 }
 function drawKeys() { txt(grab ? (touch.on ? 'Un appui sur l\'écran : annuler' : 'Échap ou un clic : annuler') : bindDev === 'kb' ? 'Si la touche servait déjà, elle change d\'action. Dans les menus : flèches, Entrée, Échap.' : 'Si le bouton servait déjà, il change d\'action. Dans les menus : croix, A, B.', W / 2, 213, 5, grab ? '#ffd36b' : '#9fb0d0', 'center'); }
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0; // l'appareil demande moins d'animations : secousses et flashs réduits au départ
 const save = { lang: '', kb: null, pad: null, unlocked: 0, diff: 1, mus: 7, sfx: 8, q: 0, assist: 1, map: 1, tuto: 1, tut: 0, bs: 1, ba: 1, btn: {}, run: null,
-  bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0, rush: [], surv: [], day: {},
+  bank: -1, up: {}, med: [], skin: 0, aim: touch.on ? 1 : 0, auto: 0, lh: 0, vib: 1, shk: CALM, fla: CALM, rush: [], surv: [], day: {},
   cyc: 0, ngMax: 0, ngEnd: 0, ngu: [], seen: 0, talk: 0, arch: [], ach: {}, kills: 0 }; // partie +, récits vus, archives, succès
 const ARCH_N = [6, 4, 4, 4, 4, 2]; // zones secrètes par secteur // atelier, médailles, armure, visée assistée, tir automatique
 try { const d = JSON.parse(localStorage.getItem('arcfall.save') || 'null'); if (d) Object.assign(save, { lang: 'fr' }, d); } catch (e) { /* sauvegarde illisible : on repart de zéro */ }
 if (Array.isArray(save.med)) save.med.forEach((v, i) => { if (v) save.unlocked = Math.max(save.unlocked | 0, i + 1); }); // un secteur ajouté s'ouvre à qui avait fini le précédent
 save.unlocked = clamp(save.unlocked | 0, 0, LEVELS.length - 1); save.diff = clamp(save.diff | 0, 0, DIFFS.length - 1);
-for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1], ['ngMax', 5], ['ngEnd', 5], ['cyc', 5], ['seen', 15], ['talk', 65535], ['kills', 1e9]]) save[k] = clamp(save[k] | 0, 0, n);
+for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1], ['lh', 1], ['vib', 1], ['shk', 2], ['fla', 2], ['ngMax', 5], ['ngEnd', 5], ['cyc', 5], ['seen', 15], ['talk', 65535], ['kills', 1e9]]) save[k] = clamp(save[k] | 0, 0, n);
 if (!save.btn || typeof save.btn !== 'object') save.btn = {};
 for (const k of ['rush', 'surv']) save[k] = DIFFS.map((d, i) => Array.isArray(save[k]) && save[k][i] > 0 ? +save[k][i] : 0); // records des défis, par difficulté
 if (save.rushN !== LEVELS.length) { save.rush = [0, 0, 0]; save.rushN = LEVELS.length; } // un boss de plus : nouveaux records
@@ -1651,15 +1653,16 @@ function continueRun() {
 }
 function resume() { state = 'play'; }
 let helpVia = ''; // commandes ouvertes depuis les options
-function openHelp(from) { if (from === 'opt') helpVia = 'opt'; else { helpVia = ''; helpFrom = from; } state = 'help'; }
+function openHelp(from) { if (from === 'octl') helpVia = 'octl'; else { helpVia = ''; helpFrom = from; } state = 'help'; }
 function openOpts(from) { helpFrom = from; state = 'opt'; }
 function openShop(from) { helpFrom = from; state = 'shop'; }
 function closeHelp() { // retour à l'écran d'où l'on vient, sur la ligne qui a ouvert celui-ci
-  const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll', move: 'opt', keys: 'opt' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
-  const m = menuDef(), k = { help: 'COMMANDES', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFÉRER MA PARTIE', keys: 'TOUCHES' }[from];
+  const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll', move: 'opt', osnd: 'opt', oimg: 'opt', oaid: 'opt', octl: 'opt', keys: 'octl', btns: 'octl' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
+  const m = menuDef(), k = { help: helpVia ? 'VOIR LES COMMANDES' : 'COMMANDES', osnd: 'SON', oimg: 'IMAGE', oaid: 'AIDES', octl: 'COMMANDES', btns: 'BOUTONS', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFÉRER MA PARTIE', keys: 'TOUCHES' }[from];
   menuSel = m ? Math.max(0, m.items.findIndex(i => i.label.startsWith(k))) : 0;
 }
-const isSub = () => ['modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move', 'keys'].includes(state);
+const OPTS = { osnd: 'SON', oimg: 'IMAGE ET CONFORT', oaid: 'AIDES', octl: 'COMMANDES' };
+const isSub = () => state in OPTS || ['modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move', 'keys'].includes(state);
 const upCost = u => u.cost[up(u.k)], canBuy = () => UPS.some(u => upCost(u) <= save.bank);
 function buyUp(u) {
   const c = upCost(u); if (c === undefined || c > save.bank) { AU.sfx.hurt(); return; }
@@ -2080,11 +2083,11 @@ function menuDef() {
       { label: 'AUTRES DÉFIS', act: () => { goTitle(); helpFrom = 'title'; state = 'modes'; } },
       { label: 'MENU PRINCIPAL', act: goTitle },
     ] };
-    case 'opt': return optDef();
+    case 'opt': case 'osnd': case 'oimg': case 'oaid': case 'octl': return optDef();
     case 'shop': return shopDef();
     case 'medals': return { y: 200, items: [{ label: 'RETOUR', act: closeHelp }] };
-    case 'btns': return { y: 62, items: [{ label: 'TERMINÉ', act: () => { state = 'opt'; } }, { label: 'POSITIONS PAR DÉFAUT', act: () => { save.btn = {}; writeSave(); } },
-      optItem(`TAILLE : ${['PETITE', 'NORMALE', 'GRANDE', 'TRÈS GRANDE'][save.bs]}`, 'bs', 4), optItem(`VISIBILITÉ : ${['DISCRETS', 'NORMAUX', 'BIEN VISIBLES'][save.ba]}`, 'ba', 3)] };
+    case 'btns': return { y: 62, gap: 17, items: [{ label: 'TERMINÉ', act: closeHelp }, { label: 'POSITIONS PAR DÉFAUT', act: () => { save.btn = {}; writeSave(); } },
+      optItem(`TAILLE : ${['PETITE', 'NORMALE', 'GRANDE', 'TRÈS GRANDE'][save.bs]}`, 'bs', 4), optItem(`VISIBILITÉ : ${['DISCRETS', 'NORMAUX', 'BIEN VISIBLES'][save.ba]}`, 'ba', 3), handItem()] };
     case 'move': return moveDef();
     case 'keys': return keysDef();
     case 'coll': return collDef();
@@ -2097,7 +2100,7 @@ function menuDef() {
 }
 function menuHit(m, x, y) {
   if (Math.abs(x - W / 2) > 105) return -1;
-  const i = Math.floor((y - m.y + 7) / (m.gap || 14));
+  const g = m.gap || 14, i = Math.floor((y - m.y + Math.max(7, g / 2)) / g);
   return i >= 0 && i < m.items.length ? i : -1;
 }
 const DOT_Y = 77, dotX = i => W / 2 + (i - (LEVELS.length - 1) / 2) * 26;
@@ -2111,7 +2114,6 @@ function updateMenu() {
   if (grab) { updateGrab(); return; }
   const click = touch.click || mouse.click; touch.click = mouse.click = null;
   if (state === 'pause' && (pressed.esc || pressed.roll || (pressed.pause && !pressed.enter))) { resume(); return; }
-  if (state === 'btns' && pressed.esc) { state = 'opt'; return; }
   if (isSub() && (pressed.esc || pressed.roll)) { closeHelp(); return; }
   const m = menuDef(); if (!m) return;
   const n = m.items.length; menuSel = clamp(menuSel, 0, n - 1);
@@ -2121,6 +2123,7 @@ function updateMenu() {
   if ((pressed.left || pressed.right) && it.adj) { it.adj(pressed.right ? 1 : -1); AU.sfx.tink(); }
   if (mouse.moved && !touch.on) { mouse.moved = false; const i = menuHit(m, mouse.x, mouse.y); if (i >= 0) menuSel = i; }
   if (click) {
+    if (isSub() && click.x < 70 && click.y < 36) { AU.sfx.tink(); closeHelp(); return; } // bouton retour, au même endroit partout
     const d = dotHit(click.x, click.y);
     if (d >= 0) { if (d <= unl()) { sectorAdj(d - selSector); menuSel = hasRun() ? 1 : 0; AU.sfx.pickup(); } else AU.sfx.tink(); return; }
     const i = menuHit(m, click.x, click.y); if (i < 0) return;
@@ -2132,13 +2135,18 @@ function updateMenu() {
   }
   if (pressed.jump || pressed.enter || pressed.fire) { AU.sfx.pickup(); it.act(); }
 }
+function drawBack() {
+  out.fillStyle = '#1b1f38'; out.fillRect(OX + 8 * S, OY + 8 * S, 54 * S, 20 * S); out.strokeStyle = '#4ff0ff'; out.lineWidth = 1.6 * S; out.lineJoin = 'round';
+  out.beginPath(); out.moveTo(OX + 19 * S, OY + 13.5 * S); out.lineTo(OX + 14.5 * S, OY + 18 * S); out.lineTo(OX + 19 * S, OY + 22.5 * S); out.stroke(); txt('RETOUR', 24, 18, 6.5, '#ffffff');
+}
 function drawMenu() {
   const m = menuDef(); if (!m) return;
   m.items.forEach((it, i) => {
-    const y = m.y + i * (m.gap || 14), sel = i === menuSel;
+    const y = m.y + i * (m.gap || 14), sel = i === menuSel, h = m.gap > 16 ? m.gap - 3 : 12;
+    if (h > 12) { out.fillStyle = 'rgba(120,150,220,0.1)'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - h / 2) * S, 210 * S, h * S); } // lignes hautes : la zone à toucher se voit
     if (sel) {
-      out.fillStyle = 'rgba(79,240,255,0.14)'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - 6) * S, 210 * S, 12 * S);
-      out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - 6) * S, 2 * S, 12 * S);
+      out.fillStyle = 'rgba(79,240,255,0.14)'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - h / 2) * S, 210 * S, h * S);
+      out.fillStyle = '#4ff0ff'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - h / 2) * S, 2 * S, h * S);
     }
     txt(it.label, W / 2, y, 7, it.gold ? '#ffd36b' : sel ? '#ffffff' : '#9fb0d0', 'center', sel ? '#4ff0ff' : null);
     if (it.adj) { txt('◀', W / 2 - 96, y, 7, sel ? '#ffd36b' : '#5a6a8a', 'center'); txt('▶', W / 2 + 96, y, 7, sel ? '#ffd36b' : '#5a6a8a', 'center'); }
@@ -3785,7 +3793,7 @@ function drawBoss(cx, cy) { if (boss && boss.alive) { if (LV.boss.kind) BOSSK[LV
 function render() {
   if (state === 'story') { renderStory(); return; }
   if (state === 'title' || state === 'bye' || (isSub() && helpFrom === 'title')) { renderTitle(); return; }
-  const sx = shake > 0 ? R(-shake, shake) * 0.5 : 0, sy = shake > 0 ? R(-shake, shake) * 0.5 : 0;
+  const sh = shake * SOFT[save.shk], sx = sh > 0 ? R(-sh, sh) * 0.5 : 0, sy = sh > 0 ? R(-sh, sh) * 0.5 : 0;
   const cx = Math.round(cam.x + sx), cy = Math.round(cam.y + sy);
   gg.clearRect(0, 0, glow.width, glow.height); dyn.length = 0;
   drawBackground(cx, cy);
@@ -3843,8 +3851,8 @@ function render() {
   out.imageSmoothingEnabled = true;
   out.drawImage(glow, OX, OY, W * S, glow.height * 2 * S);
   out.globalCompositeOperation = 'source-over';
-  if (flash > 0) { out.fillStyle = `rgba(255,255,255,${Math.min(0.8, flash)})`; out.fillRect(OX, OY, W * S, H * S); }
-  if (P.hp < 30 && !P.dead) { out.fillStyle = `rgba(255,0,60,${0.08 + 0.06 * Math.sin(time * 8)})`; out.fillRect(OX, OY, W * S, H * S); }
+  if (flash > 0 && save.fla < 2) { out.fillStyle = `rgba(255,255,255,${Math.min(0.8, flash) * SOFT[save.fla]})`; out.fillRect(OX, OY, W * S, H * S); }
+  if (P.hp < 30 && !P.dead) { out.fillStyle = `rgba(255,0,60,${0.08 + 0.06 * Math.sin(time * 8) * SOFT[save.fla]})`; out.fillRect(OX, OY, W * S, H * S); }
   out.drawImage(vignette, 0, 0);
   renderHUD(cx, cy);
 }
@@ -4036,7 +4044,7 @@ function drawPortrait(X, Y, u) { // X, Y : coin haut gauche à l'écran ; u : ta
   out.restore();
 }
 function drawHeroPreview() { // aperçu de l'armure
-  const u = Math.max(1, Math.round(S * 0.62)); drawPortrait(Math.round(OX + 56 * S - PW * u / 2), Math.round(OY + 172 * S - PH * u), u);
+  const u = Math.max(1, Math.round(S * 0.62)); drawPortrait(Math.round(OX + 56 * S - PW * u / 2), Math.round(OY + 206 * S - PH * u), u);
 }
 function drawMedals() {
   const X = i => 190 + i * 52; MEDALS.forEach((m, i) => txt(m.n, X(i), 56, 5.5, '#9fb0d0', 'center'));
@@ -4046,7 +4054,7 @@ function drawMedals() {
 function renderSub() { // commandes, options, placement des boutons
   out.fillStyle = 'rgba(5,3,12,0.8)'; out.fillRect(OX, OY, W * S, H * S);
   if (state === 'btns') return drawBtnEdit();
-  txt({ opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFERT', keys: 'TOUCHES' }[state], W / 2, state === 'shop' || state === 'keys' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
+  txt(OPTS[state] || { opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFERT', keys: 'TOUCHES' }[state], W / 2, state === 'shop' || state === 'keys' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
   if (state === 'help') controlsHelp(62);
   if (state === 'shop') drawShop();
   if (state === 'modes') drawModes();
@@ -4055,11 +4063,11 @@ function renderSub() { // commandes, options, placement des boutons
   if (state === 'move') drawMove();
   if (state === 'keys') drawKeys();
   if (state === 'arch') drawArch();
-  drawMenu();
+  drawBack(); drawMenu();
 }
 // ---------------------------------------------------------------- tutoriel, mini-carte, options
 const TUTO = [ // de la tuile x0 à x1 du secteur 1 ; ok() valide l'étape
-  { x0: 0, x1: 9, k: '{left} {right} : avancer', t: 'Glissez à gauche de l\'écran : avancer', ok: () => P.x > 8 * T },
+  { x0: 0, x1: 9, k: '{left} {right} : avancer', get t() { return save.lh ? 'Glissez à droite de l\'écran : avancer' : 'Glissez à gauche de l\'écran : avancer'; }, ok: () => P.x > 8 * T },
   { x0: 8, x1: 20, k: '{jump} : sauter (maintenir = plus haut)', t: 'SAUT : sauter (maintenir = plus haut)', ok: () => P.x > 14 * T && P.y < 35 * T },
   { x0: 17, x1: 32, k: '{fire} ou clic gauche : tirer. La souris vise partout', t: 'TIR : tirer. Le stick donne la direction', ok: () => pbul.length > 0 },
   { x0: 31, x1: 45, k: 'Tirez sur les capsules flottantes : elles contiennent des bonus', t: 'Tirez sur les capsules flottantes : bonus !', ok: () => P.x > 43 * T },
@@ -4114,23 +4122,30 @@ function drawMap() {
   dot(ARENA + 12, 32, 4, '#ff3d6a'); if (ROOM && ROOM.st !== 'done') dot(ROOM.x0 + 11, ROOM.gy - 5, 3, '#ffb43d'); if (Math.floor(clock * 4) % 4) dot(P.x / T + 0.4, P.y / T + 0.6, 2.6, '#ffffff');
   out.globalAlpha = 1; out.strokeStyle = 'rgba(160,180,255,0.4)'; out.lineWidth = Math.max(1, S * 0.4); out.strokeRect(OX + x0 * S, OY + y0 * S, w * S, h * S);
 }
-const QN = ['AUTO', 'HAUTE', 'ÉCO'], BS = [0.8, 1, 1.2, 1.4], BA = [0.12, 0.25, 0.5], onoff = v => v ? 'OUI' : 'NON', gauge = v => '■'.repeat(v) + '□'.repeat(10 - v);
+const SOFT = [1, 0.35, 0]; // part gardée des secousses et des flashs : normaux, réduits, coupés
+const QN = ['AUTO', 'HAUTE', 'ÉCO'], BS = [0.8, 1, 1.2, 1.4], BA = [0.15, 0.35, 0.65], BI = [0.45, 0.8, 1], onoff = v => v ? 'OUI' : 'NON', gauge = v => '■'.repeat(v) + '□'.repeat(10 - v);
 function setOpt(k, v) { save[k] = v; writeSave(); applyOpts(); }
 function applyOpts() { AU.setVol(save.mus / 10, save.sfx / 10); lowQ = save.q === 2; slowT = 0; }
 const optItem = (label, k, n) => { const f = d => setOpt(k, (save[k] + d + n) % n); return { label, act: () => f(1), adj: f }; };
-function optDef() {
-  const it = optItem, vol = (label, k) => { const f = d => setOpt(k, clamp(save[k] + d, 0, 10)); return { label: `${label} ${gauge(save[k])}`, act: () => setOpt(k, (save[k] + 1) % 11), adj: f }; };
-  const items = [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx'), it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3), it(`TIR AUTOMATIQUE : ${save.auto ? 'OUI (DÉGÂTS −35 %)' : 'NON'}`, 'auto', 2), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2),
-    { label: `CONSEILS : ${onoff(save.tuto)}`, act: () => tutoAdj(), adj: () => tutoAdj() }];
-  if (touch.on) items.push({ label: 'BOUTONS TACTILES…', act: () => { state = 'btns'; } });
-  const lang = () => { save.lang = LANG === 'fr' ? 'en' : 'fr'; writeSave(); setLang(); };
-  items.push({ label: 'TOUCHES ET MANETTE…', act: () => { state = 'keys'; } }, { label: `LANGUE / LANGUAGE : ${LANG === 'fr' ? 'FRANÇAIS' : 'ENGLISH'}`, act: lang, adj: lang });
-  if (helpFrom === 'title') items.push({ label: 'COMMANDES', act: () => openHelp('opt') }, { label: 'TRANSFÉRER MA PARTIE', act: () => { state = 'move'; } });
-  items.push({ label: 'RETOUR', act: closeHelp }); return items.length > 12 ? { y: 50, gap: 11.8, items } : { y: 52, gap: 12.6, items };
+const handAdj = () => { for (const k in save.btn) if (k !== 'pause') save.btn[k][0] = 1 - save.btn[k][0]; setOpt('lh', save.lh ? 0 : 1); }; // les boutons déjà déplacés changent aussi de côté
+const handItem = () => ({ label: `MODE GAUCHER : ${onoff(save.lh)}`, act: handAdj, adj: handAdj });
+function optDef() { // quatre rubriques, avec des lignes assez hautes pour le doigt
+  const it = optItem, go = k => () => { state = k; }, vol = (label, k) => { const f = d => setOpt(k, clamp(save[k] + d, 0, 10)); return { label: `${label} ${gauge(save[k])}`, act: () => setOpt(k, (save[k] + 1) % 11), adj: f }; };
+  const lang = () => { save.lang = LANG === 'fr' ? 'en' : 'fr'; writeSave(); setLang(); }, soft = k => ['NORMAUX', 'RÉDUITS', 'NON'][save[k]];
+  const items = {
+    opt: () => [{ label: 'SON', act: go('osnd') }, { label: 'IMAGE ET CONFORT', act: go('oimg') }, { label: 'AIDES', act: go('oaid') }, { label: 'COMMANDES', act: go('octl') },
+      { label: `LANGUE / LANGUAGE : ${LANG === 'fr' ? 'FRANÇAIS' : 'ENGLISH'}`, act: lang, adj: lang }, ...(helpFrom === 'title' ? [{ label: 'TRANSFÉRER MA PARTIE', act: go('move') }] : [])],
+    osnd: () => [vol('MUSIQUE', 'mus'), vol('EFFETS', 'sfx')],
+    oimg: () => [it(`LUMIÈRE ET REFLETS : ${QN[save.q]}`, 'q', 3), it(`TREMBLEMENTS D'ÉCRAN : ${soft('shk')}`, 'shk', 3), it(`FLASHS : ${soft('fla')}`, 'fla', 3), ...(touch.on ? [it(`VIBRATIONS : ${onoff(save.vib)}`, 'vib', 2)] : []), it(`MINI-CARTE : ${onoff(save.map)}`, 'map', 2)],
+    oaid: () => [it(`VISÉE ASSISTÉE : ${['NON', 'LÉGÈRE', 'FORTE'][save.aim]}`, 'aim', 3), it(`TIR AUTOMATIQUE : ${save.auto ? 'OUI (DÉGÂTS −35 %)' : 'NON'}`, 'auto', 2), it(`AIDE SI ÉCHECS RÉPÉTÉS : ${onoff(save.assist)}`, 'assist', 2), { label: `CONSEILS : ${onoff(save.tuto)}`, act: tutoAdj, adj: tutoAdj }],
+    octl: () => [...(touch.on ? [{ label: 'BOUTONS TACTILES…', act: go('btns') }, handItem()] : []), { label: 'TOUCHES ET MANETTE…', act: go('keys') }, { label: 'VOIR LES COMMANDES', act: () => openHelp('octl') }],
+  }[state]();
+  if (!touch.on) items.push({ label: 'RETOUR', act: closeHelp }); // au doigt, le bouton en haut à gauche suffit
+  return { y: 64, gap: 24, items };
 }
 function tutoAdj() { save.tut = 0; setOpt('tuto', save.tuto ? 0 : 1); }
 // boutons tactiles : position personnalisable
-const btnPos = b => { const q = save.btn[b.id]; return q ? { x: q[0] * cvs.width, y: q[1] * cvs.height } : { x: b.rx * cvs.width, y: b.ry * cvs.height }; };
+const btnPos = b => { const q = save.btn[b.id]; return q ? { x: q[0] * cvs.width, y: q[1] * cvs.height } : { x: (save.lh && b.id !== 'pause' ? 1 - b.rx : b.rx) * cvs.width, y: b.ry * cvs.height }; };
 const btnR = b => b.r * BS[save.bs] * Math.min(cvs.width, cvs.height);
 let dragB = null;
 function editTouch(e) {
@@ -4139,13 +4154,13 @@ function editTouch(e) {
   if (e.type === 'touchend' && dragB) { dragB = null; writeSave(); }
 }
 function drawBtnEdit() {
-  out.fillStyle = 'rgba(5,3,12,0.88)'; out.fillRect(OX, OY, W * S, H * S); txt('PLACEZ LES BOUTONS', W / 2, 24, 12, '#fff', 'center', '#4ff0ff'); txt('Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié gauche.', W / 2, 40, 5.5, '#d9e3f0', 'center'); drawMenu(); drawTouch();
+  out.fillStyle = 'rgba(5,3,12,0.88)'; out.fillRect(OX, OY, W * S, H * S); txt('PLACEZ LES BOUTONS', W / 2, 24, 12, '#fff', 'center', '#4ff0ff'); txt(save.lh ? 'Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié droite.' : 'Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié gauche.', W / 2, 40, 5.5, '#d9e3f0', 'center'); drawBack(); drawMenu(); drawTouch();
 }
 
 function controlsHelp(y0) {
   if (touch.on) {
     const L = [
-      ['Stick (moitié gauche)', 'bouger · viser haut / bas · accroupi'],
+      [save.lh ? 'Stick (moitié droite)' : 'Stick (moitié gauche)', 'bouger · viser haut / bas · accroupi'],
       ['SAUT', 'sauter (stick bas + SAUT : traverser)'],
       ['TIR · ARC', 'tirer · arc électrique (maintenir)'],
       ['GYRO', 'boule, puis TIR pour poser des mines'],
@@ -4177,16 +4192,35 @@ function drawRotate() { // téléphone tenu en portrait dans un navigateur
   out.textAlign = 'center'; out.textBaseline = 'middle'; const l = (s, y, k, c) => { out.font = `bold ${Math.round(w * k)}px "Trebuchet MS", "Segoe UI", sans-serif`; out.fillStyle = c; out.fillText(s, w / 2, y); };
   l(tr('Tournez votre téléphone'), h * 0.6, 0.06, '#ffffff'); l(tr('Arcfall se joue en paysage.'), h * 0.65, 0.04, '#d9e3f0'); l(tr('Touchez l\'écran pour continuer'), h * 0.72, 0.036, '#9fb0d0');
 }
+function btnIcon(id, x, y, u) { // pictogrammes tracés, dans un carré de -1 à 1
+  const g = out, L = (...p) => { g.beginPath(); p.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); };
+  g.save(); g.translate(x, y); g.scale(u, u); g.lineWidth = 0.3; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = '#ffffff';
+  switch (id) {
+    case 'jump': L([-0.75, 0.1], [0, -0.7], [0.75, 0.1]); g.stroke(); L([0, -0.6], [0, 0.85]); g.stroke(); break;
+    case 'spin': g.beginPath(); g.arc(0, 0, 0.7, -0.4, 4.6); g.stroke(); L([-0.35, -1.05], [0.3, -0.7], [-0.3, -0.3]); g.fill(); break;
+    case 'fire': g.beginPath(); g.arc(0, 0, 0.58, 0, 7); g.stroke(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { L([a * 0.58, b * 0.58], [a, b]); g.stroke(); } g.beginPath(); g.arc(0, 0, 0.16, 0, 7); g.fill(); break;
+    case 'arc': L([0.3, -1], [-0.6, 0.15], [-0.05, 0.15], [-0.3, 1], [0.6, -0.2], [0.05, -0.2]); g.closePath(); g.fill(); break;
+    case 'roll': g.beginPath(); g.arc(0, 0, 0.8, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 0.3, 0, 7); g.fill(); break;
+    case 'nova': g.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, q = i % 2 ? 0.42 : 1; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); break;
+    case 'swap': for (const k of [1, -1]) { L([-0.75 * k, -0.4 * k], [0.7 * k, -0.4 * k]); g.stroke(); L([0.35 * k, -0.8 * k], [0.8 * k, -0.4 * k], [0.35 * k, 0]); g.stroke(); } break;
+    case 'dash': for (const d of [-0.65, 0.15]) { L([d, -0.7], [d + 0.6, 0], [d, 0.7]); g.stroke(); } break;
+    case 'pause': for (const d of [-0.4, 0.4]) { L([d, -0.6], [d, 0.6]); g.stroke(); } break;
+  }
+  g.restore();
+}
 function drawTouch() {
   const m = Math.min(cvs.width, cvs.height);
   out.lineWidth = 2;
   for (const b of tbtns()) {
-    const { x, y } = btnPos(b), r = btnR(b);
-    out.globalAlpha = touch.btn[b.id] || (dragB && dragB.id === b.id) ? 0.7 : BA[save.ba];
-    out.fillStyle = '#1a1129'; out.beginPath(); out.arc(x, y, r, 0, 7); out.fill();
-    out.strokeStyle = '#4ff0ff'; out.stroke();
-    out.globalAlpha = 0.8; out.fillStyle = '#fff'; out.font = `bold ${Math.round(r * 0.45)}px sans-serif`; out.textAlign = 'center'; out.textBaseline = 'middle'; const auto = b.id === 'fire' && save.auto; out.fillText(tr(b.id === 'jump' && state === 'play' && ship() ? 'VRILLE' : b.label), x, auto ? y - r * 0.18 : y);
-    if (auto) { out.fillStyle = '#ffd36b'; out.font = `bold ${Math.round(r * 0.34)}px sans-serif`; out.fillText('AUTO', x, y + r * 0.34); } // tir automatique activé dans les options
+    const { x, y } = btnPos(b), r = btnR(b), on = touch.btn[b.id] || (dragB && dragB.id === b.id), roll = b.id === 'jump' && state === 'play' && ship(), auto = b.id === 'fire' && save.auto, name = b.id !== 'pause';
+    out.globalAlpha = on ? 0.85 : BA[save.ba]; out.fillStyle = on ? '#1d6f86' : '#1a1129'; out.beginPath(); out.arc(x, y, r, 0, 7); out.fill();
+    out.globalAlpha = on ? 1 : BI[save.ba]; out.lineWidth = Math.max(2, r * 0.06); out.strokeStyle = '#4ff0ff'; out.stroke();
+    btnIcon(roll ? 'spin' : b.id, x, y - (auto ? r * 0.38 : name ? r * 0.22 : 0), r * (auto ? 0.36 : 0.46));
+    if (name) { // nom sous l'icône, cerné pour rester lisible sur tous les décors
+      const z = Math.round(Math.max(r * 0.34, m * 0.025)); out.font = `bold ${z}px sans-serif`; out.textAlign = 'center'; out.textBaseline = 'middle'; out.lineJoin = 'round'; out.lineWidth = z * 0.28; out.strokeStyle = 'rgba(10,6,24,0.9)';
+      const w = (t, c, q) => { out.strokeText(t, x, y + r * q); out.fillStyle = c; out.fillText(t, x, y + r * q); };
+      w(tr(roll ? 'VRILLE' : b.label), '#fff', auto ? 0.22 : 0.52); if (auto) w('AUTO', '#ffd36b', 0.64); // tir automatique activé dans les options
+    }
   }
   const st = touch.stick;
   if (st) {

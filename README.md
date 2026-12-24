@@ -39,7 +39,7 @@ python3 -m http.server 8000   # puis http://localhost:8000/
 | Pause · son · plein écran | Entrée / Échap · M · F | Start |
 | Menus : choisir · régler · valider · retour | ↑↓ · ←→ · Entrée / Espace · Échap | Croix · A · B |
 
-Les touches du clavier et les boutons de la manette se changent dans *Options → Touches et manette*. Une touche
+Les touches du clavier et les boutons de la manette se changent dans *Options → Commandes → Touches et manette*. Une touche
 déjà prise passe à la nouvelle action. Dans les menus, les touches d'origine restent toujours valables.
 
 Deux situations changent les commandes :
@@ -70,9 +70,14 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 - **Collection** : succès, archives, récits à revoir et, dans l'application, classements mondiaux.
 - **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Options*,
   *Menu principal*, *Quitter le jeu*.
-- **Options** : volume de la musique et des effets, qualité de la lumière et des reflets, visée
-  assistée (non, légère, forte), tir automatique, aide
-  après plusieurs échecs, mini-carte, conseils, taille, visibilité et position des boutons tactiles.
+- **Options**, en quatre rubriques :
+  - *Son* : volume de la musique et des effets ;
+  - *Image et confort* : qualité de la lumière, tremblements d'écran et flashs (normaux, réduits ou coupés),
+    vibrations, mini-carte. Si l'appareil demande moins d'animations, secousses et flashs sont réduits au départ ;
+  - *Aides* : visée assistée (non, légère, forte), tir automatique, aide après plusieurs échecs, conseils ;
+  - *Commandes* : taille, visibilité et position des boutons tactiles, **mode gaucher** (stick à droite,
+    boutons à gauche), touches et manette.
+- Un bouton **Retour**, toujours en haut à gauche, ramène à l'écran précédent.
 - **Quitter** ferme l'application sur Android. Dans un navigateur, une page ne peut pas
   toujours fermer son onglet : le jeu affiche alors un écran d'au revoir.
 
@@ -141,7 +146,7 @@ tel quel : ce sont les mêmes `index.html` + `game.js`, copié dans l'APK à la 
 en local, donc il tourne **hors ligne** (Internet ne sert qu'aux mises à jour et aux classements).
 
 - plein écran immersif en paysage, écran maintenu allumé ;
-- commandes tactiles : stick virtuel sur la moitié gauche, boutons SAUT, TIR, ARC, GYRO,
+- commandes tactiles : stick virtuel sur la moitié gauche (à droite en mode gaucher), boutons à icônes SAUT, TIR, ARC, GYRO,
   NOVA, ARME, DASH (une fois débloqué) et pause ; en vaisseau, SAUT devient VRILLE et remplace GYRO et DASH ; on touche directement les options des menus ;
 - manettes Bluetooth : A saut, X/RT tir, LB/LT arc, B gyro, Y nova, RB/Select arme,
   Start pause, **stick droit pour viser à 360°** ;
@@ -321,3 +326,5 @@ partie du jeu.
 - **Anglais et choix des touches** : tout le jeu, récit et archives compris, existe en anglais ; touches du
   clavier et boutons de la manette personnalisables, avec les noms réels des touches (AZERTY, QWERTY…) dans les conseils.
 - **Succès Google Play Jeux** : les 24 succès sont reliés au profil du joueur, y compris ceux déjà gagnés.
+- **Navigation et confort** : options en rubriques avec de grandes lignes, bouton retour, boutons tactiles à icônes,
+  mode gaucher, tremblements, flashs et vibrations réglables.
