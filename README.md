@@ -12,7 +12,9 @@ Tout est généré par le code : aucun fichier image ni son. Le jeu tient dans `
 - dans le navigateur : <https://laurent-67370.github.io/arcfall/> ;
 - en français ou en anglais (selon la langue de l'appareil, réglable dans *Options → Langue / Language*) ;
 - sur Android : [télécharger arcfall.apk](https://github.com/Laurent-67370/arcfall/releases/download/arcfall-apk/arcfall.apk)
-  (voir [Android](#android) pour l'installation).
+  (voir [Android](#android) pour l'installation) ;
+- sur iPhone et iPad : la version navigateur, dans Safari, appareil à l'horizontale ;
+- sur le Google Play Store : en test fermé, avant la sortie publique.
 
 ![Écran titre, les six secteurs (Terres de Braise, Cavernes de Givre, Forge Abyssale, Citadelle du Nexus, Cité engloutie, Orbite brisée) et le Léviathan](docs/apercu.jpg)
 
@@ -53,7 +55,12 @@ Sur écran tactile, un stick virtuel et des boutons s'affichent ; dans les menus
 directement l'option (ou les flèches ◀ ▶ pour régler). Dans un navigateur mobile, le premier appui passe
 en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 
+Dès qu'une **manette** est utilisée, ces boutons s'effacent et les conseils nomment ceux de la manette ; toucher l'écran
+les ramène. Dans un navigateur mobile, touchez l'écran une fois au début : le son ne démarre qu'après un appui.
+
 ### Menus
+
+![La carte des secteurs et l'atelier](docs/menus.jpg)
 
 - **Écran titre** : *Continuer* (s'il y a une partie enregistrée) ou *Jouer* en grand bouton, puis *Atelier*,
   *Défis*, *Collection* et *Options* en tuiles, et *Quitter*.
@@ -150,7 +157,7 @@ en local, donc il tourne **hors ligne** (Internet ne sert qu'aux mises à jour e
 - plein écran immersif en paysage, écran maintenu allumé ;
 - commandes tactiles : stick virtuel sur la moitié gauche (à droite en mode gaucher), boutons à icônes SAUT, TIR, ARC, GYRO,
   NOVA, ARME, DASH (une fois débloqué) et pause ; en vaisseau, SAUT devient VRILLE et remplace GYRO et DASH ; on touche directement les options des menus ;
-- manettes Bluetooth : A saut, X/RT tir, LB/LT arc, B gyro, Y nova, RB/Select arme,
+- manettes Bluetooth : A saut, X/RT tir, LB/LT arc, B gyro, Y nova, RB/Select arme, L3/R3 dash,
   Start pause, **stick droit pour viser à 360°** ;
 - vibrations (coup reçu, écrasement du boss, nova, mort) ;
 - bouton **Retour** : met en pause, reprend depuis la pause, revient au menu, et quitte
@@ -239,7 +246,10 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
 - **Galeries profondes** : deux par secteur (1 à 5), sous le parcours principal. On y descend par la trappe d'un puits
   et on en remonte par un **courant d'air** (bas pour redescendre). Grandes salles à étages, galeries doubles, lacs,
   souffles, balises et récompenses ; leurs éclats sont un bonus que la médaille *Éclats* n'exige pas. La musique s'y étouffe.
-- **Musique** : une composition originale par secteur, trois thèmes de boss déclinés (tempo qui monte en deuxième phase), victoire
+
+  ![La trappe et le courant d'air du secteur 1, puis des galeries des secteurs 1, 3 et 5](docs/galeries.jpg)
+
+- **Musique** : une composition originale par secteur, trois thèmes de boss déclinés (tempo qui monte en deuxième phase) et un air de victoire,
   joués par un petit séquenceur Web Audio, et des bruitages synthétisés.
 
 ## Décors, lumière et boss en 2,5D
@@ -337,7 +347,7 @@ partie du jeu.
   et archives, atelier sur deux colonnes, navigation aux flèches dans les quatre directions.
 - **Lisibilité** : explication sous chaque option, textes en jeu agrandis, contraste renforcé, tirs ennemis cernés.
 - **Trappes signalées** : flèche sous les plaques qui mènent aux galeries secrètes, et conseil « bas + saut » en passant.
-- **Secteurs agrandis et musiques** : dix galeries profondes sous les secteurs 1 à 5, cinq nouvelles compositions de secteur,
+- **Secteurs agrandis et musiques** (1.82) : dix galeries profondes sous les secteurs 1 à 5, cinq nouvelles compositions de secteur,
   deux nouveaux thèmes de boss, seconde voix, réverbération, batterie et basse enrichies.
 - **Manette sur téléphone et tablette** : les boutons tactiles s'effacent dès qu'on joue à la manette et reviennent au premier appui
   sur l'écran ; les conseils nomment alors les boutons de la manette.
