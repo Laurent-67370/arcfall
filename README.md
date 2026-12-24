@@ -339,3 +339,5 @@ partie du jeu.
 - **Trappes signalées** : flèche sous les plaques qui mènent aux galeries secrètes, et conseil « bas + saut » en passant.
 - **Secteurs agrandis et musiques** : dix galeries profondes sous les secteurs 1 à 5, cinq nouvelles compositions de secteur,
   deux nouveaux thèmes de boss, seconde voix, réverbération, batterie et basse enrichies.
+- **Manette sur téléphone et tablette** : les boutons tactiles s'effacent dès qu'on joue à la manette et reviennent au premier appui
+  sur l'écran ; les conseils nomment alors les boutons de la manette.
