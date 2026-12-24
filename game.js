@@ -1440,6 +1440,7 @@ const EN = {
   '{left} {right} : avancer': '{left} {right}: move', 'Glissez à gauche de l\'écran : avancer': 'Slide on the left of the screen: move', '{jump} : sauter (maintenir = plus haut)': '{jump}: jump (hold = higher)', 'SAUT : sauter (maintenir = plus haut)': 'JUMP: jump (hold = higher)', '{fire} ou clic gauche : tirer. La souris vise partout': '{fire} or left click: fire. The mouse aims anywhere', 'TIR : tirer. Le stick donne la direction': 'FIRE: shoot. The stick sets the direction', 'Tirez sur les capsules flottantes : elles contiennent des bonus': 'Shoot the floating pods: they hold bonuses', 'Tirez sur les capsules flottantes : bonus !': 'Shoot the floating pods: bonus!', '{arc} ou clic droit (maintenir) : arc électrique': '{arc} or right click (hold): electric arc', 'ARC (maintenir) : rayon électrique': 'ARC (hold): electric beam', '{down} + {jump} : descendre à travers une plateforme': '{down} + {jump}: drop through a platform', 'Stick bas + SAUT : traverser une plateforme': 'Stick down + JUMP: drop through a platform', '{roll} : mode boule, pour passer dans les tunnels': '{roll}: ball mode, to fit through tunnels', 'GYRO : mode boule, pour passer dans les tunnels': 'GYRO: ball mode, to fit through tunnels', '{nova} : bombe Nova, elle nettoie tout l\'écran': '{nova}: Nova bomb, clears the whole screen', 'NOVA : elle nettoie tout l\'écran': 'NOVA: clears the whole screen',
   '{dash} face au rideau : le dash traverse le champ de force': '{dash} facing the curtain: the dash goes through the force field', 'Stick vers le rideau + DASH : traverser le champ de force': 'Stick towards the curtain + DASH: go through the force field', '{jump}, puis encore {jump} en l\'air : atteindre la corniche': '{jump}, then {jump} again in mid-air: reach the ledge', 'SAUT, puis encore SAUT en l\'air : atteindre la corniche': 'JUMP, then JUMP again in mid-air: reach the ledge',
   // options, commandes, touches
+  'SECTEURS': 'SECTORS', 'Échap': 'Esc', 'CHOISIR UN SECTEUR': 'CHOOSE A SECTOR', 'Votre partie enregistrée sera remplacée à la première balise atteinte': 'Your saved game will be replaced at the first beacon you reach', 'Flèches : choisir · Entrée / Espace : valider': 'Arrows: choose · Enter / Space: confirm',
   'SON': 'SOUND', 'IMAGE ET CONFORT': 'DISPLAY AND COMFORT', 'AIDES': 'ASSISTANCE', 'VOIR LES COMMANDES': 'VIEW THE CONTROLS', 'TREMBLEMENTS D\'ÉCRAN': 'SCREEN SHAKE', 'FLASHS': 'FLASHES', 'VIBRATIONS': 'VIBRATION', 'RÉDUITS': 'REDUCED', 'MODE GAUCHER': 'LEFT-HANDED MODE',
   'Glissez à droite de l\'écran : avancer': 'Slide on the right of the screen: move', 'Stick (moitié droite)': 'Stick (right half)', 'Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié droite.': 'Drag each button. The stick appears under your finger, on the right half.',
   'MUSIQUE': 'MUSIC', 'EFFETS': 'EFFECTS', 'LUMIÈRE ET REFLETS': 'LIGHTS AND REFLECTIONS', 'HAUTE': 'HIGH', 'ÉCO': 'ECO', 'VISÉE ASSISTÉE': 'AIM ASSIST', 'NON': 'OFF', 'OUI': 'ON', 'LÉGÈRE': 'LIGHT', 'FORTE': 'STRONG', 'TIR AUTOMATIQUE': 'AUTO FIRE', 'OUI (DÉGÂTS −35 %)': 'ON (DAMAGE −35%)', 'AIDE SI ÉCHECS RÉPÉTÉS': 'HELP AFTER REPEATED DEFEATS', 'MINI-CARTE': 'MINI-MAP', 'CONSEILS': 'TIPS', 'BOUTONS TACTILES…': 'TOUCH BUTTONS…', 'LANGUE / LANGUAGE': 'LANGUAGE / LANGUE', 'FRANÇAIS': 'FRANÇAIS', 'ENGLISH': 'ENGLISH', 'TOUCHES ET MANETTE…': 'KEYS AND GAMEPAD…', 'TOUCHES': 'KEYS', 'PLACEZ LES BOUTONS': 'PLACE THE BUTTONS', 'Faites glisser chaque bouton. Le stick apparaît sous le doigt, dans la moitié gauche.': 'Drag each button. The stick appears under your finger, on the left half.',
@@ -1451,7 +1452,8 @@ const EN = {
 };
 for (const k of Object.keys(EN)) EN[k.toLowerCase()] ??= EN[k].toLowerCase(); // noms repris en minuscules dans une phrase
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], enDay = (d, m) => `${MON[m - 1]} ${+d}`.toUpperCase();
-const ENRE = [ // textes composés ; les morceaux capturés sont traduits à leur tour par t()
+const ENRE = [
+  [/^Battez le boss du secteur (\d)$/, (t, n) => `Beat the boss of sector ${n}`], // textes composés ; les morceaux capturés sont traduits à leur tour par t()
   [/^PARTIE \+(\d)( OUVERTE)?$/, (t, n, o) => `NEW GAME +${n}${o ? ' UNLOCKED' : ''}`], [/^SECTEUR (\d) LIBÉRÉ !$/, (t, n) => `SECTOR ${n} IS FREE!`],
   [/^— (\d) secteurs à libérer —$/, (t, n) => `— ${n} sectors to free —`], [/^(.+) \(total (.+)\)$/, (t, a, b) => `${a} (total ${b})`],
   [/^SECTEUR (\d)$/, (t, n) => `SECTOR ${n}`], [/^Secteur (\d)$/, (t, n) => `Sector ${n}`], [/^BALISE (\d+)$/, (t, n) => `BEACON ${n}`], [/^ARÈNE (\d)$/, (t, n) => `ARENA ${n}`], [/^ARCHIVE (.+)$/, (t, n) => `ARCHIVE ${n}`],
@@ -1658,11 +1660,11 @@ function openOpts(from) { helpFrom = from; state = 'opt'; }
 function openShop(from) { helpFrom = from; state = 'shop'; }
 function closeHelp() { // retour à l'écran d'où l'on vient, sur la ligne qui a ouvert celui-ci
   const from = state; state = { medals: 'shop', ach: 'coll', arch: 'coll', move: 'opt', osnd: 'opt', oimg: 'opt', oaid: 'opt', octl: 'opt', keys: 'octl', btns: 'octl' }[from] || (from === 'help' && helpVia) || helpFrom; menuOf = state;
-  const m = menuDef(), k = { help: helpVia ? 'VOIR LES COMMANDES' : 'COMMANDES', osnd: 'SON', oimg: 'IMAGE', oaid: 'AIDES', octl: 'COMMANDES', btns: 'BOUTONS', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFÉRER MA PARTIE', keys: 'TOUCHES' }[from];
+  const m = menuDef(), k = { help: helpVia ? 'VOIR LES COMMANDES' : 'COMMANDES', osnd: 'SON', oimg: 'IMAGE', oaid: 'AIDES', octl: 'COMMANDES', btns: 'BOUTONS', opt: 'OPTIONS', shop: 'ATELIER', medals: 'MÉDAILLES', map: hasRun() ? 'CHOISIR' : 'JOUER', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFÉRER MA PARTIE', keys: 'TOUCHES' }[from];
   menuSel = m ? Math.max(0, m.items.findIndex(i => i.label.startsWith(k))) : 0;
 }
 const OPTS = { osnd: 'SON', oimg: 'IMAGE ET CONFORT', oaid: 'AIDES', octl: 'COMMANDES' };
-const isSub = () => state in OPTS || ['modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move', 'keys'].includes(state);
+const isSub = () => state in OPTS || ['map', 'modes', 'help', 'opt', 'btns', 'shop', 'medals', 'coll', 'ach', 'arch', 'move', 'keys'].includes(state);
 const upCost = u => u.cost[up(u.k)], canBuy = () => UPS.some(u => upCost(u) <= save.bank);
 function buyUp(u) {
   const c = upCost(u); if (c === undefined || c > save.bank) { AU.sfx.hurt(); return; }
@@ -1672,11 +1674,12 @@ function skinAdj(d) { // parcourt les armures débloquées
   do save.skin = (save.skin + d + SKINS.length) % SKINS.length; while (!skinOk(SKINS[save.skin]));
   applySkin(); writeSave();
 }
-function shopDef() {
-  return { y: 55, gap: 12.6, items: [...UPS.map(u => { const n = up(u.k), c = upCost(u); return { u, two: true, gold: c <= save.bank, act: () => buyUp(u), label: `${u.name} ${'■'.repeat(n)}${'□'.repeat(u.cost.length - n)}  ${c === undefined ? 'ACQUIS' : `◆ ${c}`}` }; }),
-    { label: `ARMURE : ${SKINS[save.skin].name}`, act: () => skinAdj(1), adj: skinAdj, d: (k => k ? `Prochaine couleur : ${k.name}, ${k.ng ? (k.ng > 1 ? 'en terminant la partie +1' : 'en terminant l\'aventure') : `à ${k.need} médailles`}` : 'Toutes les couleurs sont débloquées')(SKINS.find(k => !skinOk(k))) },
-    { label: `MÉDAILLES ${medals()} / ${LEVELS.length * 4}`, act: () => { state = 'medals'; }, d: `Quatre défis par secteur · chaque nouvelle médaille rapporte ◆ ${MEDAL_PAY}` },
-    { label: 'RETOUR', act: closeHelp }] };
+function shopDef() { // tuiles sur deux colonnes, à droite du héros
+  const items = [...UPS.map(u => { const n = up(u.k), c = upCost(u); return { u, two: true, gold: c <= save.bank, act: () => buyUp(u), label: u.name, pips: [n, u.cost.length], side: c === undefined ? 'ACQUIS' : `◆ ${c}` }; }),
+    { label: 'ARMURE', sub: SKINS[save.skin].name, act: () => skinAdj(1), adj: skinAdj, d: (k => k ? `Prochaine couleur : ${k.name}, ${k.ng ? (k.ng > 1 ? 'en terminant la partie +1' : 'en terminant l\'aventure') : `à ${k.need} médailles`}` : 'Toutes les couleurs sont débloquées')(SKINS.find(k => !skinOk(k))) },
+    { label: 'MÉDAILLES', side: `${medals()} / ${LEVELS.length * 4}`, act: () => { state = 'medals'; }, d: `Quatre défis par secteur · chaque nouvelle médaille rapporte ◆ ${MEDAL_PAY}` }];
+  items.forEach((it, i) => { it.r = i === 8 ? [118, 157, 270, 23] : [118 + (i % 2) * 137, 49 + (i >> 1) * 27, 133, 23]; });
+  return { items };
 }
 // version affichée sur l'écran titre ; l'application Android signale aussi une version plus récente
 const VERSION = (document.querySelector('meta[name=version]') || {}).content || 'dev';
@@ -2040,24 +2043,87 @@ function drawArch() {
 // ---------------------------------------------------------------- menus
 let menuSel = 0, menuOf = '';
 function diffAdj(d) { save.diff = (save.diff + d + DIFFS.length) % DIFFS.length; writeSave(); }
-function sectorAdj(d) { const n = clamp(selSector + d, 0, unl()); if (n !== selSector) { selSector = n; applyTheme(LEVELS[n].theme); } }
 function play() { // un récit ouvre la première partie, et la première partie +
   const id = save.cyc ? 'ng' : 'intro', bit = save.cyc ? 8 : 1, go = () => startGame(selSector);
   if (selSector || save.seen & bit) { go(); return; } save.seen |= bit; writeSave(); openStory(id, go);
 }
+function titleDef() { // un grand bouton pour jouer, puis des tuiles
+  const run = hasRun() && save.run, y = run ? 124 : 122, tile = (k, x) => ({ r: [x, y, 66, 46], icon: k });
+  return { items: [
+    run ? { label: 'CONTINUER', big: true, r: [95, 62, 210, 32], act: loadRun, sub: `${run.cyc ? `PARTIE +${run.cyc}, ` : ''}SECTEUR ${run.sec + 1}${run.ck >= 0 ? `, BALISE ${run.ck + 1}` : ''}` }
+      : { label: 'JOUER', big: true, r: [95, 70, 210, 38], act: openMap, sub: `SECTEUR ${selSector + 1} : ${LEVELS[selSector].name}` },
+    ...(run ? [{ label: 'CHOISIR UN SECTEUR', r: [95, 98, 210, 20], act: openMap }] : []),
+    { ...tile('up', 59), label: 'ATELIER', sub: `◆ ${save.bank}`, gold: canBuy(), act: () => openShop('title') },
+    { ...tile('cup', 131), label: 'DÉFIS', act: () => { helpFrom = 'title'; state = 'modes'; survSel = Math.min(survSel, survMax()); } },
+    { ...tile('book', 203), label: 'COLLECTION', act: openColl },
+    { ...tile('set', 275), label: 'OPTIONS', act: () => openOpts('title') },
+    ...(newVersion ? [{ label: `MISE À JOUR ${newVersion} DISPONIBLE`, gold: true, r: [59, 176, 210, 20], act: () => NATIVE.update() }] : []),
+    { label: 'QUITTER', r: newVersion ? [275, 176, 66, 20] : [160, 176, 80, 20], act: quitGame },
+  ] };
+}
+// --- carte des secteurs : une image, les médailles et les archives de chacun
+function openMap() { helpFrom = 'title'; state = 'map'; menuOf = 'map'; menuSel = selSector; }
+function pickSector(n) { if (n <= unl() && n !== selSector) { selSector = n; applyTheme(LEVELS[n].theme); } }
+function mapDef() {
+  return { items: [
+    ...LEVELS.map((l, i) => ({ label: `SECTEUR ${i + 1} : ${l.name}`, card: i, r: [18 + (i % 3) * 124, 38 + Math.floor(i / 3) * 68, 116, 62], focus: () => pickSector(i),
+      act: () => { if (i > unl()) AU.sfx.hurt(); else if (i === selSector) play(); else pickSector(i); } })),
+    { label: `DIFFICULTÉ : ${diffTxt()}`, r: [18, 177, 196, 25], act: () => cycDiffAdj(1), adj: cycDiffAdj },
+    { label: `JOUER — SECTEUR ${selSector + 1}`, warm: true, r: [222, 177, 160, 25], act: play },
+  ] };
+}
+const THUMB = []; let thumbT = 0;
+function sectorThumb(i) { // fond du secteur en petit ; un seul préparé à la fois, pour ne pas bloquer l'écran
+  if (THUMB[i] || i > unl() || thumbT > 0) return THUMB[i]; thumbT = 4;
+  const c = mkc(348, 186), x = c.getContext('2d'), old = TH; applyTheme(LEVELS[i].theme); const had = TH.art.back;
+  x.setTransform(0.87, 0, 0, 0.87, 0, -8); x.imageSmoothingEnabled = false; drawBackground(300, 200, x); if (!had) TH.art.back = null; applyTheme(old); return THUMB[i] = c;
+}
+function drawMapCard(it, sel) {
+  const i = it.card, [x, y, w, h] = it.r, open = i <= unl(), cur = i === selSector, box = (a, b, c, d, col) => { out.fillStyle = col; out.fillRect(OX + a * S, OY + b * S, c * S, d * S); }, im = sectorThumb(i);
+  box(x, y, w, h, '#12142a'); if (im && open) { out.imageSmoothingEnabled = true; out.globalAlpha = cur || sel ? 1 : 0.6; out.drawImage(im, OX + x * S, OY + y * S, w * S, h * S); out.globalAlpha = 1; }
+  box(x, y + h - 27, w, 27, 'rgba(8,5,20,0.8)'); txt(`SECTEUR ${i + 1}`, x + 5, y + 8, 6, open ? '#ffd36b' : '#7a86a6'); txt(LEVELS[i].name, x + 5, y + h - 20, 6, open ? '#ffffff' : '#8a96b6');
+  if (open) { MEDALS.forEach((m, k) => medalIcon(k, save.med[i] >> k & 1, x + 10 + k * 13, y + h - 8, 9)); txt(`ARCHIVES ${archBits(i)} / ${ARCH_N[i]}`, x + w - 5, y + h - 8, 5, archBits(i) === ARCH_N[i] ? '#4ff0ff' : '#b8c4dc', 'right'); }
+  else { const X = OX + (x + w / 2) * S, Y = OY + (y + 20) * S, u = S; out.strokeStyle = out.fillStyle = '#7a86a6'; out.lineWidth = 2 * u; out.beginPath(); out.arc(X, Y - 2 * u, 4.5 * u, Math.PI, 0); out.stroke(); out.fillRect(X - 7 * u, Y - 2 * u, 14 * u, 10 * u); txt(`Battez le boss du secteur ${i}`, x + 5, y + h - 8, 5, '#8a96b6'); }
+  if (cur || sel) { out.strokeStyle = cur ? '#ffd36b' : '#4ff0ff'; out.lineWidth = (cur ? 2 : 1.4) * S; out.strokeRect(OX + x * S, OY + y * S, w * S, h * S); }
+}
+const archBits = i => { let n = 0; for (let v = save.arch[i]; v; v &= v - 1) n++; return n; };
+function drawMapFoot() {
+  sectorThumb(selSector); // l'image du secteur choisi passe avant les autres
+  txt(hasRun() ? 'Votre partie enregistrée sera remplacée à la première balise atteinte' : LEVELS[selSector].tag, W / 2, 213, 5.5, hasRun() ? '#ffb43d' : '#9fb0d0', 'center');
+}
+function tileIcon(k, x, y, u, col) {
+  const g = out, L = (...p) => { g.beginPath(); p.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); };
+  g.save(); g.translate(OX + x * S, OY + y * S); g.scale(u * S, u * S); g.strokeStyle = g.fillStyle = col; g.lineWidth = 0.2; g.lineJoin = g.lineCap = 'round';
+  if (k === 'up') { L([0, -1], [0.87, -0.5], [0.87, 0.5], [0, 1], [-0.87, 0.5], [-0.87, -0.5]); g.closePath(); g.stroke(); L([-0.38, 0], [0, -0.42], [0.38, 0]); g.stroke(); L([0, -0.35], [0, 0.5]); g.stroke(); } // amélioration
+  else if (k === 'cup') { L([-0.55, -0.9], [0.55, -0.9], [0.45, -0.1], [0, 0.25], [-0.45, -0.1]); g.closePath(); g.fill(); L([0, 0.2], [0, 0.75]); g.stroke(); L([-0.45, 0.85], [0.45, 0.85]); g.stroke(); for (const d of [-1, 1]) { L([d * 0.6, -0.7], [d * 0.95, -0.65], [d * 0.85, -0.25], [d * 0.5, -0.1]); g.stroke(); } }
+  else if (k === 'book') { for (const d of [-1, 1]) { L([0, -0.55], [d * 0.95, -0.8], [d * 0.95, 0.55], [0, 0.8]); g.closePath(); g.stroke(); for (const q of [-0.3, 0.05]) { L([d * 0.3, q - 0.05], [d * 0.7, q - 0.15]); g.stroke(); } } }
+  else for (const [q, d] of [[-0.65, 0.35], [0, -0.4], [0.65, 0.1]]) { L([-0.9, q], [0.9, q]); g.stroke(); g.beginPath(); g.arc(d, q, 0.24, 0, 7); g.fill(); }
+  g.restore();
+}
+function drawTile(it, sel) { // entrée de menu avec sa propre place (écran titre, carte, atelier)
+  const [x, y, w, h] = it.r, box = (a, b, c, d, col) => { out.fillStyle = col; out.fillRect(OX + a * S, OY + b * S, c * S, d * S); }, col = it.gold ? '#ffd36b' : sel || it.warm ? '#ffffff' : '#c4d0e8', cx = x + w / 2, glow = sel ? '#4ff0ff' : null;
+  if (it.card !== undefined) { drawMapCard(it, sel); return; }
+  box(x, y, w, h, 'rgba(14,16,38,0.78)'); box(x, y, w, h, it.big || it.warm ? (sel ? 'rgba(255,138,61,0.55)' : 'rgba(255,138,61,0.32)') : sel ? 'rgba(79,240,255,0.2)' : 'rgba(120,150,220,0.12)');
+  if (sel) { out.strokeStyle = '#4ff0ff'; out.lineWidth = 1.2 * S; out.strokeRect(OX + x * S, OY + y * S, w * S, h * S); }
+  if (it.icon) { tileIcon(it.icon, cx, y + (it.sub ? 14 : 17), 9, col); txt(it.label, cx, y + (it.sub ? 30 : 36), 6.5, col, 'center', glow); if (it.sub) txt(it.sub, cx, y + 40, 6, it.gold ? '#ffd36b' : '#7ff6ff', 'center'); return; }
+  if (it.big) { txt(it.label, cx, y + h * 0.36, 13, '#ffffff', 'center', '#ff8a3d'); txt(it.sub, cx, y + h * 0.76, 6.5, '#ffe2b8', 'center'); return; }
+  if (it.adj) { for (const [t, a] of [['◀', x + 9], ['▶', x + w - 9]]) txt(t, a, y + h / 2, 8, sel ? '#ffd36b' : '#8a9aba', 'center'); }
+  if (it.pips) { txt(it.label, x + 7, y + 8, 6.5, col, 'left', glow); for (let i = 0; i < it.pips[1]; i++) box(x + 7 + i * 11, y + 15, 9, 3.5, i < it.pips[0] ? '#4ff0ff' : '#3a4258'); }
+  else if (it.side) txt(it.label, x + 7, y + h / 2, 6.5, col, 'left', glow);
+  else if (it.sub) { txt(it.label, cx, y + 7.5, 5.5, '#9fb0d0', 'center'); txt(it.sub, cx, y + 16, 7, col, 'center', glow); }
+  else txt(it.label, cx, y + h / 2, 7, col, 'center', glow);
+  if (it.side) txt(it.side, x + w - 7, y + h / 2, 7, col, 'right');
+}
+function moveSel(items, i, dx, dy) { // entrée la plus proche dans la direction demandée ; en haut et en bas, on fait le tour
+  const c = it => [it.r[0] + it.r[2] / 2, it.r[1] + it.r[3] / 2], [x, y] = c(items[i]); let best = i, bs = 1e9;
+  items.forEach((it, k) => { const [a, b] = c(it), f = (a - x) * dx + (b - y) * dy, side = Math.abs((a - x) * dy) + Math.abs((b - y) * dx); if (k === i || f < 6 || (dx && side > 12)) return; const v = f + side * 0.4; if (v < bs) { bs = v; best = k; } });
+  if (best === i && dy) items.forEach((it, k) => { const [a, b] = c(it), v = b * dy * 10 + Math.abs(a - x); if (v < bs) { bs = v; best = k; } });
+  return best;
+}
 function menuDef() {
   switch (state) {
-    case 'title': return { y: 92, gap: hasRun() && newVersion ? 12.6 : 14, items: [
-      ...(hasRun() ? [{ label: `CONTINUER — ${save.run.cyc ? `PARTIE +${save.run.cyc}, ` : ''}SECTEUR ${save.run.sec + 1}${save.run.ck >= 0 ? `, BALISE ${save.run.ck + 1}` : ''}`, act: loadRun }] : []),
-      { label: `${hasRun() ? 'NOUVEAU' : 'JOUER'} — SECTEUR ${selSector + 1} : ${LEVELS[selSector].name}`, act: play, adj: unl() > 0 ? sectorAdj : null },
-      { label: `DIFFICULTÉ : ${diffTxt()}`, act: () => cycDiffAdj(1), adj: cycDiffAdj },
-      { label: `ATELIER ET MÉDAILLES — ◆ ${save.bank}`, gold: canBuy(), act: () => openShop('title') },
-      { label: 'DÉFIS — BOSS, SURVIE, DÉFI DU JOUR', act: () => { helpFrom = 'title'; state = 'modes'; survSel = Math.min(survSel, survMax()); } },
-      { label: 'COLLECTION — SUCCÈS, ARCHIVES' + (online() ? ', SCORES' : ''), act: openColl },
-      { label: 'OPTIONS', act: () => openOpts('title') },
-      { label: 'QUITTER', act: quitGame },
-      ...(newVersion ? [{ label: `MISE À JOUR ${newVersion} DISPONIBLE`, gold: true, act: () => NATIVE.update() }] : []),
-    ] };
+    case 'title': return titleDef();
+    case 'map': return mapDef();
     case 'pause': return { y: 82, items: [
       { label: 'REPRENDRE', act: resume },
       mode ? { label: 'RECOMMENCER LE DÉFI', act: () => startMode(mode, day && day.id) } : { label: 'RECOMMENCER LE SECTEUR', act: restartSector },
@@ -2099,14 +2165,10 @@ function menuDef() {
   return null;
 }
 function menuHit(m, x, y) {
+  if (m.items[0].r) return m.items.findIndex(({ r: q }) => x >= q[0] - 2 && x <= q[0] + q[2] + 2 && y >= q[1] - 2 && y <= q[1] + q[3] + 2);
   if (Math.abs(x - W / 2) > 105) return -1;
   const g = m.gap || 14, i = Math.floor((y - m.y + Math.max(7, g / 2)) / g);
   return i >= 0 && i < m.items.length ? i : -1;
-}
-const DOT_Y = 77, dotX = i => W / 2 + (i - (LEVELS.length - 1) / 2) * 26;
-function dotHit(x, y) { // losange touché sur l'écran titre
-  if (state !== 'title' || y < DOT_Y - 9 || y > DOT_Y + 7) return -1;
-  return LEVELS.findIndex((l, i) => Math.abs(x - dotX(i)) <= 13);
 }
 function updateMenu() {
   if (story) { updateStory(); return; }
@@ -2117,31 +2179,31 @@ function updateMenu() {
   if (isSub() && (pressed.esc || pressed.roll)) { closeHelp(); return; }
   const m = menuDef(); if (!m) return;
   const n = m.items.length; menuSel = clamp(menuSel, 0, n - 1);
-  if (pressed.up) { menuSel = (menuSel + n - 1) % n; AU.sfx.tink(); }
-  if (pressed.down) { menuSel = (menuSel + 1) % n; AU.sfx.tink(); }
+  const grid = !!m.items[0].r, dy = pressed.down ? 1 : pressed.up ? -1 : 0, dx = grid && !m.items[menuSel].adj ? (pressed.right ? 1 : pressed.left ? -1 : 0) : 0;
+  if (dy || dx) { menuSel = grid ? moveSel(m.items, menuSel, dy ? 0 : dx, dy) : (menuSel + dy + n) % n; AU.sfx.tink(); if (m.items[menuSel].focus) m.items[menuSel].focus(); return; }
   const it = m.items[menuSel];
   if ((pressed.left || pressed.right) && it.adj) { it.adj(pressed.right ? 1 : -1); AU.sfx.tink(); }
   if (mouse.moved && !touch.on) { mouse.moved = false; const i = menuHit(m, mouse.x, mouse.y); if (i >= 0) menuSel = i; }
   if (click) {
     if (isSub() && click.x < 70 && click.y < 36) { AU.sfx.tink(); closeHelp(); return; } // bouton retour, au même endroit partout
-    const d = dotHit(click.x, click.y);
-    if (d >= 0) { if (d <= unl()) { sectorAdj(d - selSector); menuSel = hasRun() ? 1 : 0; AU.sfx.pickup(); } else AU.sfx.tink(); return; }
     const i = menuHit(m, click.x, click.y); if (i < 0) return;
     const item = m.items[i], again = menuSel === i; menuSel = i;
     if (item.two && !again) { AU.sfx.tink(); return; } // atelier : un premier appui montre la description, le second achète
     AU.sfx.pickup();
-    if (item.adj && Math.abs(click.x - W / 2) > 55) item.adj(click.x > W / 2 ? 1 : -1); else item.act();
+    const q = item.r, off = q ? click.x - q[0] - q[2] / 2 : click.x - W / 2; // appui sur un côté : flèche ; au milieu : valeur suivante
+    if (item.adj && Math.abs(off) > (q ? q[2] * 0.2 : 55)) item.adj(off > 0 ? 1 : -1); else item.act();
     return;
   }
   if (pressed.jump || pressed.enter || pressed.fire) { AU.sfx.pickup(); it.act(); }
 }
 function drawBack() {
   out.fillStyle = '#1b1f38'; out.fillRect(OX + 8 * S, OY + 8 * S, 54 * S, 20 * S); out.strokeStyle = '#4ff0ff'; out.lineWidth = 1.6 * S; out.lineJoin = 'round';
-  out.beginPath(); out.moveTo(OX + 19 * S, OY + 13.5 * S); out.lineTo(OX + 14.5 * S, OY + 18 * S); out.lineTo(OX + 19 * S, OY + 22.5 * S); out.stroke(); txt('RETOUR', 24, 18, 6.5, '#ffffff');
+  out.beginPath(); out.moveTo(OX + 19 * S, OY + 13.5 * S); out.lineTo(OX + 14.5 * S, OY + 18 * S); out.lineTo(OX + 19 * S, OY + 22.5 * S); out.stroke(); txt('RETOUR', 24, 18, 6.5, '#ffffff'); if (!touch.on) txt('Échap', 35, 33, 4.5, '#7a86a6', 'center');
 }
 function drawMenu() {
-  const m = menuDef(); if (!m) return;
+  const m = menuDef(); if (!m) return; thumbT--;
   m.items.forEach((it, i) => {
+    if (it.r) { drawTile(it, i === menuSel); return; }
     const y = m.y + i * (m.gap || 14), sel = i === menuSel, h = m.gap > 16 ? m.gap - 3 : 12;
     if (h > 12) { out.fillStyle = 'rgba(120,150,220,0.1)'; out.fillRect(OX + (W / 2 - 105) * S, OY + (y - h / 2) * S, 210 * S, h * S); } // lignes hautes : la zone à toucher se voit
     if (sel) {
@@ -3936,11 +3998,11 @@ function medalIcon(i, on, x, y, size = 11) { // chrono et cœur sont dessinés :
   out.restore();
 }
 function drawShop() {
-  txt(`◆ ${save.bank}`, W / 2, 41, 9, '#7ff6ff', 'center', '#4ff0ff');
+  txt(`◆ ${save.bank}`, W - 12, 24, 11, '#7ff6ff', 'right', '#4ff0ff');
   const it = shopDef().items[clamp(menuSel, 0, UPS.length + 2)], c = it.u && upCost(it.u); let d = it.u ? it.u.d : it.d || '';
   if (it.u && it.u.key) d += touch.on ? ' · bouton DASH' : ' · touche {dash}';
-  txt(d, W / 2, 188, 6.5, '#d9e3f0', 'center');
-  if (it.u) txt(c === undefined ? 'Niveau maximum' : c > save.bank ? `Il manque ${c - save.bank} éclats` : touch.on ? 'Touchez encore pour acheter' : 'Entrée ou Espace pour acheter', W / 2, 201, 6, c <= save.bank ? '#ffd36b' : '#9fb0d0', 'center');
+  txt(d, 253, 193, 6, '#d9e3f0', 'center');
+  if (it.u) txt(c === undefined ? 'Niveau maximum' : c > save.bank ? `Il manque ${c - save.bank} éclats` : touch.on ? 'Touchez encore pour acheter' : 'Entrée ou Espace pour acheter', 253, 207, 6.5, c <= save.bank ? '#ffd36b' : '#9fb0d0', 'center');
   drawHeroPreview();
 }
 // -------------------------------------------------------- portrait du héros
@@ -4054,9 +4116,10 @@ function drawMedals() {
 function renderSub() { // commandes, options, placement des boutons
   out.fillStyle = 'rgba(5,3,12,0.8)'; out.fillRect(OX, OY, W * S, H * S);
   if (state === 'btns') return drawBtnEdit();
-  txt(OPTS[state] || { opt: 'OPTIONS', help: 'COMMANDES', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFERT', keys: 'TOUCHES' }[state], W / 2, state === 'shop' || state === 'keys' ? 24 : 30, 14, '#fff', 'center', '#4ff0ff');
+  txt(OPTS[state] || { opt: 'OPTIONS', help: 'COMMANDES', map: 'SECTEURS', shop: 'ATELIER', medals: 'MÉDAILLES', modes: 'DÉFIS', coll: 'COLLECTION', ach: 'SUCCÈS', arch: 'ARCHIVES', move: 'TRANSFERT', keys: 'TOUCHES' }[state], W / 2, state === 'shop' || state === 'keys' ? 24 : state === 'map' ? 20 : 30, 14, '#fff', 'center', '#4ff0ff');
   if (state === 'help') controlsHelp(62);
   if (state === 'shop') drawShop();
+  if (state === 'map') drawMapFoot();
   if (state === 'modes') drawModes();
   if (state === 'medals') drawMedals();
   if (state === 'ach') drawAch();
@@ -4240,20 +4303,15 @@ function renderTitle() {
   out.drawImage(vignette, 0, 0);
   out.fillStyle = 'rgba(5,3,12,0.5)'; out.fillRect(OX, OY, W * S, H * S);
   if (isSub()) return renderSub();
-  txt('ARCFALL', W / 2, 42, 34, '#ffffff', 'center', '#ff8a3d');
+  txt('ARCFALL', W / 2, state === 'bye' ? 42 : hasRun() ? 34 : 38, 34, '#ffffff', 'center', '#ff8a3d');
   if (state === 'bye') {
     txt('À bientôt !', W / 2, 88, 14, '#ffd36b', 'center', '#ff8a3d');
     txt('Vous pouvez fermer cet onglet.', W / 2, 112, 7, '#d9e3f0', 'center');
     drawMenu(); return;
   }
-  txt(`— ${LEVELS.length} secteurs à libérer —`, W / 2, 63, 7, '#ffd36b', 'center');
-  LEVELS.forEach((l, i) => { // un losange par secteur ; celui qui est choisi est doré
-    const x = dotX(i), open = i <= unl(), sel = i === selSector;
-    txt(open ? '◆' : '◇', x, DOT_Y, sel ? 13 : 11, sel ? '#ffd36b' : open ? '#7ff6ff' : '#5f6b8c', 'center', sel ? '#ff8a3d' : undefined);
-  });
   drawMenu();
-  txt(touch.on ? 'Touchez une option · ◀ ▶ pour changer' : '↑↓ choisir · ←→ changer · Entrée / Espace valider', W / 2, H - 22, 5, '#9fb0d0', 'center');
-  if (best) txt(`Record : ${best}`, W / 2, H - 10, 6, '#9fb0d0', 'center');
+  if (!touch.on) txt('Flèches : choisir · Entrée / Espace : valider', W / 2, H - 20, 5, '#9fb0d0', 'center');
+  if (best) txt(`Record : ${best}`, W / 2, H - 9, 6, '#9fb0d0', 'center');
   txt(VERSION === 'dev' ? 'version de développement' : `v${VERSION}`, W - 8, H - 10, 5, '#9fb0d0', 'right');
 }
 function renderOver() {
@@ -4301,7 +4359,7 @@ checkUpdate();
 requestAnimationFrame(frame);
 
 // accès pour les tests automatisés
-window.__arcfall = {
+window.__arcfall = { pick(l) { const i = menuDef().items.findIndex(t => t.label.startsWith(l)); if (i >= 0) menuSel = i; return i; }, get sel() { return selSector; }, get rects() { return menuDef().items.map(i => i.r); },
   get state() { return state; }, get P() { return P; }, get cam() { return cam; }, get ents() { return ents; }, get boss() { return boss; }, get score() { return score; },
   start(n = 0, talk = false) { noTalk = !talk; startGame(n); }, get story() { return story && { id: story.id, i: story.i, n: story.pages.length, text: story.pages[story.i] }; }, get cyc() { return cyc; }, get toasts() { return toasts; }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { noTalk = true; startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, res: P && P.res }; },
   get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
