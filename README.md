@@ -236,7 +236,10 @@ une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu
   progression et record sauvegardés, bilan de fin de secteur avec bonus de temps et de secrets.
 - **Rendu** : 400×225 pixels mis à l'échelle, halo lumineux additif, six plans de profondeur,
   particules, tremblements d'écran, arrêt sur image aux impacts, HUD net en haute résolution.
-- **Musique** : morceaux originaux (un thème et un thème de boss par secteur, victoire)
+- **Galeries profondes** : deux par secteur (1 à 5), sous le parcours principal. On y descend par la trappe d'un puits
+  et on en remonte par un **courant d'air** (bas pour redescendre). Grandes salles à étages, galeries doubles, lacs,
+  souffles, balises et récompenses ; leurs éclats sont un bonus que la médaille *Éclats* n'exige pas. La musique s'y étouffe.
+- **Musique** : une composition originale par secteur, trois thèmes de boss déclinés (tempo qui monte en deuxième phase), victoire
   joués par un petit séquenceur Web Audio, et des bruitages synthétisés.
 
 ## Décors, lumière et boss en 2,5D
@@ -334,3 +337,5 @@ partie du jeu.
   et archives, atelier sur deux colonnes, navigation aux flèches dans les quatre directions.
 - **Lisibilité** : explication sous chaque option, textes en jeu agrandis, contraste renforcé, tirs ennemis cernés.
 - **Trappes signalées** : flèche sous les plaques qui mènent aux galeries secrètes, et conseil « bas + saut » en passant.
+- **Secteurs agrandis et musiques** : dix galeries profondes sous les secteurs 1 à 5, cinq nouvelles compositions de secteur,
+  deux nouveaux thèmes de boss, seconde voix, réverbération, batterie et basse enrichies.
