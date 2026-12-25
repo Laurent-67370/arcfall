@@ -28,6 +28,7 @@ Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` 
 
 ## Nouveautés récentes
 
+- **un second niveau par secteur** (1.99) : cinq nouveaux niveaux, de 1-2 à 5-2, avec leur ambiance et leur gardien ;
 - **application iPhone et iPad** (1.95, en test) : le jeu complet, hors ligne, en plein écran et en paysage ;
 - **classement mondial du Speedrun** (1.95), dans l'édition du Play Store ;
 - **Speedrun** (1.90) : les six secteurs contre la montre, à équipement égal, avec temps de passage et résultat à partager ;
@@ -244,6 +245,21 @@ Le jeu se modifie toujours ici : `scripts/sync-web.sh`, dans l'autre dépôt, en
   Le score, les vies et les armes passent d'un secteur à l'autre. Chaque secteur terminé est
   débloqué dans le menu ; en commençant directement à un secteur avancé, on reçoit un
   équipement adapté. Les ennemis gagnent 25 % de résistance par secteur.
+- **Un second niveau** après le boss des secteurs 1 à 5, sur la route du secteur suivant. Il a sa galerie profonde,
+  ses courants d'air, ses quatre médailles (comptées à part) et se termine par un gardien et un portail :
+
+  | Niveau | Ambiance | Gardien |
+  |---|---|---|
+  | 1-2. Les Bois de Cendre | forêt géante sous la lune | Mante des Cendres : trois bonds, puis elle se fatigue |
+  | 2-2. Le Col du Crépuscule | montagnes roses, glace et stalactites | Colosse des Neiges : boules de neige et ondes de choc |
+  | 3-2. La Raffinerie de Soufre | cuves jaunes et lave | Foreuse V-9 : elle creuse et jaillit sous vos pieds |
+  | 4-2. Les Jardins de Données | arbres de circuits, cité turquoise | Prisme jardinier : tirs en spirale |
+  | 5-2. L'Ascenseur orbital | tours claires, câbles et souffles | Faucon de garde : passages et bombes |
+
+  Une fois le boss d'un secteur battu, son second niveau se choisit aussi sur la carte (*Niveau*). Les défis, le
+  Speedrun et les classements ne changent pas.
+
+  ![Les cinq seconds niveaux et le Colosse des Neiges](docs/niveaux2.jpg)
 - **Un mini-boss à mi-parcours** des secteurs 1 à 5 (Bélier blindé, Spectre de Givre, Marteleur,
   Chasseur du Nexus, Crabe cuirassé), dans une salle qui se referme ; la seconde moitié du secteur s'ouvre
   ensuite. Dans le secteur 6, un croiseur arrête le défilement tant qu'il n'est pas détruit.
@@ -390,4 +406,5 @@ partie du jeu.
   sur l'écran ; les conseils nomment alors les boutons de la manette.
 - **Plein écran sur iPhone** (1.88) : icône et réglages pour l'écran d'accueil, avec les étapes expliquées depuis l'écran titre.
 - **Speedrun** (1.90) : l'aventure entière contre la montre, avec temps de passage, écarts et résultat à partager.
+- **Seconds niveaux** (1.99) : 1-2 à 5-2, cinq ambiances et cinq gardiens.
 - **Classement du Speedrun et application iOS** (1.95) : septième classement mondial, et première version de test pour iPhone et iPad.
