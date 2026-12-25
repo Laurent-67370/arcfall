@@ -1993,7 +1993,7 @@ function modeEnd(ok) { // bilan, record et prime d'éclats
   else if (mode === 'speed') { const old = save.speed[k]; res.pay = 60; res.gaps = splits.map((v, i) => splitGap(i, old)); if (!old || t < old[old.length - 1]) { save.speed[k] = splits.slice(); res.rec = true; } L.push(['Temps', fmtRun(t)], [res.rec && old ? 'Ancien record' : 'Meilleur temps', fmtRun(old ? old[old.length - 1] : t)], ['Morts', runDeaths]); }
   else { const D = save.day; if (D.d !== day.id) Object.assign(D, { d: day.id, t: 0 }); if (ok) { if (!D.t) { res.pay = 30; D.n = (D.n | 0) + 1; } if (!D.t || t < D.t) { D.t = t; res.rec = true; } } L.push(['Épreuve', day.rule.n], ['Temps', fmtTime(t)]); if (D.t) L.push(['Meilleur temps du jour', fmtTime(D.t)]); L.push(['Défis réussis', D.n | 0]); }
   if (mode !== 'speed') L.push(['Score', score]); save.bank += res.pay; writeSave(); P.res = Object.assign(res, { L }); AU.arc(false); state = 'mend'; stateT = 0; Music.play(ok ? 'win' : null); checkAch();
-  if (mode === 'daily') { if (ok && day.id === todayId()) submitScore('daily', t * 1000); } else if (k && mode !== 'speed') { if (mode === 'surv') submitScore('surv', wave.n - (wave.paid ? 0 : 1)); else if (ok) submitScore('rush', t * 1000); } // ni en facile, ni pour un défi d'un autre jour
+  if (mode === 'daily') { if (ok && day.id === todayId()) submitScore('daily', t * 1000); } else if (k) { if (mode === 'surv') submitScore('surv', wave.n - (wave.paid ? 0 : 1)); else if (ok) submitScore(mode, t * 1000); } // ni en facile, ni pour un défi d'un autre jour
 }
 function renderModeEnd() {
   const r = P.res, ok = r.ok || (mode === 'surv' && r.rec); out.fillStyle = 'rgba(5,3,12,0.78)'; out.fillRect(OX, OY, W * S, H * S);
@@ -2088,6 +2088,7 @@ function drawToast(dt) {
 function nativeCall(f, ...a) { try { if (NATIVE && NATIVE[f]) return NATIVE[f](...a); } catch (e) { /* ancienne application */ } return undefined; }
 const online = () => nativeCall('online') === true;
 function submitScore(board, v) { if (v > 0) nativeCall('submitScore', board, Math.round(v)); }
+function sendSpeed() { for (const q of save.speed.slice(1)) if (q) submitScore('speed', q[q.length - 1] * 1000); } // courses faites avant l'ouverture du classement ; pas en facile
 let shareWait = null;
 function shareResult() {
   const r = P.res, t = fmtTime(runTime + time), url = 'https://laurent-67370.github.io/arcfall/';
@@ -4613,7 +4614,7 @@ function frame(now) {
   render(); drawToast(fdt); if (upright()) drawRotate();
   requestAnimationFrame(frame);
 }
-applyOpts(); Music.play('title');
+applyOpts(); Music.play('title'); sendSpeed();
 { const n = checkAch(true), got = ACH.filter(a => save.ach[a.k]).map(a => a.k); if (got.length) nativeCall('unlock', got.join(',')); // une partie transférée arrive avec des succès que Google ne connaît pas
   if (n) toast(`${n} SUCCÈS DÉJÀ MÉRITÉ${n > 1 ? 'S' : ''}`, `+ ◆ ${n * ACH_PAY} · à voir dans la Collection`); }
 checkUpdate();

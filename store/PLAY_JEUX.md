@@ -26,7 +26,7 @@ Les libellés de la Play Console changent parfois : cherchez le plus proche.
 
 Les classements n'existent que dans l'édition du Play Store.
 
-## 3. Créer les six classements
+## 3. Créer les sept classements
 
 | Classement | Format | Ordre | Limites | Identifiant à remplir |
 |---|---|---|---|---|
@@ -36,14 +36,15 @@ Les classements n'existent que dans l'édition du Play Store.
 | Survie (vagues) | numérique, sans décimale | plus élevé = meilleur | 1 à 999 | `leaderboard_surv` |
 | Enchaînement des boss | **temps** | **moins élevé = meilleur** | minimum `60000` (1 minute, en millisecondes) | `leaderboard_rush` |
 | Défi du jour | **temps** | **moins élevé = meilleur** | minimum `20000` (20 secondes, en millisecondes) | `leaderboard_daily` |
+| Speedrun | **temps** | **moins élevé = meilleur** | minimum `180000` (3 minutes, en millisecondes) | `leaderboard_speed` |
 
-Le défi change chaque jour : son classement se lit dans l'onglet **« Aujourd'hui »** de Google. La survie et
-l'enchaînement des boss ne comptent pas en Facile. Les scores viennent du téléphone et ne sont pas vérifiés
+Le défi change chaque jour : son classement se lit dans l'onglet **« Aujourd'hui »** de Google. La survie,
+l'enchaînement des boss et le speedrun ne comptent pas en Facile. Les scores viennent du téléphone et ne sont pas vérifiés
 par un serveur : les limites n'écartent que les valeurs aberrantes.
 
 ## 4. Remplir, tester, publier
 
-1. Inscrivez l'ID du projet et les six identifiants (`CgkI…`) dans `play_games.xml`.
+1. Inscrivez l'ID du projet et les sept identifiants (`CgkI…`) dans `play_games.xml`.
 2. **Play Jeux → Testeurs** : ajoutez votre compte Google. Avant publication, seuls les testeurs peuvent se connecter.
 3. Installez la nouvelle version, puis *Collection → Classements mondiaux*.
 4. **Play Jeux → Publication** : publiez la configuration. Les classements sont alors ouverts à tous.

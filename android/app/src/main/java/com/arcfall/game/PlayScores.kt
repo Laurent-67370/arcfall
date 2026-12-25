@@ -128,7 +128,7 @@ internal class PlayScores(private val activity: Activity) {
         const val WAITING = "achievements"
         const val DAILY = "daily"
         const val DAILY_DATE = "daily_date"
-        val BOARDS = listOf("adv0", "adv1", "adv2", "surv", "rush", DAILY)
-        val TIMES = setOf("rush", DAILY) // en millisecondes : le plus petit gagne
+        val BOARDS = listOf("adv0", "adv1", "adv2", "surv", "rush", "speed", DAILY)
+        val TIMES = setOf("rush", "speed", DAILY) // en millisecondes : le plus petit gagne
     }
 }
