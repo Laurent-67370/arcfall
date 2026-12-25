@@ -9,7 +9,8 @@ Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` 
 
 > **In English:** Arcfall is an original run-and-gun with six sectors, giant bosses, secrets, daily challenges and a
 > speedrun mode. [Play it in your browser](https://laurent-67370.github.io/arcfall/): the game is in English
-> when your device is (or set it in *Options → Langue / Language*).
+> when your device is (or set it in *Options → Langue / Language*). An
+> [iOS test build](https://github.com/Laurent-67370/arcfall-ios) is available for LiveContainer, SideStore and AltStore.
 
 **Jouer tout de suite**
 
@@ -17,14 +18,18 @@ Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` 
 - en français ou en anglais (selon la langue de l'appareil, réglable dans *Options → Langue / Language*) ;
 - sur Android : [télécharger arcfall.apk](https://github.com/Laurent-67370/arcfall/releases/download/arcfall-apk/arcfall.apk)
   (voir [Android](#android) pour l'installation) ;
-- sur iPhone et iPad : la version navigateur, dans Safari, appareil à l'horizontale. Sur iPhone, Safari ne permet pas le
+- sur iPhone et iPad, sans rien installer : la version navigateur, dans Safari, appareil à l'horizontale. Sur iPhone, Safari ne permet pas le
   plein écran : *Partager → Sur l'écran d'accueil* crée une icône qui ouvre le jeu sans les barres de Safari ;
+- sur iPhone et iPad, en application : [version de test](https://github.com/Laurent-67370/arcfall-ios/releases), pour les
+  habitués de LiveContainer, SideStore ou AltStore (voir [iPhone et iPad](#iphone-et-ipad)) ;
 - sur le Google Play Store : en test fermé, avant la sortie publique.
 
 ![Écran titre, les six secteurs (Terres de Braise, Cavernes de Givre, Forge Abyssale, Citadelle du Nexus, Cité engloutie, Orbite brisée) et le Léviathan](docs/apercu.jpg)
 
 ## Nouveautés récentes
 
+- **application iPhone et iPad** (1.95, en test) : le jeu complet, hors ligne, en plein écran et en paysage ;
+- **classement mondial du Speedrun** (1.95), dans l'édition du Play Store ;
 - **Speedrun** (1.90) : les six secteurs contre la montre, à équipement égal, avec temps de passage et résultat à partager ;
 - **plein écran sur iPhone** (1.88), par une icône sur l'écran d'accueil ;
 - **manette sur téléphone et tablette** (1.84) : les boutons tactiles s'effacent quand elle sert ;
@@ -119,7 +124,7 @@ les ramène. Dans un navigateur mobile, touchez l'écran une fois au début : le
   dans l'arène.
 - Il n'y a qu'une partie enregistrée : la première balise d'une nouvelle partie remplace
   l'ancienne. Les secteurs débloqués, les réglages et le record sont conservés à part.
-- La sauvegarde reste sur l'appareil : celles du navigateur, de l'APK et de l'édition Play Store sont séparées.
+- La sauvegarde reste sur l'appareil : celles du navigateur, de l'APK, de l'édition Play Store et de l'application iOS sont séparées.
   *Options → Transférer ma partie* copie la partie sous forme de code, à coller dans l'autre version.
 
 ## Atelier et médailles
@@ -211,6 +216,17 @@ la progression) que si les deux sont signées avec la même clé. Le workflow la
 GitHub `ARCFALL_KEYSTORE` (*Settings → Secrets and variables → Actions*) : un keystore PKCS12 encodé
 en base64, alias et mot de passe `arcfall`. Sans ce secret, l'APK est compilé mais pas publié. Gardez
 une copie de la clé : perdue, elle ne se remplace pas sans désinstaller le jeu.
+
+## iPhone et iPad
+
+L'application iOS est dans son propre dépôt, [arcfall-ios](https://github.com/Laurent-67370/arcfall-ios). Elle embarque
+ce jeu tel quel avec Capacitor et demande iOS 16 ou plus récent. C'est une version de test, sans compte Apple Developer :
+
+- l'IPA n'est pas signé et s'installe avec LiveContainer, SideStore ou AltStore ;
+- il n'y a ni classements en ligne ni succès Google Play Jeux ;
+- la partie jouée dans Safari se reprend avec *Options → Transférer ma partie*.
+
+Le jeu se modifie toujours ici : `scripts/sync-web.sh`, dans l'autre dépôt, en copie la dernière version.
 
 ## Contenu
 
@@ -374,3 +390,4 @@ partie du jeu.
   sur l'écran ; les conseils nomment alors les boutons de la manette.
 - **Plein écran sur iPhone** (1.88) : icône et réglages pour l'écran d'accueil, avec les étapes expliquées depuis l'écran titre.
 - **Speedrun** (1.90) : l'aventure entière contre la montre, avec temps de passage, écarts et résultat à partager.
+- **Classement du Speedrun et application iOS** (1.95) : septième classement mondial, et première version de test pour iPhone et iPad.
