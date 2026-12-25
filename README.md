@@ -7,7 +7,7 @@ mode boule, smart bomb), avec un confort de jeu actuel.
 Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` ne contient que l'icône de l'écran d'accueil). Le jeu tient dans `index.html` et
 `game.js`, sans dépendance ni étape de compilation.
 
-> **In English:** Arcfall is an original run-and-gun with eleven levels across six sectors, giant bosses, secrets, daily challenges and a
+> **In English:** Arcfall is an original run-and-gun with twelve levels across six sectors, giant bosses, secrets, daily challenges and a
 > speedrun mode. [Play it in your browser](https://laurent-67370.github.io/arcfall/): the game is in English
 > when your device is (or set it in *Options → Langue / Language*). An
 > [iOS test build](https://github.com/Laurent-67370/arcfall-ios) is available for LiveContainer, SideStore and AltStore.
@@ -44,6 +44,9 @@ L'APK autonome ne compte pas pour ce test. Les remarques sont les bienvenues dan
 
 ## Nouveautés récentes
 
+- **voies hautes** (1.107) : quatorze routes suspendues au-dessus des secteurs 1 à 5 et de leurs seconds niveaux ; avec les galeries, jusqu'à
+  trois chemins à la fois ;
+- **un second niveau en vaisseau** (1.107) : le 6-2, ses voies à choisir et son gardien ;
 - **image plein cadre** (1.101) : le décor remplit tout l'écran, de l'iPad aux téléphones les plus allongés ;
 - **un second niveau par secteur** (1.99) : cinq nouveaux niveaux, de 1-2 à 5-2, avec leur ambiance et leur gardien ;
 - **application iPhone et iPad** (en test depuis la 1.95, à jour en 1.101) : le jeu complet, hors ligne, en plein écran et en paysage ;
@@ -280,8 +283,8 @@ Le jeu se modifie toujours ici : `scripts/sync-web.sh`, dans l'autre dépôt, en
   Le score, les vies et les armes passent d'un secteur à l'autre. Chaque secteur terminé est
   débloqué dans le menu ; en commençant directement à un secteur avancé, on reçoit un
   équipement adapté. Les ennemis gagnent 25 % de résistance par secteur.
-- **Un second niveau** après le boss des secteurs 1 à 5, sur la route du secteur suivant. Il a sa galerie profonde,
-  ses courants d'air, ses quatre médailles (comptées à part) et se termine par un gardien et un portail :
+- **Un second niveau** par secteur, après son boss, avec ses quatre médailles (comptées à part) et son gardien. Du 1-2 au 5-2,
+  il suit la route du secteur suivant, avec une galerie profonde et une voie haute ; le 6-2 se joue en vaisseau après le Léviathan :
 
   | Niveau | Ambiance | Gardien |
   |---|---|---|
@@ -290,6 +293,7 @@ Le jeu se modifie toujours ici : `scripts/sync-web.sh`, dans l'autre dépôt, en
   | 3-2. La Raffinerie de Soufre | cuves jaunes et lave | Foreuse V-9 : elle creuse et jaillit sous vos pieds |
   | 4-2. Les Jardins de Données | arbres de circuits, cité turquoise | Prisme jardinier : tirs en spirale |
   | 5-2. L'Ascenseur orbital | tours claires, câbles et souffles | Faucon de garde : passages et bombes |
+  | 6-2. Les Anneaux d'Aurore | anneaux de la planète ; des cloisons séparent l'écran en voies, à choisir | Veilleur des anneaux : on tire entre ses trois boucliers tournants |
 
   Une fois le boss d'un secteur battu, son second niveau se choisit aussi sur la carte (*Niveau*). Les défis, le
   Speedrun et les classements ne changent pas.
@@ -331,6 +335,11 @@ Le jeu se modifie toujours ici : `scripts/sync-web.sh`, dans l'autre dépôt, en
   progression et record sauvegardés, bilan de fin de secteur avec bonus de temps et de secrets.
 - **Rendu** : 400×225 pixels mis à l'échelle, halo lumineux additif, six plans de profondeur,
   particules, tremblements d'écran, arrêt sur image aux impacts, HUD net en haute résolution.
+- **Voies hautes** : une ou deux par secteur et une par second niveau (1 à 5), au-dessus du parcours. On y monte en sautant sur la plaque
+  d'un **souffle suspendu**, et on en redescend où l'on veut. Îles, passerelles, tours, ruines à traverser ou à longer par le toit ; leurs
+  éclats sont un bonus.
+
+  ![Voies hautes des secteurs 1, 2 et 4 et du 4-2 ; niveau 6-2 et son gardien](docs/voies.jpg)
 - **Galeries profondes** : deux par secteur (1 à 5), sous le parcours principal. On y descend par la trappe d'un puits
   et on en remonte par un **courant d'air** (bas pour redescendre). Grandes salles à étages, galeries doubles, lacs,
   souffles, balises et récompenses ; leurs éclats sont un bonus que la médaille *Éclats* n'exige pas. La musique s'y étouffe.
@@ -444,3 +453,4 @@ partie du jeu.
 - **Classement du Speedrun et application iOS** (1.95) : septième classement mondial, et première version de test pour iPhone et iPad.
 - **Seconds niveaux** (1.99) : 1-2 à 5-2, cinq ambiances et cinq gardiens.
 - **Image plein cadre** (1.101) : fini les bandes noires sur la plupart des écrans. Une fenêtre de 400 × 225 règle toujours la caméra, les combats et les menus ; le décor est dessiné autour, jusqu'à 512 × 301.
+- **Niveaux ouverts** (1.107) : quatorze voies hautes et le niveau 6-2 en vaisseau. Elles sont ajoutées après tout le reste : les parties enregistrées avant restent valables.
