@@ -1850,6 +1850,7 @@ const EN = {
   'LA RAFFINERIE DE SOUFRE': 'THE SULPHUR REFINERY', 'Les cuves débordent : ne tombez pas': 'The vats are overflowing: don\'t fall', 'LES CUVES OUBLIÉES': 'THE FORGOTTEN VATS', 'FOREUSE V-9': 'V-9 DRILLER', 'Quand le sol tremble, éloignez-vous': 'When the ground shakes, move away',
   'LES JARDINS DE DONNÉES': 'THE DATA GARDENS', 'Ici, le Nexus rêvait encore': 'Here, the Nexus could still dream', 'LES RACINES DU RÉSEAU': 'THE ROOTS OF THE NETWORK', 'PRISME JARDINIER': 'GARDENER PRISM', 'Glissez-vous entre les spirales': 'Slip between the spirals',
   'L\'ASCENSEUR ORBITAL': 'THE ORBITAL ELEVATOR', 'Les souffles vous portent : montez vers l\'orbite': 'The updrafts carry you: climb towards orbit', 'LES CONTREPOIDS': 'THE COUNTERWEIGHTS', 'FAUCON DE GARDE': 'GUARD FALCON', 'Il bombarde en passant : restez en mouvement': 'It bombs as it flies over: keep moving',
+  'UN PROBLÈME EST SURVENU': 'SOMETHING WENT WRONG', 'Votre partie est enregistrée : touchez Continuer': 'Your run is saved: tap Continue',
   'NIVEAU': 'LEVEL', 'UNIQUE': 'SINGLE', 'BATTEZ LE BOSS': 'BEAT THE BOSS',
   'LES TERRES DE BRAISE': 'THE EMBER LANDS', 'Atteignez le gardien à l\'est': 'Reach the guardian in the east', 'GARDIEN HEXACŒUR': 'HEXACORE GUARDIAN', 'HEXACŒUR': 'HEXACORE', 'Détruisez le noyau !': 'Destroy the core!', 'LE NOYAU SURCHAUFFE !': 'THE CORE IS OVERHEATING!',
   'LES CAVERNES DE GIVRE': 'THE FROST CAVERNS', 'Le sol gelé glisse, les stalactites tombent': 'Frozen ground slips, icicles fall', 'SENTINELLE CRYO': 'CRYO SENTINEL', 'CRYO': 'CRYO', 'Brisez son cœur de glace !': 'Shatter its heart of ice!', 'LA SENTINELLE SE FISSURE !': 'THE SENTINEL IS CRACKING!',
@@ -5049,14 +5050,24 @@ state = 'title'; stateT = 0; cam = { x: 0, y: 0 }; time = 0;
 let clock = 0;
 let last = performance.now(), acc = 0;
 const STEP = 1 / 60;
+let crashN = 0, crashT = -9; // une erreur ne doit pas figer le jeu : l'image suivante est toujours demandée
 function frame(now) {
+  requestAnimationFrame(frame);
+  try { step(now); } catch (e) { recover(e); }
+}
+function recover(e) {
+  if (window.console) console.error(e);
+  crashN = clock - crashT < 2 ? crashN + 1 : 1; crashT = clock; acc = 0; for (const c of [g, gg, out]) { for (let i = 0; i < 12; i++) c.restore(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.setLineDash([]); }
+  if (crashN < 30) return; crashN = 0; // l'erreur revient à chaque image : retour au titre, la partie enregistrée est intacte
+  try { story = null; grab = null; mode = null; wave = null; AU.arc(false); goTitle(); toast('UN PROBLÈME EST SURVENU', 'Votre partie est enregistrée : touchez Continuer'); } catch (x) { location.reload(); }
+}
+function step(now) {
   if (state === 'play' && save.q === 0 && !lowQ && !document.hidden) { slowT = Math.max(0, slowT + (now - last > 24 ? 1 : -0.5)); if (slowT > 150) lowQ = true; } // appareil lent : on allège la lumière
   const fdt = Math.min(0.1, (now - last) / 1000); acc += fdt; clock += Math.min(0.1, (now - last) / 1000); last = now;
   while (acc >= STEP) { readInput(); update(STEP); acc -= STEP; }
   if (innerWidth !== viewW || innerHeight !== viewH) resize(); // barre d'adresse apparue ou repliée, rotation
   if (upright() && state === 'play') window.__nativePause();
   render(); shift(0, -HY0, () => drawToast(fdt)); if (upright()) drawRotate();
-  requestAnimationFrame(frame);
 }
 applyOpts(); Music.play('title'); sendSpeed();
 { const n = checkAch(true), got = ACH.filter(a => save.ach[a.k]).map(a => a.k); if (got.length) nativeCall('unlock', got.join(',')); // une partie transférée arrive avec des succès que Google ne connaît pas
