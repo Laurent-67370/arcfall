@@ -1240,15 +1240,15 @@ let stage = 0; // 0 : secteur, 1 : son second niveau
 let LV = LEVELS[0], TH = THEMES.ember;
 
 // rendu du décor en tuiles (une seule fois)
-const levelCvs = document.createElement('canvas'), BAND = 256; // peint en grand, puis découpé en bandes de 256 tuiles : au-delà de 8192 px, certains téléphones refusent la texture
+const BAND = 256; // bandes de 256 tuiles, peintes une à une : une image de plus de 8192 px, même provisoire, fige certains téléphones
 const SIDE = 4; let lc, levelB = [], backB = [], sideB = [];
-function bands(src) { const l = []; for (let x = 0; x < src.width; x += BAND * T) { const c = document.createElement('canvas'); c.width = Math.min(BAND * T, src.width - x); c.height = src.height; c.getContext('2d').drawImage(src, -x, 0); l.push(c); } src.width = src.height = 1; return l; }
+function bands(paint) { // paint(contexte, première tuile, dernière tuile) : le contexte garde les coordonnées du niveau
+  const l = []; for (let k = 0; k * BAND < LW; k++) { const c = document.createElement('canvas'), x1 = Math.min(LW, (k + 1) * BAND); c.width = (x1 - k * BAND) * T; c.height = LH * T; const x = c.getContext('2d'); x.translate(-k * BAND * T, 0); paint(x, k * BAND, x1); x.setTransform(1, 0, 0, 1, 0, 0); l.push(c); } return l;
+}
 function drawBands(l, cx, cy) { for (let k = Math.max(0, Math.floor((cx + VL) / (BAND * T))); k < l.length && k * BAND * T < cx + VR; k++) drawBand(l[k], k * BAND * T, cx, cy); }
 function drawBand(c, X, cx, cy) { const a = Math.max(0, cx + VL - X), w = Math.min(c.width - a, cx + VR - X - a), b = Math.max(0, cy + VT), h = Math.min(c.height, cy + VB) - b; if (w > 0 && h > 0) g.drawImage(c, a, b, w, h, X + a - cx, b - cy, w, h); }
 function renderLevel() {
-  levelCvs.width = LW * T; levelCvs.height = LH * T; lc = levelCvs.getContext('2d');
-  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) tileHD(x, y);
-  levelB = bands(levelCvs); padding = true;
+  levelB = bands((c, x0, x1) => { lc = c; const a = Math.max(0, x0 - 3), b = Math.min(LW, x1 + 3); for (let y = 0; y < LH; y++) for (let x = a; x < b; x++) tileHD(x, y); }); padding = true;
   sideB = [-SIDE, LW].map(x0 => { const c = mkc(SIDE * T, LH * T); lc = c.getContext('2d'); lc.translate(-x0 * T, 0); for (let y = 0; y < LH; y++) for (let x = x0; x < x0 + SIDE; x++) tileHD(x, y); return c; }); padding = false;
 }
 function redrawAround(tx, ty) { for (let k = Math.max(0, Math.floor((tx - 3) / BAND)); k <= Math.floor((tx + 3) / BAND) && k < levelB.length; k++) { lc = levelB[k].getContext('2d'); lc.setTransform(1, 0, 0, 1, -k * BAND * T, 0); redrawIn(tx, ty); lc.setTransform(1, 0, 0, 1, 0, 0); } }
@@ -1322,8 +1322,7 @@ function matAt(x, y) {
   if (inR(x, y, 96, 14, 131, 37) || inR(x, y, 132, 14, 167, 16) || inR(x, y, 140, 26, 159, 36) || inR(x, y, 178, 32, 180, 37) || inR(x, y, 196, 30, 198, 37) || inR(x, y, 59, 17, 65, 22) || inR(x, y, 14, 33, 19, 37)) return 'brick';
   return 'rock';
 }
-const backCvs = mkc(1, 1);
-let bk = null, bkOf = null, LIGHTS = [], WATER = [], FALLS = [], TUFTS = [];
+let bkOf = null, LIGHTS = [], WATER = [], FALLS = [], TUFTS = [];
 function tileHD(tx, ty) {
   const px = tx * T, py = ty * T, t = tget(tx, ty), c = lc, tex = hdTextures(), A = TH.art;
   c.clearRect(px, py, T, T);
@@ -1436,9 +1435,11 @@ function propsEmbers(c) { // accessoires du secteur 1, placés à la main
   PR.pipe(c, X0 - 4 * T, 25.6 * T, X0 + 25 * T); PR.pipe(c, X0 - 4 * T, 35.4 * T, X0 + 25 * T); PR.gear(c, X0 + 90, 33 * T, 34); PR.gear(c, X0 + 320, 33 * T, 40); PR.gear(c, X0 + 272, 35.6 * T, 20);
 }
 function buildBack() { // murs de fond et accessoires
-  LIGHTS = []; WATER = []; FALLS = []; TUFTS = [];
-  backCvs.width = LW * T; backCvs.height = LH * T; bk = backCvs.getContext('2d'); const c = bk, tex = hdTextures();
-  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) if (bgmap[y * LW + x]) {
+  backB = bands(paintBack);
+}
+function paintBack(c, x0, x1) { // rejoué pour chaque bande : lumières, eau et herbes repartent de zéro
+  LIGHTS = []; WATER = []; FALLS = []; TUFTS = []; const tex = hdTextures();
+  for (let y = 0; y < LH; y++) for (let x = x0; x < x1; x++) if (bgmap[y * LW + x]) {
     const m = x >= ARENA - 4 || inRoom(x) ? 'bgMetal' : ((TH === THEMES.ember && x < 66) || vnoise(x / 9, y / 7, 999, 2) > 0.58) ? 'bgBrick' : 'bgRock';
     c.drawImage(tex[m], x * T % 256, y * T % 256, T, T, x * T, y * T, T, T);
   }
@@ -1447,7 +1448,6 @@ function buildBack() { // murs de fond et accessoires
   if (TH.art.tuft) for (let x = 0; x < ARENA - 4; x++) for (let y = 1; y < LH; y++) if (tget(x, y) === ROCK && tget(x, y - 1) === EMPTY && matAt(x, y) === 'rock' && hash(x, y * 3) > 0.45) TUFTS.push([x * T + hash(y, x) * 10, y * T, 4 + hash(x, y) * 7]);
   for (const l of LIGHTS) l.ph = hash(l.x | 0, l.y | 0) * 7;
   for (const e of CHECKS) LIGHTS.push({ x: e.tx * T + 8, y: e.ty * T - 8, r: 70, col: '#4f8cff', a: 0.4, ph: 0 });
-  backB = bands(backCvs);
 }
 // --- plans de fond : 6 profondeurs
 const BN = 800, BH = 330;
@@ -5082,7 +5082,7 @@ window.__arcfall = { AU, Music, pick(l) { const i = menuDef().items.findIndex(t 
   get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get hatches() { return HATCHES; }, get deeps() { return DEEPS; }, get lifts() { return LIFTS; }, get LH() { return LH; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get view() { return { VL, VR, VT, VB, S, OX, OY, HX0, HY0, cw: cvs.width, ch: cvs.height }; }, get arena() { return ARENA; }, get LW() { return LW; },
   get menu() { const m = menuDef(); return m && { y: m.y, gap: m.gap || 14, sel: menuSel, items: m.items.map(i => i.label) }; },
   get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get padOn() { return padOn; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? tipText() : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },
-  tile: (x, y) => tget(x, y),
+  tile: (x, y) => tget(x, y), get bands() { return [levelB, backB]; }, get decor() { return [LIGHTS, WATER, FALLS, TUFTS]; },
   warp(tx, ty) { P.x = tx * T; P.y = ty * T - P.h; snapCam(); },
   god() { P.maxhp = P.hp = 99999; P.inv = 1e9; },
   tr, get miss() { return [...trMiss]; }, get lang() { return LANG; }, get grab() { return grab && grab.a; }, get kb() { return KB; }, get pad() { return PAD; }, get EN() { return EN; },
