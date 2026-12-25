@@ -1536,6 +1536,7 @@ const EN = {
   'COMMANDES': 'CONTROLS', 'OPTIONS': 'OPTIONS', 'ATELIER': 'WORKSHOP', 'MÉDAILLES': 'MEDALS', 'DÉFIS': 'CHALLENGES', 'COLLECTION': 'COLLECTION', 'SUCCÈS': 'ACHIEVEMENTS', 'ARCHIVES': 'ARCHIVES', 'TRANSFÉRER MA PARTIE': 'TRANSFER MY SAVE', 'TRANSFERT': 'TRANSFER', 'ACQUIS': 'OWNED', 'ARMURE': 'ARMOUR', 'Prochaine couleur': 'Next colour', 'en terminant la partie +1': 'finish new game +1', 'en terminant l\'aventure': 'finish the adventure', 'Toutes les couleurs sont débloquées': 'Every colour is unlocked', 'Quatre défis par secteur': 'Four goals per sector', 'RETOUR': 'BACK',
   // défis
   'ENCHAÎNEMENT DES BOSS': 'BOSS RUSH', 'SURVIE': 'SURVIVAL', 'DÉFI DU JOUR': 'DAILY CHALLENGE', 'ARSENAL COMPLET': 'FULL ARSENAL', 'Les quatre armes, trois novas': 'All four weapons, three novas', 'LANCE SEULE': 'LANCE ONLY', 'RICOCHET SEUL': 'RICOCHET ONLY', 'TRAQUEUR SEUL': 'SEEKER ONLY', 'Une seule arme, au niveau maximum': 'A single weapon, at maximum level', 'VERRE': 'GLASS', 'Dégâts doublés, donnés comme reçus': 'Double damage, dealt and taken', 'SANS FILET': 'NO SAFETY NET', 'Une seule vie, cinq novas': 'A single life, five novas', 'Une seule vie : tenez le plus de vagues possible': 'A single life: survive as many waves as you can',
+  'SPEEDRUN': 'SPEEDRUN', 'Les six secteurs, le plus vite possible': 'All six sectors, as fast as you can', 'Les six secteurs contre la montre, même équipement pour tous': 'All six sectors against the clock, same gear for everyone', 'Vies illimitées, d\'une seule traite': 'Unlimited lives, in one sitting', '◆ 60 à l\'arrivée': '◆ 60 at the finish', 'Passage': 'Split', 'Ancien record': 'Previous best', 'Morts': 'Deaths', 'Survie, boss et speedrun ; un record par difficulté': 'Survival, bosses and speedrun; one record per difficulty',
   'Boss vaincus': 'Bosses beaten', 'Meilleur temps': 'Best time', 'Vagues repoussées': 'Waves cleared', 'Meilleure série': 'Best run', 'Épreuve': 'Rule', 'Meilleur temps du jour': 'Best time today', 'Défis réussis': 'Challenges won', 'DÉFI RÉUSSI !': 'CHALLENGE WON!', 'FIN DE LA SURVIE': 'SURVIVAL OVER', 'DÉFI ÉCHOUÉ': 'CHALLENGE FAILED', 'NOUVEAU RECORD !': 'NEW RECORD!',
   'Même parcours pour tous': 'Same course for everyone', '◆ 30 à la première réussite': '◆ 30 for your first win', 'Des vagues sans fin, un mini-boss toutes les cinq vagues': 'Endless waves, a mini-boss every five waves', 'Une seule vie': 'A single life', '◆ 2 par vague repoussée': '◆ 2 per wave cleared', 'ENCHAÎNEMENT DES BOSS (VERROUILLÉ)': 'BOSS RUSH (LOCKED)', 'Tous les boss à la suite, contre la montre': 'Every boss in a row, against the clock', 'Atteignez le secteur 4 pour l\'ouvrir': 'Reach sector 4 to unlock it', '◆ 40 à chaque réussite': '◆ 40 for each win', 'DIFFICULTÉ': 'DIFFICULTY', 'Pour la survie et les boss ; un record par difficulté': 'For survival and boss rush; one record per difficulty', 'Le défi du jour se joue toujours en normal': 'The daily challenge is always played on normal', 'Votre aventure enregistrée n\'est pas modifiée': 'Your saved adventure is not affected',
   'Ennemis d\'élite, boss plus rapides et nouvelle attaque': 'Elite enemies, faster bosses with a new attack', 'Les élites explosent en salve quand ils meurent': 'Elites burst into a volley when they die', 'Les capsules de soin rendent moins de vie': 'Health pods restore less', 'Les boss doublent leur nouvelle attaque': 'Bosses double their new attack', 'Les boss sont enragés dès le début': 'Bosses are enraged from the start',
@@ -1715,6 +1716,7 @@ save.unlocked = clamp(save.unlocked | 0, 0, LEVELS.length - 1); save.diff = clam
 for (const [k, n] of [['mus', 10], ['sfx', 10], ['q', 2], ['assist', 1], ['map', 1], ['tuto', 1], ['tut', 255], ['bs', 3], ['ba', 2], ['aim', 2], ['auto', 1], ['lh', 1], ['vib', 1], ['shk', 2], ['fla', 2], ['big', 1], ['con', 1], ['rim', 1], ['ngMax', 5], ['ngEnd', 5], ['cyc', 5], ['seen', 15], ['talk', 65535], ['kills', 1e9]]) save[k] = clamp(save[k] | 0, 0, n);
 if (!save.btn || typeof save.btn !== 'object') save.btn = {};
 for (const k of ['rush', 'surv']) save[k] = DIFFS.map((d, i) => Array.isArray(save[k]) && save[k][i] > 0 ? +save[k][i] : 0); // records des défis, par difficulté
+save.speed = DIFFS.map((d, i) => { const q = Array.isArray(save.speed) && save.speed[i]; return Array.isArray(q) && q.length === LEVELS.length && q.every((v, j) => v > (j ? q[j - 1] : 0)) ? q.map(Number) : 0; }); // meilleure course : temps de passage à la fin de chaque secteur
 if (save.rushN !== LEVELS.length) { save.rush = [0, 0, 0]; save.rushN = LEVELS.length; } // un boss de plus : nouveaux records
 if (!save.day || typeof save.day !== 'object') save.day = {};
 setLang(); loadBinds(); // une partie d'avant la traduction reste en français
@@ -1747,7 +1749,7 @@ save.ngu = [0, 1, 2, 3, 4].map(i => Array.isArray(save.ngu) ? clamp(save.ngu[i] 
 save.arch = LEVELS.map((l, i) => { const all = (1 << ARCH_N[i]) - 1; return save.med[i] & 4 ? all : (Array.isArray(save.arch) ? save.arch[i] | 0 : 0) & all; }); // médaille Secrets déjà gagnée : archives acquises
 if (!save.ach || typeof save.ach !== 'object') save.ach = {};
 save.bank = save.bank < 0 || !(save.bank >= 0) ? save.unlocked * 30 : save.bank | 0; // ancienne sauvegarde : prime pour les secteurs déjà libérés
-const up = k => mode === 'daily' ? DAY_UP[k] | 0 : save.up[k], bits = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3 & 1), medals = () => save.med.reduce((a, v) => a + bits(v), 0);
+const up = k => mode === 'daily' ? DAY_UP[k] | 0 : mode === 'speed' ? 0 : save.up[k], bits = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1) + (v >> 3 & 1), medals = () => save.med.reduce((a, v) => a + bits(v), 0);
 save.skin = clamp(save.skin | 0, 0, SKINS.length - 1); const skinOk = k => k.need <= medals() && save.ngMax >= (k.ng || 0); if (!skinOk(SKINS[save.skin])) save.skin = 0;
 let deaths = 0, runLive = false; // morts dans le secteur ; la partie enregistrée est-elle celle qu'on joue ?
 const maxHp = () => 100 + 20 * up('hp');
@@ -1886,6 +1888,7 @@ function quitGame() {
 }
 function sectorClear() {
   if (mode === 'rush' && ++rushN < LEVELS.length) { runTime += time; rushNext(); return; }
+  if (mode === 'speed') { splits.push(runTime + time); runDeaths += deaths; if (sector < LEVELS.length - 1) { runTime += time; speedNext(); return; } }
   if (mode) { modeEnd(true); return; }
   const last = sector === LEVELS.length - 1;
   const bonus = Math.max(0, Math.floor((900 - time) * 20)) + secretsFound * 3000 + cyc * 4000 + (last ? Math.max(0, P.lives) * 2000 : 0);
@@ -1905,8 +1908,8 @@ function sectorClear() {
 }
 
 // ---------------------------------------------------------------- défis : boss en chaîne, survie, défi du jour
-let mode = null, wave = null, day = null, rushN = 0, survSel = 0; // mode : null (aventure) | 'rush' | 'surv' | 'daily'
-const MODES = { rush: 'ENCHAÎNEMENT DES BOSS', surv: 'SURVIE', daily: 'DÉFI DU JOUR' };
+let mode = null, wave = null, day = null, rushN = 0, survSel = 0, splits = [], runDeaths = 0; // mode : null (aventure) | 'rush' | 'surv' | 'daily' | 'speed'
+const MODES = { rush: 'ENCHAÎNEMENT DES BOSS', surv: 'SURVIE', daily: 'DÉFI DU JOUR', speed: 'SPEEDRUN' };
 const DAY_MINIS = ['ram', 'wraith', 'hammer', 'stalker'], DAY_UP = { hp: 1, jump: 1, dash: 1, arc: 1 }; // même équipement pour tous, quel que soit l'atelier
 const RULES = [
   { n: 'ARSENAL COMPLET', d: 'Les quatre armes, trois novas', wl: [2, 2, 2, 2], novas: 3 },
@@ -1952,13 +1955,17 @@ function lockArena() { // ferme la porte de l'arène
 function startMode(m, id) {
   mode = m; score = 0; runTime = 0; rushN = 0; runLive = false; wave = null; if (m === 'daily') day = makeDay(id || todayId());
   P = makePlayer(0, 0); fails = 0;
-  const R0 = m === 'daily' ? day.rule : { wl: [2, 1, 1, 1], novas: 3 };
+  splits = []; runDeaths = 0; const R0 = m === 'daily' ? day.rule : m === 'speed' ? { wl: [1, 0, 0, 0], novas: 2, lives: 0 } : { wl: [2, 1, 1, 1], novas: 3 };
   P.lives = m === 'surv' ? 0 : R0.lives ?? dif().lives; WLIST.forEach((w, i) => { P.wl[w] = R0.wl[i]; }); P.weapon = WLIST[Math.max(0, R0.wl.findIndex(v => v >= Math.max(...R0.wl)))]; P.novas = R0.novas;
-  if (m === 'daily') { startSector(day.th, day.lv); showBanner(`DÉFI DU ${dayTxt(day.id)} — ${day.rule.n}`, 4, day.rule.d); } else if (m === 'surv') { startSector(survSel); inArena(11); lockArena(); wave = { n: 0, t: 2.2, q: [] }; showBanner('SURVIE', 2, 'Une seule vie : tenez le plus de vagues possible'); } else rushNext();
+  if (m === 'daily') { startSector(day.th, day.lv); showBanner(`DÉFI DU ${dayTxt(day.id)} — ${day.rule.n}`, 4, day.rule.d); } else if (m === 'surv') { startSector(survSel); inArena(11); lockArena(); wave = { n: 0, t: 2.2, q: [] }; showBanner('SURVIE', 2, 'Une seule vie : tenez le plus de vagues possible'); } else if (m === 'speed') { startSector(0); showBanner('SPEEDRUN', 4, 'Les six secteurs, le plus vite possible'); } else rushNext();
   state = 'play';
 }
 function inArena(tx) { ents = []; ROOM = null; P.x = tx * T + ARENA * T; P.y = 38 * T - P.h; checkpoint = { x: P.x, y: P.y }; cam.x = ARENA * T; cam.y = 38 * T + 26 - H; }
 function rushNext() { const hp = P.hp; startSector(rushN); inArena(4); if (rushN) { P.hp = Math.min(P.maxhp, hp + P.maxhp * 0.5); P.novas = Math.min(5, P.novas + 1); } }
+function speedNext() { startSector(sector + 1); const d = splitGap(); showBanner(`SECTEUR ${sector + 1} — ${LV.name}`, 3, `Passage : ${fmtRun(runTime)}${d === null ? '' : ` · ${fmtGap(d)}`}`); }
+const splitGap = (i = splits.length - 1, ref = save.speed[save.diff]) => ref && i >= 0 ? splits[i] - ref[i] : null; // écart avec la meilleure course
+const fmtRun = t => { const d = Math.floor(t * 10 + 1e-6); return `${Math.floor(d / 600)}:${String(Math.floor(d / 10) % 60).padStart(2, '0')}.${d % 10}`; };
+const fmtGap = d => { const a = Math.round(Math.abs(d) * 10) / 10; return `${d < 0 ? '−' : '+'}${a < 60 ? a.toFixed(1) : fmtRun(a)}`; }, gapCol = d => d < 0 ? '#7dff8a' : '#ff6a8a';
 const FOES = [['crawler', 1, 1], ['drone', 1.4, 1], ['hopper', 1.8, 2], ['kami', 1.6, 3], ['shield', 2.4, 4], ['bomber', 2, 6], ['sniper', 2.8, 7]]; // type, coût, première vague
 function updateWave(dt) {
   if (P.dead) return; const w = wave, foes = ents.filter(e => e.alive && isEnemy(e) && e.type !== 'wave' && e.type !== 'icicle').length;
@@ -1983,14 +1990,18 @@ function modeEnd(ok) { // bilan, record et prime d'éclats
   const t = runTime + time, k = save.diff, L = [], res = { ok, rec: false, pay: 0 };
   if (mode === 'rush') { L.push(['Boss vaincus', `${rushN} / ${LEVELS.length}`], ['Temps', fmtTime(t)]); if (ok) { res.pay = 40; if (!save.rush[k] || t < save.rush[k]) { save.rush[k] = t; res.rec = true; } } else res.pay = rushN * 5; if (save.rush[k]) L.push(['Meilleur temps', fmtTime(save.rush[k])]); }
   else if (mode === 'surv') { const n = Math.max(0, wave.n - (wave.paid ? 0 : 1)); res.pay = n * 2; if (n > save.surv[k]) { save.surv[k] = n; res.rec = true; } L.push(['Vagues repoussées', n], ['Temps', fmtTime(t)], ['Meilleure série', save.surv[k]]); }
+  else if (mode === 'speed') { const old = save.speed[k]; res.pay = 60; res.gaps = splits.map((v, i) => splitGap(i, old)); if (!old || t < old[old.length - 1]) { save.speed[k] = splits.slice(); res.rec = true; } L.push(['Temps', fmtRun(t)], [res.rec && old ? 'Ancien record' : 'Meilleur temps', fmtRun(old ? old[old.length - 1] : t)], ['Morts', runDeaths]); }
   else { const D = save.day; if (D.d !== day.id) Object.assign(D, { d: day.id, t: 0 }); if (ok) { if (!D.t) { res.pay = 30; D.n = (D.n | 0) + 1; } if (!D.t || t < D.t) { D.t = t; res.rec = true; } } L.push(['Épreuve', day.rule.n], ['Temps', fmtTime(t)]); if (D.t) L.push(['Meilleur temps du jour', fmtTime(D.t)]); L.push(['Défis réussis', D.n | 0]); }
-  L.push(['Score', score]); save.bank += res.pay; writeSave(); P.res = Object.assign(res, { L }); AU.arc(false); state = 'mend'; stateT = 0; Music.play(ok ? 'win' : null); checkAch();
-  if (mode === 'daily') { if (ok && day.id === todayId()) submitScore('daily', t * 1000); } else if (k) { if (mode === 'surv') submitScore('surv', wave.n - (wave.paid ? 0 : 1)); else if (ok) submitScore('rush', t * 1000); } // ni en facile, ni pour un défi d'un autre jour
+  if (mode !== 'speed') L.push(['Score', score]); save.bank += res.pay; writeSave(); P.res = Object.assign(res, { L }); AU.arc(false); state = 'mend'; stateT = 0; Music.play(ok ? 'win' : null); checkAch();
+  if (mode === 'daily') { if (ok && day.id === todayId()) submitScore('daily', t * 1000); } else if (k && mode !== 'speed') { if (mode === 'surv') submitScore('surv', wave.n - (wave.paid ? 0 : 1)); else if (ok) submitScore('rush', t * 1000); } // ni en facile, ni pour un défi d'un autre jour
 }
 function renderModeEnd() {
   const r = P.res, ok = r.ok || (mode === 'surv' && r.rec); out.fillStyle = 'rgba(5,3,12,0.78)'; out.fillRect(OX, OY, W * S, H * S);
   txt(MODES[mode], W / 2, 34, 8, '#ffd36b', 'center'); txt(r.ok ? 'DÉFI RÉUSSI !' : mode === 'surv' ? 'FIN DE LA SURVIE' : 'DÉFI ÉCHOUÉ', W / 2, 54, 18, ok ? '#ffffff' : '#ff3d6a', 'center', ok ? '#ff8a3d' : '#ff3d6a');
-  r.L.forEach(([a, b], i) => { txt(a, W / 2 - 6, 80 + i * 13, 7.5, '#ffd36b', 'right'); txt(String(b), W / 2 + 6, 80 + i * 13, 7.5, '#fff', 'left'); });
+  if (r.gaps) splits.forEach((v, i) => { // temps de passage, sur deux lignes
+    const x = W / 2 + (i % 3 - 1) * 112, y = 78 + Math.floor(i / 3) * 13, d = r.gaps[i]; txt(`S${i + 1}`, x - 46, y, 6.5, '#9fb0d0'); txt(fmtRun(v), x - 32, y, 7.5, '#fff'); if (d !== null) txt(fmtGap(d), x + 8, y, 6.5, gapCol(d));
+  });
+  const y0 = r.gaps ? 109 : 80; r.L.forEach(([a, b], i) => { txt(a, W / 2 - 6, y0 + i * 13, 7.5, '#ffd36b', 'right'); txt(String(b), W / 2 + 6, y0 + i * 13, 7.5, '#fff', 'left'); });
   const news = [r.pay ? `+ ◆ ${r.pay}` : '', r.rec ? 'NOUVEAU RECORD !' : ''].filter(Boolean).join('  ·  '); if (news) txt(news, W / 2, 153, 8, '#4ff0ff', 'center', '#4ff0ff');
   drawMenu();
 }
@@ -1998,11 +2009,12 @@ const survMax = () => Math.min(save.unlocked, LEVELS.findIndex(l => l.ship) - 1)
 function survAdj(d) { survSel = clamp(survSel + d, 0, survMax()); }
 function modesDef() {
   const id = todayId(), D = save.day, done = D.d === id && D.t, k = save.diff, nd = DIFFS[k].name.toLowerCase(), t = makeDay(id);
-  return { y: 78, gap: 27, items: [
+  return { y: 74, gap: 23, items: [
     { label: `DÉFI DU JOUR — ${dayTxt(id)}`, gold: !done, act: () => startMode('daily'), d: `${t.rule.n} : ${t.rule.d.toLowerCase()}`, e: done ? `Réussi en ${fmtTime(D.t)} · défis réussis : ${D.n | 0}` : 'Même parcours pour tous · ◆ 30 à la première réussite' },
     { label: `SURVIE — ARÈNE ${survSel + 1} : ${LEVELS[survSel].name}`, act: () => startMode('surv'), adj: save.unlocked ? survAdj : null, d: 'Des vagues sans fin, un mini-boss toutes les cinq vagues', e: save.surv[k] ? `Record en ${nd} : ${save.surv[k]} vagues` : 'Une seule vie · ◆ 2 par vague repoussée' },
     { label: rushOpen() ? MODES.rush : `${MODES.rush} (VERROUILLÉ)`, act: () => { if (rushOpen()) startMode('rush'); else AU.sfx.hurt(); }, d: 'Tous les boss à la suite, contre la montre', e: !rushOpen() ? 'Atteignez le secteur 4 pour l\'ouvrir' : save.rush[k] ? `Record en ${nd} : ${fmtTime(save.rush[k])}` : '◆ 40 à chaque réussite' },
-    { label: `DIFFICULTÉ : ${DIFFS[k].name}`, act: () => diffAdj(1), adj: diffAdj, d: 'Pour la survie et les boss ; un record par difficulté', e: 'Le défi du jour se joue toujours en normal' },
+    { label: 'SPEEDRUN', act: () => startMode('speed'), d: 'Les six secteurs contre la montre, même équipement pour tous', e: save.speed[k] ? `Record en ${nd} : ${fmtRun(save.speed[k][LEVELS.length - 1])}` : 'Vies illimitées, d\'une seule traite · ◆ 60 à l\'arrivée' },
+    { label: `DIFFICULTÉ : ${DIFFS[k].name}`, act: () => diffAdj(1), adj: diffAdj, d: 'Survie, boss et speedrun ; un record par difficulté', e: 'Le défi du jour se joue toujours en normal' },
     ...(touch.on ? [] : [{ label: 'RETOUR', act: closeHelp }])] };
 }
 function drawModes() {
@@ -2081,9 +2093,11 @@ function shareResult() {
   const r = P.res, t = fmtTime(runTime + time), url = 'https://laurent-67370.github.io/arcfall/';
   const fr = mode === 'daily' ? `Arcfall · Défi du jour ${dayTxt(day.id)} (${day.rule.n.toLowerCase()})\n${r.ok ? `Réussi en ${t}` : `Échoué après ${t}`} · score ${score}\nMême parcours pour tous : à vous !`
     : mode === 'surv' ? `Arcfall · Survie, arène ${sector + 1} (${DIFFS[save.diff].name.toLowerCase()})\n${Math.max(0, wave.n - (wave.paid ? 0 : 1))} vagues repoussées · score ${score}\nVous tenez plus longtemps ?`
+      : mode === 'speed' ? `Arcfall · Speedrun (${DIFFS[save.diff].name.toLowerCase()})\nLes six secteurs en ${fmtRun(runTime + time)} · morts : ${runDeaths}\nVous faites mieux ?`
       : `Arcfall · Enchaînement des boss (${DIFFS[save.diff].name.toLowerCase()})\n${rushN} / ${LEVELS.length} boss vaincus en ${t}\nVous faites mieux ?`;
   const text = LANG === 'fr' ? fr : mode === 'daily' ? `Arcfall · Daily challenge ${tr(`DÉFI DU JOUR — ${dayTxt(day.id)}`).split(' — ')[1]} (${tr(day.rule.n).toLowerCase()})\n${r.ok ? `Won in ${t}` : `Failed after ${t}`} · score ${score}\nSame course for everyone: your turn!`
     : mode === 'surv' ? `Arcfall · Survival, arena ${sector + 1} (${tr(DIFFS[save.diff].name).toLowerCase()})\n${Math.max(0, wave.n - (wave.paid ? 0 : 1))} waves cleared · score ${score}\nCan you last longer?`
+      : mode === 'speed' ? `Arcfall · Speedrun (${tr(DIFFS[save.diff].name).toLowerCase()})\nAll six sectors in ${fmtRun(runTime + time)} · deaths: ${runDeaths}\nCan you beat it?`
       : `Arcfall · Boss rush (${tr(DIFFS[save.diff].name).toLowerCase()})\n${rushN} / ${LEVELS.length} bosses beaten in ${t}\nCan you do better?`;
   if (NATIVE && NATIVE.share) { nativeCall('share', `${text}\n${url}`); return; }
   shareWait = `${text}\n${url}`; wantFull = false; const u = navigator.userActivation; if (!u || u.isActive) runShare(); // sinon le navigateur attend que l'appui soit relâché
@@ -2519,7 +2533,7 @@ function killPlayer() {
 }
 function respawn() {
   const p = P;
-  p.lives--; fails++; deaths++;
+  if (mode !== 'speed') p.lives--; fails++; deaths++;
   if (runLive && save.run && save.run.sec === sector) { save.run.deaths = deaths; writeSave(); } // quitter ne fait pas oublier une mort
   if (p.lives < 0 && mode) { modeEnd(false); return; }
   if (p.lives < 0) { submitScore(`adv${save.diff}`, score); state = 'over'; stateT = 0; Music.play(null); return; }
@@ -3098,7 +3112,7 @@ function updateMini(e, dt) {
 function collectShard(x, y) {
   shards++; score += 50; save.bank++; writeSave(); AU.sfx.shard();
   for (let i = 0; i < 6; i++) part(x, y, R(-60, 60), R(-60, 60), 0.3, '#7ff6ff', 2, true);
-  if (shards % 50 === 0) { P.lives++; popup(P.x + 6, P.y - 10, '+1 VIE !', '#ff8a3d'); AU.sfx.power(); }
+  if (shards % 50 === 0 && mode !== 'speed') { P.lives++; popup(P.x + 6, P.y - 10, '+1 VIE !', '#ff8a3d'); AU.sfx.power(); }
 }
 function applyPickup(e) {
   const p = P;
@@ -4174,13 +4188,15 @@ function renderHUD(cx, cy) {
   grow(0, 0, () => { // vie, dash, gyro
   txt('PV', 8, 10, 6, '#9fb0d0');
   const hw = 70 + 6 * up('hp'); bar(20, 7, hw, 6, p.hp / p.maxhp, p.hp < 30 ? '#ff3d6a' : '#4ff0ff');
-  txt(`× ${Math.max(0, p.lives)}`, 26 + hw, 10, 7, '#ff8a3d');
+  txt(`× ${mode === 'speed' ? '∞' : Math.max(0, p.lives)}`, 26 + hw, 10, 7, '#ff8a3d');
   if (up('dash')) { txt('DASH', 72, 19, 5, '#9fb0d0'); bar(89, 17, 16, 3, 1 - p.dashCd / 0.6, '#4ff0ff'); }
   txt(ship() ? 'VRILLE' : 'GYRO', 8, 19, 5, '#9fb0d0'); bar(26, 17, 40, 3, p.rollE / 100, p.rolled ? '#ff8a3d' : '#8a97b8');
   });
   grow(W / 2, 0, () => txt(String(score).padStart(7, '0'), W / 2, 10, 9, '#fff', 'center', '#ff8a3d'));
   let rx = W - 8; if (touch.on && !padOn) { const b = TBTN.find(b => b.id === 'pause'), q = btnPos(b), k = btnR(b), l = (q.x - k - OX) / S; if (l < W && q.x > OX + W * S * 0.7 && q.y - k < OY + 28 * S) rx = l - 5; } // le bouton pause peut mordre sur l'image
-  grow(rx, 0, () => { txt(mode === 'surv' ? `VAGUE ${wave.n}` : mode === 'rush' ? `BOSS ${Math.min(rushN + 1, LEVELS.length)}/${LEVELS.length}` : `◆ ${Math.min(shards, shardsTotal)}/${shardsTotal}`, rx, 9, 7, '#7ff6ff', 'right');
+  grow(rx, 0, () => {
+  if (mode === 'speed') { const d = splitGap(), l = `S${sector + 1} / ${LEVELS.length}`; txt(fmtRun(runTime + time), rx, 9, 8, '#ffffff', 'right'); if (d === null) txt(l, rx, 19, 6, '#9fb0d0', 'right'); else { txt(fmtGap(d), rx, 19, 6.5, gapCol(d), 'right'); txt(l, rx - 34, 19, 6, '#9fb0d0', 'right'); } return; }
+  txt(mode === 'surv' ? `VAGUE ${wave.n}` : mode === 'rush' ? `BOSS ${Math.min(rushN + 1, LEVELS.length)}/${LEVELS.length}` : `◆ ${Math.min(shards, shardsTotal)}/${shardsTotal}`, rx, 9, 7, '#7ff6ff', 'right');
   txt(`${mode ? 'DÉFI' : `S${sector + 1}${cyc ? ` · +${cyc}` : ''}`} · ${fmtTime(mode ? runTime + time : time)}`, rx, 19, 6, '#9fb0d0', 'right'); });
   const w = WEAPONS[p.weapon];
   grow(0, H, () => {
@@ -4606,7 +4622,7 @@ requestAnimationFrame(frame);
 // accès pour les tests automatisés
 window.__arcfall = { AU, Music, pick(l) { const i = menuDef().items.findIndex(t => t.label.startsWith(l)); if (i >= 0) menuSel = i; return i; }, get sel() { return selSector; }, get rects() { return menuDef().items.map(i => i.r); },
   get state() { return state; }, get P() { return P; }, get cam() { return cam; }, get ents() { return ents; }, get boss() { return boss; }, get score() { return score; },
-  start(n = 0, talk = false) { noTalk = !talk; startGame(n); }, get story() { return story && { id: story.id, i: story.i, n: story.pages.length, text: story.pages[story.i] }; }, get cyc() { return cyc; }, get toasts() { return toasts; }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { noTalk = true; startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, res: P && P.res }; },
+  start(n = 0, talk = false) { noTalk = !talk; startGame(n); }, get story() { return story && { id: story.id, i: story.i, n: story.pages.length, text: story.pages[story.i] }; }, get cyc() { return cyc; }, get toasts() { return toasts; }, dayMap(id) { day = makeDay(id); LV = day.lv; buildLevel(); return [LW, ROUTE.length, day.rule.n, day.th, Math.max(...ROUTE.map(q => q[1])), Math.min(...ROUTE.map(q => q[1]))]; }, mode(m, id) { noTalk = true; startMode(m, id); }, get chal() { return { mode, wave, day: day && day.id, rule: day && day.rule.n, rushN, splits: splits.slice(), runTime, runDeaths, res: P && P.res }; },
   get sector() { return sector; }, get route() { return ROUTE.slice(); }, get room() { return ROOM; }, get secrets() { return SECRETS; }, get hatches() { return HATCHES; }, get deeps() { return DEEPS; }, get lifts() { return LIFTS; }, get LH() { return LH; }, get checks() { return CHECKS; }, spawn(t, x, y, o = {}) { const e = makeEnt(t, x, y, o); ents.push(e); return e; }, mortal() { P.inv = 0; P.hp = P.maxhp = 100; }, get arena() { return ARENA; }, get LW() { return LW; },
   get menu() { const m = menuDef(); return m && { y: m.y, gap: m.gap || 14, sel: menuSel, items: m.items.map(i => i.label) }; },
   get save() { return { ...save }; }, set(o) { Object.assign(save, o); writeSave(); applySkin(); }, win() { sectorClear(); }, get inp() { return { ...inp }; }, get padOn() { return padOn; }, get aimT() { return aimT; }, get tip() { return tipA > 0.5 && tip ? tipText() : null; }, get deaths() { return deaths; }, get pbul() { return pbul; },

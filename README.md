@@ -74,6 +74,9 @@ les ramène. Dans un navigateur mobile, touchez l'écran une fois au début : le
   - *Survie* : des vagues de plus en plus fortes dans l'arène choisie (secteurs 1 à 5), un mini-boss
     toutes les cinq ;
   - *Enchaînement des boss* : les six boss contre la montre, dès le secteur 4 débloqué ;
+  - *Speedrun* : les six secteurs d'une traite, contre la montre. Même équipement de départ pour tous, sans
+    l'atelier, vies illimitées (mourir ne coûte que du temps). Temps de passage à chaque secteur, écart avec sa
+    meilleure course en vert ou en rouge, un record par difficulté ;
   - *Partager mon résultat*, sur le bilan, ouvre le partage du téléphone (ou copie le texte).
 - **Collection** : succès, archives, récits à revoir et, dans l'application, classements mondiaux.
 - **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Options*,
@@ -353,3 +356,4 @@ partie du jeu.
 - **Manette sur téléphone et tablette** : les boutons tactiles s'effacent dès qu'on joue à la manette et reviennent au premier appui
   sur l'écran ; les conseils nomment alors les boutons de la manette.
 - **Plein écran sur iPhone** : icône et réglages pour l'écran d'accueil, avec les étapes expliquées depuis l'écran titre.
+- **Speedrun** : l'aventure entière contre la montre, avec temps de passage, écarts et résultat à partager.
