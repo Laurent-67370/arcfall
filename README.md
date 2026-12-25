@@ -7,6 +7,10 @@ mode boule, smart bomb), avec un confort de jeu actuel.
 Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` ne contient que l'icône de l'écran d'accueil). Le jeu tient dans `index.html` et
 `game.js`, sans dépendance ni étape de compilation.
 
+> **In English:** Arcfall is an original run-and-gun with six sectors, giant bosses, secrets, daily challenges and a
+> speedrun mode. [Play it in your browser](https://laurent-67370.github.io/arcfall/): the game is in English
+> when your device is (or set it in *Options → Langue / Language*).
+
 **Jouer tout de suite**
 
 - dans le navigateur : <https://laurent-67370.github.io/arcfall/> ;
@@ -18,6 +22,16 @@ Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` 
 - sur le Google Play Store : en test fermé, avant la sortie publique.
 
 ![Écran titre, les six secteurs (Terres de Braise, Cavernes de Givre, Forge Abyssale, Citadelle du Nexus, Cité engloutie, Orbite brisée) et le Léviathan](docs/apercu.jpg)
+
+## Nouveautés récentes
+
+- **Speedrun** (1.90) : les six secteurs contre la montre, à équipement égal, avec temps de passage et résultat à partager ;
+- **plein écran sur iPhone** (1.88), par une icône sur l'écran d'accueil ;
+- **manette sur téléphone et tablette** (1.84) : les boutons tactiles s'effacent quand elle sert ;
+- **galeries profondes et nouvelles musiques** (1.82) sous les secteurs 1 à 5 ;
+- **confort et lisibilité** (1.72 à 1.76) : mode gaucher, grands textes, contraste renforcé, secousses et flashs réglables.
+
+Le détail se trouve dans l'[historique](#historique).
 
 ## Jouer
 
@@ -78,6 +92,9 @@ les ramène. Dans un navigateur mobile, touchez l'écran une fois au début : le
     l'atelier, vies illimitées (mourir ne coûte que du temps). Temps de passage à chaque secteur, écart avec sa
     meilleure course en vert ou en rouge, un record par difficulté ;
   - *Partager mon résultat*, sur le bilan, ouvre le partage du téléphone (ou copie le texte).
+
+![Les défis, et une course en mode Speedrun](docs/speedrun.jpg)
+
 - **Collection** : succès, archives, récits à revoir et, dans l'application, classements mondiaux.
 - **Pause** : *Reprendre*, *Recommencer le secteur*, *Commandes*, *Options*,
   *Menu principal*, *Quitter le jeu*.
@@ -303,8 +320,8 @@ tuiles), `god()`, `mode(défi)`, `route`, `menu` et `tile(x, y)`.
 
 ## Publication
 
-- `Web (GitHub Pages)` publie la version navigateur à chaque modification de `index.html`
-  ou `game.js` sur `main`.
+- `Web (GitHub Pages)` publie la version navigateur à chaque modification de `index.html`,
+  `game.js` ou `web/` sur `main`.
 - `Arcfall APK` recompile l'application et remplace `arcfall.apk` et `arcfall-play-store.aab` dans la release
   **arcfall-apk** à chaque modification du jeu ou de `android/` sur `main`.
 - **Numéro de version** : `1.<nombre de commits>`, calculé par les deux workflows et affiché en bas
@@ -341,19 +358,19 @@ partie du jeu.
   Reine abyssale. Il s'ouvre tout de suite à ceux qui avaient déjà vaincu le Cœur du Nexus.
 - **L'Orbite brisée** (1.46) : sixième et dernier secteur, aux commandes d'un vaisseau, et le Léviathan.
 - **Partie + et histoire** : cinq tours supplémentaires, récits et dialogues, archives, succès, partage des
-  défis, tir automatique moins puissant et classements mondiaux prêts à être activés.
-- **Anglais et choix des touches** : tout le jeu, récit et archives compris, existe en anglais ; touches du
+  défis, tir automatique moins puissant et classements mondiaux (dans la version du Play Store).
+- **Anglais et choix des touches** (1.64) : tout le jeu, récit et archives compris, existe en anglais ; touches du
   clavier et boutons de la manette personnalisables, avec les noms réels des touches (AZERTY, QWERTY…) dans les conseils.
-- **Succès Google Play Jeux** : les 24 succès sont reliés au profil du joueur, y compris ceux déjà gagnés.
-- **Navigation et confort** : options en rubriques avec de grandes lignes, bouton retour, boutons tactiles à icônes,
+- **Succès Google Play Jeux** (1.70) : les 24 succès sont reliés au profil du joueur, y compris ceux déjà gagnés.
+- **Navigation et confort** (1.72) : options en rubriques avec de grandes lignes, bouton retour, boutons tactiles à icônes,
   mode gaucher, tremblements, flashs et vibrations réglables.
-- **Écran titre, carte des secteurs et atelier en tuiles** : accueil simplifié, secteurs en images avec médailles
+- **Écran titre, carte des secteurs et atelier en tuiles** (1.74) : accueil simplifié, secteurs en images avec médailles
   et archives, atelier sur deux colonnes, navigation aux flèches dans les quatre directions.
-- **Lisibilité** : explication sous chaque option, textes en jeu agrandis, contraste renforcé, tirs ennemis cernés.
-- **Trappes signalées** : flèche sous les plaques qui mènent aux galeries secrètes, et conseil « bas + saut » en passant.
+- **Lisibilité** (1.76) : explication sous chaque option, textes en jeu agrandis, contraste renforcé, tirs ennemis cernés.
+- **Trappes signalées** (1.80) : flèche sous les plaques qui mènent aux galeries secrètes, et conseil « bas + saut » en passant.
 - **Secteurs agrandis et musiques** (1.82) : dix galeries profondes sous les secteurs 1 à 5, cinq nouvelles compositions de secteur,
   deux nouveaux thèmes de boss, seconde voix, réverbération, batterie et basse enrichies.
-- **Manette sur téléphone et tablette** : les boutons tactiles s'effacent dès qu'on joue à la manette et reviennent au premier appui
+- **Manette sur téléphone et tablette** (1.84) : les boutons tactiles s'effacent dès qu'on joue à la manette et reviennent au premier appui
   sur l'écran ; les conseils nomment alors les boutons de la manette.
-- **Plein écran sur iPhone** : icône et réglages pour l'écran d'accueil, avec les étapes expliquées depuis l'écran titre.
-- **Speedrun** : l'aventure entière contre la montre, avec temps de passage, écarts et résultat à partager.
+- **Plein écran sur iPhone** (1.88) : icône et réglages pour l'écran d'accueil, avec les étapes expliquées depuis l'écran titre.
+- **Speedrun** (1.90) : l'aventure entière contre la montre, avec temps de passage, écarts et résultat à partager.
