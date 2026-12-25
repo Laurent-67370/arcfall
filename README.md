@@ -28,6 +28,7 @@ Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` 
 
 ## Nouveautés récentes
 
+- **image plein cadre** (1.101) : le décor remplit tout l'écran, de l'iPad aux téléphones les plus allongés ;
 - **un second niveau par secteur** (1.99) : cinq nouveaux niveaux, de 1-2 à 5-2, avec leur ambiance et leur gardien ;
 - **application iPhone et iPad** (1.95, en test) : le jeu complet, hors ligne, en plein écran et en paysage ;
 - **classement mondial du Speedrun** (1.95), dans l'édition du Play Store ;
@@ -408,3 +409,4 @@ partie du jeu.
 - **Speedrun** (1.90) : l'aventure entière contre la montre, avec temps de passage, écarts et résultat à partager.
 - **Seconds niveaux** (1.99) : 1-2 à 5-2, cinq ambiances et cinq gardiens.
 - **Classement du Speedrun et application iOS** (1.95) : septième classement mondial, et première version de test pour iPhone et iPad.
+- **Image plein cadre** (1.101) : fini les bandes noires sur la plupart des écrans. Une fenêtre de 400 × 225 règle toujours la caméra, les combats et les menus ; le décor est dessiné autour, jusqu'à 512 × 301.
