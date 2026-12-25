@@ -16,13 +16,29 @@ Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` 
 
 - dans le navigateur : <https://laurent-67370.github.io/arcfall/> ;
 - en français ou en anglais (selon la langue de l'appareil, réglable dans *Options → Langue / Language*) ;
-- sur Android : [télécharger arcfall.apk](https://github.com/Laurent-67370/arcfall/releases/download/arcfall-apk/arcfall.apk)
-  (voir [Android](#android) pour l'installation) ;
+- sur Android, en version autonome : [télécharger arcfall.apk](https://github.com/Laurent-67370/arcfall/releases/download/arcfall-apk/arcfall.apk),
+  le jeu complet, sans les classements mondiaux ni les succès Google (voir [Android](#android) pour l'installation) ;
 - sur iPhone et iPad, sans rien installer : la version navigateur, dans Safari, appareil à l'horizontale. Sur iPhone, Safari ne permet pas le
   plein écran : *Partager → Sur l'écran d'accueil* crée une icône qui ouvre le jeu sans les barres de Safari ;
 - sur iPhone et iPad, en application : [version de test](https://github.com/Laurent-67370/arcfall-ios/releases), pour les
   habitués de LiveContainer, SideStore ou AltStore (voir [iPhone et iPad](#iphone-et-ipad)) ;
-- sur le Google Play Store : en test fermé, avant la sortie publique.
+- sur le Google Play Store, avec les classements et les succès : en test fermé, [ouvert aux volontaires](#devenir-testeur-android).
+
+### Devenir testeur Android
+
+Arcfall cherche des testeurs : Google en demande au moins 12, inscrits pendant 14 jours, avant la sortie publique. C'est gratuit, sans
+publicité, et quelques parties suffisent. Avec le **même compte Google** que celui du Play Store de votre appareil :
+
+1. rejoignez le [groupe des testeurs](https://groups.google.com/g/prism-smash-testeurs) (il sert aussi au jeu Prism Smash) ;
+2. ouvrez la [page du test](https://play.google.com/apps/testing/io.github.laurent67370.arcfall) et acceptez de devenir testeur ;
+3. installez le jeu avec le lien Google Play affiché sur la page, et restez inscrit au moins 14 jours.
+
+L'APK autonome ne compte pas pour ce test. Les remarques sont les bienvenues dans les
+[issues](https://github.com/Laurent-67370/arcfall/issues) : passage trop dur, bug, ralentissement, avec le modèle de l'appareil.
+
+> **Android testers wanted:** join the [testers group](https://groups.google.com/g/prism-smash-testeurs) with your Play Store Google
+> account, then [opt in to the test](https://play.google.com/apps/testing/io.github.laurent67370.arcfall), install the game and stay
+> opted in for at least 14 days. Thank you!
 
 ![Écran titre, les six secteurs (Terres de Braise, Cavernes de Givre, Forge Abyssale, Citadelle du Nexus, Cité engloutie, Orbite brisée) et le Léviathan](docs/apercu.jpg)
 
@@ -221,8 +237,9 @@ push qui touche le jeu ou `android/`. Sur la branche `main`, il publie `arcfall.
 **arcfall-apk** du dépôt. Sur les autres branches, l'APK est dans l'onglet
 *Actions* → exécution → artefact `arcfall-apk`.
 
-Il existe deux éditions du même jeu : `direct`, l'APK des releases, et `store`, destinée à Google Play, qui ne
-signale pas elle-même les mises à jour. La release contient aussi `arcfall-play-store.aab`, à importer dans la Play Console.
+Il existe deux éditions du même jeu : `direct`, l'APK autonome des releases, et `store`, destinée à Google Play, avec les classements
+et les succès, qui ne signale pas elle-même les mises à jour. Ce sont deux applications séparées, chacune avec sa partie : *Options →
+Transférer ma partie* la copie de l'une à l'autre. La release contient aussi `arcfall-play-store.aab`, à importer dans la Play Console.
 
 En local : `cd android && ./gradlew assembleDirectDebug` (Android SDK requis), ou ouvrez
 `android/` dans Android Studio. Sans clé fixe, l'APK « release »
