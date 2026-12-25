@@ -166,7 +166,7 @@ dans l'axe, avec une portée plus courte, un temps de réaction et 35 % de dég�
 - **24 archives**, une par zone secrète : elles racontent ce qui est arrivé aux colons. Les réunir toutes change la fin.
 - **24 succès**, qui rapportent 10 éclats chacun ; dans l'édition du Play Store, ils
   apparaissent aussi dans le profil Google Play Jeux.
-- **Six classements mondiaux** (Google Play Jeux), dans l'édition du Play Store, en cours de test. Leur
+- **Sept classements mondiaux** (Google Play Jeux), dont le Speedrun, dans l'édition du Play Store, en cours de test. Leur
   configuration est décrite dans [store/PLAY_JEUX.md](store/PLAY_JEUX.md).
 
 ## Android
