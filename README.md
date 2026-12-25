@@ -44,6 +44,7 @@ L'APK autonome ne compte pas pour ce test. Les remarques sont les bienvenues dan
 
 ## Nouveautés récentes
 
+- **secteurs 3 et 4 débloqués** (1.111) : le jeu pouvait se figer à leur entrée sur certains téléphones ;
 - **voies hautes** (1.107) : quatorze routes suspendues au-dessus des secteurs 1 à 5 et de leurs seconds niveaux ; avec les galeries, jusqu'à
   trois chemins à la fois ;
 - **un second niveau en vaisseau** (1.107) : le 6-2, ses voies à choisir et son gardien ;
@@ -454,3 +455,5 @@ partie du jeu.
 - **Seconds niveaux** (1.99) : 1-2 à 5-2, cinq ambiances et cinq gardiens.
 - **Image plein cadre** (1.101) : fini les bandes noires sur la plupart des écrans. Une fenêtre de 400 × 225 règle toujours la caméra, les combats et les menus ; le décor est dessiné autour, jusqu'à 512 × 301.
 - **Niveaux ouverts** (1.107) : quatorze voies hautes et le niveau 6-2 en vaisseau. Elles sont ajoutées après tout le reste : les parties enregistrées avant restent valables.
+- **Fiabilité** (1.109 et 1.111) : une erreur n'arrête plus le jeu, qui revient au titre si elle persiste, partie gardée. Le terrain et le fond
+  sont peints par bandes de 4096 px : une image provisoire de plus de 8192 px figeait un téléphone à l'entrée des secteurs 3 et 4.
