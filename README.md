@@ -7,7 +7,7 @@ mode boule, smart bomb), avec un confort de jeu actuel.
 Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` ne contient que l'icône de l'écran d'accueil). Le jeu tient dans `index.html` et
 `game.js`, sans dépendance ni étape de compilation.
 
-> **In English:** Arcfall is an original run-and-gun with six sectors, giant bosses, secrets, daily challenges and a
+> **In English:** Arcfall is an original run-and-gun with eleven levels across six sectors, giant bosses, secrets, daily challenges and a
 > speedrun mode. [Play it in your browser](https://laurent-67370.github.io/arcfall/): the game is in English
 > when your device is (or set it in *Options → Langue / Language*). An
 > [iOS test build](https://github.com/Laurent-67370/arcfall-ios) is available for LiveContainer, SideStore and AltStore.
@@ -30,7 +30,7 @@ Tout est généré par le code : aucun fichier image ni son dans le jeu (`web/` 
 
 - **image plein cadre** (1.101) : le décor remplit tout l'écran, de l'iPad aux téléphones les plus allongés ;
 - **un second niveau par secteur** (1.99) : cinq nouveaux niveaux, de 1-2 à 5-2, avec leur ambiance et leur gardien ;
-- **application iPhone et iPad** (1.95, en test) : le jeu complet, hors ligne, en plein écran et en paysage ;
+- **application iPhone et iPad** (en test depuis la 1.95, à jour en 1.101) : le jeu complet, hors ligne, en plein écran et en paysage ;
 - **classement mondial du Speedrun** (1.95), dans l'édition du Play Store ;
 - **Speedrun** (1.90) : les six secteurs contre la montre, à équipement égal, avec temps de passage et résultat à partager ;
 - **plein écran sur iPhone** (1.88), par une icône sur l'écran d'accueil ;
@@ -58,7 +58,7 @@ python3 -m http.server 8000   # puis http://localhost:8000/
 | Gyro (boule) — puis Tirer pour poser des mines | Maj / L | B |
 | Double saut (à débloquer) | Saut, en l'air | A |
 | Dash (à débloquer) | E / B | L3 / R3 (clic d'un stick) |
-| Nova (détruit tout à l'écran) | V / N | Y |
+| Nova (frappe tous les ennemis visibles) | V / N | Y |
 | Changer d'arme | Q / Tab | RB |
 | Pause · son · plein écran | Entrée / Échap · M · F | Start |
 | Menus : choisir · régler · valider · retour | ↑↓ · ←→ · Entrée / Espace · Échap | Croix · A · B |
@@ -79,6 +79,21 @@ en plein écran et en paysage quand le navigateur le permet (pas sur iPhone).
 
 Dès qu'une **manette** est utilisée, ces boutons s'effacent et les conseils nomment ceux de la manette ; toucher l'écran
 les ramène. Dans un navigateur mobile, touchez l'écran une fois au début : le son ne démarre qu'après un appui.
+
+### Format d'écran
+
+![Le même jeu en format iPad, à gauche, et sur un téléphone allongé, à droite](docs/plein-cadre.jpg)
+
+L'image s'adapte d'elle-même à la forme de l'écran, sans être étirée ni coupée, y compris quand la fenêtre change de taille :
+
+| Écran | Ce qui change |
+|---|---|
+| iPad, tablette (4/3 à 16/10) | plus de décor en haut et en bas |
+| 16/9 | l'image d'origine |
+| téléphone (jusqu'à 20/9 environ) | plus de décor à gauche et à droite |
+
+La taille des arènes, les attaques et les menus restent les mêmes partout. Sur un écran encore plus allongé ou presque carré, et dans
+certaines fenêtres d'ordinateur, il reste des bandes noires : personne ne voit beaucoup plus loin que les autres.
 
 ### Menus
 
@@ -227,6 +242,8 @@ ce jeu tel quel avec Capacitor et demande iOS 16 ou plus récent. C'est une vers
 - l'IPA n'est pas signé et s'installe avec LiveContainer, SideStore ou AltStore ;
 - il n'y a ni classements en ligne ni succès Google Play Jeux ;
 - la partie jouée dans Safari se reprend avec *Options → Transférer ma partie*.
+
+Pour simplement jouer, la version Safari ajoutée à l'écran d'accueil suffit : c'est le même jeu, sans ordinateur ni renouvellement.
 
 Le jeu se modifie toujours ici : `scripts/sync-web.sh`, dans l'autre dépôt, en copie la dernière version.
 
@@ -407,6 +424,6 @@ partie du jeu.
   sur l'écran ; les conseils nomment alors les boutons de la manette.
 - **Plein écran sur iPhone** (1.88) : icône et réglages pour l'écran d'accueil, avec les étapes expliquées depuis l'écran titre.
 - **Speedrun** (1.90) : l'aventure entière contre la montre, avec temps de passage, écarts et résultat à partager.
-- **Seconds niveaux** (1.99) : 1-2 à 5-2, cinq ambiances et cinq gardiens.
 - **Classement du Speedrun et application iOS** (1.95) : septième classement mondial, et première version de test pour iPhone et iPad.
+- **Seconds niveaux** (1.99) : 1-2 à 5-2, cinq ambiances et cinq gardiens.
 - **Image plein cadre** (1.101) : fini les bandes noires sur la plupart des écrans. Une fenêtre de 400 × 225 règle toujours la caméra, les combats et les menus ; le décor est dessiné autour, jusqu'à 512 × 301.
