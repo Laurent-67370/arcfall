@@ -14,7 +14,7 @@
     <string name="leaderboard_surv" translatable="false">CgkI2J_yrJofEAIQBA</string> <!-- Survie (vagues) -->
     <string name="leaderboard_rush" translatable="false">CgkI2J_yrJofEAIQBQ</string> <!-- Enchaînement des boss (temps) -->
     <string name="leaderboard_daily" translatable="false">CgkI2J_yrJofEAIQBg</string> <!-- Défi du jour (temps) -->
-    <string name="leaderboard_speed" translatable="false"></string> <!-- Speedrun (temps) -->
+    <string name="leaderboard_speed" translatable="false">CgkI2J_yrJofEAIQHw</string> <!-- Speedrun (temps) -->
 
     <string name="achievement_s1" translatable="false">CgkI2J_yrJofEAIQFg</string> <!-- PREMIER GARDIEN -->
     <string name="achievement_s4" translatable="false">CgkI2J_yrJofEAIQBw</string> <!-- CŒUR BRISÉ -->
